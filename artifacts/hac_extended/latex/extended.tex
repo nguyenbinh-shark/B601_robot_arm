@@ -1,0 +1,52 @@
+\FloatBarrier
+\section{Quỹ đạo dài ở tầm xa và gần biên}
+\label{sec:extended}
+Để đánh giá chuyển động trên một vùng lớn hơn, ba ca bổ sung chạy cùng cấu hình DE đã khóa. Mỗi ca có chuyển động đặt khoảng 17--18 s, giữ đầu \(0{,}48\,\mathrm{s}\), giữ cuối khoảng \(0{,}75\,\mathrm{s}\) và dùng cùng giới hạn actuator với benchmark. Nhiễu góc \(0{,}8\,\mathrm{mrad}\), nhiễu vận tốc \(0{,}014\,\mathrm{rad/s}\) và trễ lệnh \(16\,\mathrm{ms}\) được bật ở cả ba ca. Tầm ngang được đo từ trục J1 tới TCP chiếu lên mặt phẳng ngang. Chiều dài quỹ đạo TCP là tổng độ dài các đoạn nối giữa các mẫu.
+
+\begin{enumerate}
+\item \textbf{Số 8 không gian ở tầm xa, tải \(0{,}75\,\mathrm{kg}\).}
+Với tham số pha \(s\in[0,1]\), góc phương vị biến thiên theo \(0{,}85\sin(2\pi s)\), còn bán kính biến thiên theo \(0{,}042\sin(4\pi s)\,\mathrm m\) quanh bán kính đầu. Cao độ biến thiên theo sin với biên độ \(0{,}057\,\mathrm m\); hướng cổ tay quay cùng phương vị. IK tính tại 161 nút và spline được đối chiếu với đích Cartesian trên 801 mẫu. TCP mô phỏng đạt tầm ngang \(0{,}699\,\mathrm m\), với độ trải theo phương \(Y\) là \(0{,}995\,\mathrm m\).
+\item \textbf{Quét sát hai biên J1, tải \(1{,}25\,\mathrm{kg}\).}
+Tay chạy qua tám điểm khớp với bảy đoạn bậc năm, phối hợp quay đế, thay đổi cao độ và xoay cổ tay. J1 quét từ \(-2{,}660\) tới \(2{,}680\,\mathrm{rad}\), so với giới hạn mô hình \(\pm2{,}8\,\mathrm{rad}\). Khoảng cách nhỏ nhất đến cận là \(0{,}120\,\mathrm{rad}\) (\(6{,}87^\circ\)). TCP đi \(5{,}584\,\mathrm{m}\) trong vết mô phỏng.
+\item \textbf{Đổi tải \(2{,}5\) lên \(5\,\mathrm{kg}\) gần biên mômen.}
+Quỹ đạo bảy đoạn thay đổi góc quay đế và cổ tay trong vùng tư thế chịu tải đã sàng lọc. Mô hình tăng tải ở \(t=6{,}60\,\mathrm s\), khi chuẩn vận tốc đặt là \(1{,}519\,\mathrm{rad/s}\). Ước lượng vào dải \(\pm0{,}5\,\mathrm{kg}\) sau \(0{,}136\,\mathrm s\). Mômen J4 cao nhất trong ca đạt \(7{,}07\,\mathrm{N\,m}\), bằng \(88{,}4\%\) trần của khớp.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Ba quỹ đạo bổ sung. Thời lượng dưới đây là phần chuyển động đặt.}
+\label{tab:extended}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+Quỹ đạo & Thời lượng & Đường TCP mô phỏng & RMSE TCP & Mômen cực đại/trần\\
+\midrule
+Số 8 tầm xa & 18,00 s & 2,419 m & 2,791 mm & 86,2\%\\
+Quét sát cận J1 & 17,20 s & 5,584 m & 6,163 mm & 74,5\%\\
+Đổi tải gần biên mômen & 17,05 s & 0,410 m & 0,775 mm & 88,4\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{boundaries.pdf}
+\caption{Hình chiếu quỹ đạo số 8, góc J1 so với hai cận, và mômen J4 khi tăng tải.}
+\label{fig:long_boundaries}
+\end{figure}
+
+Trong sàng lọc lần đầu, đường quét chạm khâu 3 và khâu 5; quỹ đạo thử 5 kg yêu cầu trên \(106\%\) trần mômen. Sau khi sửa góc cổ tay của đường quét và thu biên các góc chịu tải của ca 5 kg, mômen nghịch động lực học cực đại lần lượt là 83,3\%, 66,5\% và 82,2\% trần ở ba đường. Đóng vòng HAC hoàn thành cả ba ca, với 0 tick tự tiếp xúc và không vượt trần hoặc giới hạn tốc độ đổi mômen. Mômen định mức vẫn bị vượt trong các vết mô phỏng, gồm 19,216 s tại J2 ở ca số 8, 18,404 s tại J3 ở ca quét J1 và 8,436 s tại J4 ở ca đổi tải.
+
+Video \st{HAC\_B601\_RS\_extended.mp4} ghép ba ca ở tốc độ mô phỏng \(1{,}00\times\).
+Ca quét xa và ca quét J1 có góc từ trên xuống để nhìn thấy toàn bộ đường TCP.
+Thông tin hiện theo từng cảnh là tầm ngang, khoảng cách đến cận J1 hoặc phần trăm trần mômen. Tệp ghi hình và vết lưu tại \path{artifacts/hac_extended/}.
+
+{\small
+\begin{verbatim}
+rtk .venv/bin/python -m b601.hac_extended benchmark
+rtk .venv/bin/python -m b601.plot_hac_extended
+rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl \
+    .venv/bin/python -m b601.render_hac_extended
+\end{verbatim}
+}
+\FloatBarrier

@@ -1,0 +1,14 @@
+coordinate 8/64 best score 1.57214
+coordinate 16/64 best score 1.55938
+coordinate 24/64 best score 1.55936
+coordinate 32/64 best score 1.50658
+coordinate 40/64 best score 1.50658
+coordinate 48/64 best score 1.50633
+coordinate 56/64 best score 1.49641
+coordinate 64/64 best score 1.49524
+selection coordinate {'passed': 12, 'count': 12, 'loaded_tcp_mm': 1.3738888830684042, 'fixed5_tcp_mm': 1.639659002531564, 'torque_rate_rms_nm_s': 35.21062881841617, 'switches_passed': 4, 'switch_count': 4, 'max_settle_s': 0.136, 'max_rated_s': 3.86}
+differential_evolution 16/64 best score 1.46903
+differential_evolution 32/64 best score 1.46127
+differential_evolution 48/64 best score 1.45743
+differential_evolution 64/64 best score 1.37413
+selection differential_evolution {'passed': 12, 'count': 12, 'loaded_tcp_mm': 1.3076593326885388, 'fixed5_tcp_mm': 1.5663624752316327, 'torque_rate_rms_nm_s': 35.79568551384955, 'switches_passed': 4, 'switch_count': 4, 'max_settle_s': 0.136, 'max_rated_s': 3.884}

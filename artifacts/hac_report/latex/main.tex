@@ -1,0 +1,390 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=23mm,headheight=17pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont[Scale=MatchLowercase]{Noto Sans Mono}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{microtype,booktabs,tabularx,array,longtable,graphicx,tikz,enumitem,fancyhdr}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{142838}
+\definecolor{accent}{HTML}{127468}
+\definecolor{soft}{HTML}{EAF4F1}
+\definecolor{muted}{HTML}{536678}
+\usepackage[unicode,bookmarksnumbered,colorlinks,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={HAC thích nghi tải cho reBot Arm B601-RS},pdfsubject={Kiểm chứng MuJoCo và tối ưu mặt luật}]{hyperref}
+\usepackage{bookmark}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{titlesec,placeins}
+\titleformat{\section}{\color{navy}\sffamily\Large\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\color{navy}\sffamily\large\bfseries}{\thesubsection}{.55em}{}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.48em}
+\setlength{\emergencystretch}{1.5em}
+\setlist{topsep=.35em,itemsep=.25em,leftmargin=1.65em}
+\setcounter{tocdepth}{2}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}reBot Arm B601-RS}
+\fancyhead[R]{\small\sffamily\color{muted}HAC trong MuJoCo}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\graphicspath{{figures/}}
+\newcommand{\symclip}{\operatorname{clip}}
+\newcommand{\tcp}{\mathrm{TCP}}
+\newcommand{\nm}{\ensuremath{\mathrm{N\,m}}}
+\newcommand{\nms}{\ensuremath{\mathrm{N\,m/s}}}
+\newcommand{\st}{\texttt}
+\newcommand{\sci}[2]{\ensuremath{#1\times10^{#2}}}
+\input{generated.tex}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+{\sffamily\small\bfseries\color{accent} BÁO CÁO KỸ THUẬT \hfill 28 THÁNG 11 NĂM 2026}
+\par\vspace{.66cm}{\color{accent}\rule{\textwidth}{1.5pt}}
+\vspace{1.0cm}
+
+{\sffamily\bfseries\fontsize{31}{38}\selectfont\color{navy}
+Điều khiển HAC thích nghi tải\\[.20em]
+cho reBot Arm B601-RS\par}
+\vspace{.38cm}
+{\sffamily\large\color{muted} Đại số gia tử, tối ưu mặt luật và kiểm chứng trên MuJoCo\par}
+\vspace{.64cm}
+
+\noindent\includegraphics[width=\linewidth]{overview.jpg}
+\vspace{.62cm}
+
+\noindent\colorbox{soft}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\vspace{.32em}
+\centering\sffamily
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+{\Large\bfseries\color{accent}\FinalLoaded~mm} &
+{\Large\bfseries\color{accent}\FinalHeavy~mm} &
+{\Large\bfseries\color{accent}\FinalPassed}\\
+RMSE TCP, 19 ca có tải & RMSE TCP, 3 ca cố định 5 kg & ca độc lập đạt
+\end{tabular*}
+\vspace{.32em}}}
+
+\vspace{.38cm}
+Cấu hình được chọn dùng sáu mặt luật \(7\times7\), lượng hóa ngữ nghĩa riêng cho từng khớp và bù tải từ ước lượng trực tuyến. Differential Evolution giảm RMSE TCP \ImproveLoaded\% ở các ca có tải và \ImproveHeavy\% ở nhóm 5 kg so với HAC trước tối ưu.
+
+\textbf{Phạm vi.} Mô phỏng tay máy sáu khớp, tải cứng tại TCP và kẹp ở độ mở khóa. Ca HOME ở 5 kg vượt trần mômen mô hình. Tài liệu và video ghi nhận kết quả MuJoCo, với các thông số phần cứng được dùng làm mốc đối chiếu.
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section{Mô hình và phạm vi kiểm chứng}
+\subsection{Nguồn hình học và động lực học}
+Mô hình dùng URDF, MJCF và mesh của bản RS ở revision sau.\par
+\noindent\st{7c85670dd922af13c16cf90278fb2280b675b00d}\par
+Đế cố định. Trục, khối lượng, tâm khối lượng và tensor quán tính của từng thân lấy từ bộ mô tả RS. Các giá trị damping và ma sát thuộc cấu hình mô phỏng nguồn. Điểm tác động cuối \(\tcp\) nằm ở thân kẹp. Mô hình giữ hình học và khối lượng hai ngón, khóa chuyển động kẹp để đánh giá sáu khớp tay. Seeed ánh xạ J1--J3 sang RS06 và J4--J6 sang RS00, công bố tải định mức \(2{,}5\,\mathrm{kg}\) và tải tối đa \(5\,\mathrm{kg}\) cho bản có kẹp. \cite{seeedrs,seeedsdk}
+
+Tải là một khối lượng cứng tương đương quả cầu đồng chất bán kính \(35\,\mathrm{mm}\). Tâm tải lệch \(60\,\mathrm{mm}\) theo trục \(-X\) cục bộ của TCP, nên tensor quán tính tại tâm tải là \(I=(2/5)mr^2I_3\). Mô hình tải gồm khối lượng và quán tính, với hình cầu hiển thị riêng trong video. Mô hình động lực học danh nghĩa của bộ điều khiển dùng tay rỗng.
+
+\begin{table}[htbp]
+\centering
+\caption{Giới hạn mô phỏng và giá trị định mức dùng để chấm}
+\label{tab:limits}
+\begin{tabular}{lrr}
+\toprule
+Đại lượng & J1--J3 & J4--J6\\
+\midrule
+Trần actuator mô phỏng (\nm) & 20 & 8\\
+Tốc độ đổi mômen tối đa (\nms) & 500 & 200\\
+Mômen định mức dùng để đối chiếu (\nm) & 11 & 5\\
+Giới hạn vận tốc đặt (\(\mathrm{rad/s}\)) & 2 & 2\\
+Giới hạn gia tốc đặt (\(\mathrm{rad/s^2}\)) & 10 & 10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+MuJoCo 4.0.1 dùng bộ tích phân \st{implicitfast}, bước \(1\,\mathrm{ms}\) và cập nhật điều khiển \(4\,\mathrm{ms}\) (250 Hz trong thời gian mô phỏng). Bảng~\ref{tab:limits} phân biệt giới hạn actuator của benchmark với định mức trong tài liệu RobStride. Benchmark ghi số giây vượt định mức riêng cho từng khớp. \cite{robstride}
+
+\subsection{Đối chiếu mô hình}
+Pinocchio đọc URDF độc lập để xác nhận động học thuận, trọng lực, ma trận khối lượng và trục quay của MuJoCo tại 200 cấu hình với seed 601. Khi kiểm tra tiếp xúc, mesh tại mặt lắp đế và J1 chồng khoảng \(10{,}4\,\mathrm{mm}\). Chỉ cặp mặt lắp đó được loại khỏi kiểm tra tiếp xúc. Các cặp còn lại giữ theo mô hình RS.
+
+\begin{table}[htbp]
+\centering
+\caption{Sai khác tối đa trong đối chiếu hai mô hình và bước tích phân}
+\label{tab:audit}
+\AuditTable
+\end{table}
+
+Sai khác quỹ đạo được tính so với bước tham chiếu \(0{,}5\,\mathrm{ms}\). Thử truyền đơn vị và bão hòa actuator cho sai khác bằng không trong dữ liệu kiểm tra. Hai mô hình chia sẻ nguồn tham số. Kết quả xác nhận tính nhất quán số học và quy ước khớp trong phạm vi các phép thử.
+
+\section{Điều khiển mômen và ước lượng tải}
+\subsection{Giao diện quỹ đạo}
+Mỗi chu kỳ bộ điều khiển nhận thời gian, \(q_d,\dot q_d,\ddot q_d\), góc đo \(q\) và tốc độ đo \(\dot q\). Tầng tạo quỹ đạo hỗ trợ chuyển đoạn khớp, tịnh tiến TCP giữ nguyên hướng qua IK, và đổi điểm đặt qua dốc mượt. Các đoạn dùng hàm pha \(s(x)=10x^3-15x^4+6x^5\) với \(x\in[0,1]\). Điều này cho tốc độ và gia tốc tham chiếu bằng không tại các điểm nối của quỹ đạo khớp. Bộ kiểm tra lệnh xử lý dấu thời gian, vượt miền và trường hợp mất bản tin. Sau tính mômen, actuator dùng kẹp biên độ và tốc độ đổi mômen. Lực suy rộng actuator thực áp dụng trong khoảng vừa qua quay lại bộ quan sát.
+
+Nhánh servo vị trí tạm thời và nhánh HAC nhận cùng giao diện tham chiếu. Cả hai đã chạy đường TCP danh nghĩa qua CLI. Các phép thử này kiểm chứng giao diện quỹ đạo; các kết quả độ bám HAC trong báo cáo lấy từ đúng cấu hình HAC tương ứng.
+
+\begin{figure}[htbp]
+\centering
+\small
+\begin{tikzpicture}[box/.style={draw=accent!70,rounded corners=2pt,fill=soft,
+  align=center,text width=26mm,minimum height=10mm,font=\small\sffamily},
+  arr/.style={-{Stealth[length=2mm]},line width=.55pt,color=muted},node distance=6mm]
+\node[box] (ref) {Quỹ đạo\\\(q_d,\dot q_d,\ddot q_d\)};
+\node[box,right=of ref] (ctrl) {HAC và\\bù động lực học};
+\node[box,right=of ctrl] (lim) {Kẹp mômen\\và slew};
+\node[box,right=of lim] (plant) {Tay máy\\MuJoCo};
+\node[box,below=7mm of lim] (est) {Ước lượng tải\\\(\widehat m\)};
+\draw[arr] (ref)--(ctrl);
+\draw[arr] (ctrl)--(lim);
+\draw[arr] (lim)--(plant);
+\draw[arr] (plant.south) |- (est.east);
+\draw[arr] (est.west) -| (ctrl.south);
+\end{tikzpicture}
+\caption{Luồng điều khiển. Bộ quan sát nhận trạng thái và mômen actuator của khoảng vừa kết thúc.}
+\label{fig:loop}
+\end{figure}
+
+\subsection{Mômen truyền thẳng}
+Gọi \(M_0(q)\) và \(b_0(q,\dot q)\) là ma trận khối lượng và bias động lực học của tay rỗng. Tại cùng trạng thái đo, lấy hiệu \(\Delta M=M_{1\,\mathrm{kg}}-M_0\) và \(\Delta b=b_{1\,\mathrm{kg}}-b_0\). Với một tải có hình học và COM cố định, phần đóng góp của tải tuyến tính theo khối lượng. Mômen yêu cầu của HAC là
+\begin{equation}
+\begin{split}
+\tau_{\mathrm{req}}={}&b_0(q,\dot q)+D\dot q_d+M_0(q)\ddot q_d\\
+&+\widehat m\bigl[\Delta b(q,\dot q)+\Delta M(q)\ddot q_d\bigr]
++u_{\mathrm{HAC}}(q_d-q,\dot q_d-\dot q).
+\end{split}
+\label{eq:torque}
+\end{equation}
+Trong đó \(D\) là hệ số damping mô hình. Bù damping dọc theo vận tốc đặt giúp giảm phản hồi bù trực tiếp nhiễu vận tốc đo. Tải thật chỉ tham gia vào mô hình plant, sàng lọc quỹ đạo và đánh giá kết quả. Cấu hình HAC cuối dùng \(\widehat m\) trong phần bù động lực học và giữ sáu bảng phản hồi theo khớp.
+
+\subsection{Ước lượng trên cửa sổ xung lượng}
+Đặt \(h=4\,\mathrm{ms}\), \(\Delta\dot q_k=\dot q_k-\dot q_{k-1}\). Ký hiệu dấu gạch trên biểu thị trung bình ở hai đầu khoảng đo. Hai xung lượng theo danh nghĩa và cho mỗi kg tải tăng thêm được xấp xỉ bởi
+\begin{align}
+p_{0,k} &= \overline{M_0}\Delta\dot q_k
+       + h\left(\overline{b_0}+D\overline{\dot q}\right),\\
+p_{1,k} &= \overline{\Delta M}\Delta\dot q_k+h\overline{\Delta b}.
+\end{align}
+Với \(\tau_{k-1}^{\mathrm{act}}\) là mômen actuator trung bình của khoảng trước, đặt
+\(r_k=h\tau_{k-1}^{\mathrm{act}}-p_{0,k}\). Các mẫu \(r_k,p_{1,k}\) được cộng trong cửa sổ
+tối đa \(n=32\) chu kỳ, rồi chuẩn hóa từng thành phần theo \(nh\) và trần mômen từng khớp. Gọi hai vector đã chuẩn hóa là \(r\) và \(\phi\). Hồi quy khối lượng vô hướng cho
+\begin{equation}
+m^\star = \frac{\phi^\mathsf{T}r}{\phi^\mathsf{T}\phi}
+\quad\text{khi}\quad n\ge4,\ \|\phi\|_2\ge0{,}025\,\mathrm{kg^{-1}}.
+\label{eq:est}
+\end{equation}
+Ước lượng bắt đầu tại 0 kg. Khi hồi quy đủ điều kiện, \(m^\star\) được kẹp trong \([0,5]\,\mathrm{kg}\), lọc bậc nhất với hằng số \(32\,\mathrm{ms}\) và giới hạn tốc độ đổi \(80\,\mathrm{kg/s}\). Khi độ nhạy thấp, giữ giá trị trước. Tổng xung lượng dùng sai khác vận tốc đo trên các khoảng hữu hạn, giúp tránh khuếch đại nhiễu do ước lượng gia tốc tức thời. Vòng đầu từng mất bám J4 ở 5 kg khi thời gian nhận dạng chậm. Các tham số trên được chốt từ pilot tuning và tập chọn trước benchmark.
+
+Trong ca đổi tải, MuJoCo chuyển giữa hai plant cùng hình học tay tại thời điểm đặt trước, giữ \(q,\dot q\) liên tục. Ca thử mô tả một bước thay đổi khối lượng và quán tính với giả định ghép hoặc nhả tải không truyền xung cơ học. Điều kiện này cho phép đo động học bám và thời gian phản ứng của bộ quan sát với bước tải.
+
+\section{Mặt luật theo đại số gia tử}
+\subsection{Chuẩn hóa, lượng hóa và nội suy}
+Gọi \(E_j,\dot E_j,U_j\) là nửa miền vị trí, nửa miền tốc độ và mômen phản hồi chuẩn của khớp \(j\). Với \(e_j=q_{d,j}-q_j\) và \(\dot e_j=\dot q_{d,j}-\dot q_j\),
+\[
+x_j=\symclip(e_j/E_j,-1,1),\qquad
+y_j=\symclip(\dot e_j/\dot E_j,-1,1),\qquad
+u_j=U_j f_j(x_j,y_j).
+\]
+Miền vật lý \(E_j,\dot E_j,U_j\) được chốt trước tuning. Tập nhãn có thứ tự
+\[
+\mathrm{MIN}<\mathrm{VN}<\mathrm{N}<\mathrm{W}<\mathrm{P}<\mathrm{VP}<\mathrm{MAX}.
+\]
+Trong quy ước lượng hóa đối xứng, hai phần tử sinh âm/dương có độ mờ bằng \(1/2\).
+Gia tử giảm \(\mathrm L\) và tăng \(\mathrm V\) dùng \(\mu(\mathrm L)=\alpha\),
+\(\mu(\mathrm V)=1-\alpha\). Dãy giá trị chuẩn hóa của bảy nhãn là
+\begin{equation}
+v_\alpha = \bigl[-1,-\alpha(2-\alpha),-\alpha,0,\alpha,
+                         \alpha(2-\alpha),1\bigr].
+\label{eq:sqm}
+\end{equation}
+Đây là quy ước dùng trong triển khai; cơ sở về đại số gia tử và lượng hóa ngữ nghĩa xem tài liệu \cite{haho,haquant}. Trong nghiên cứu độ phân giải, nút \(\pm\alpha^2\) cho \(\mathrm{LN},\mathrm{LP}\) tạo lưới 9, còn nút
+\(\pm[\alpha(2-\alpha)+\alpha(1-\alpha)^2]\) cho \(\mathrm{VVN},\mathrm{VVP}\) tạo lưới 11. Cấu hình bàn giao sử dụng lưới 7.
+
+Nếu ô nội suy chứa \(x_j,y_j\) có các chỉ số dưới \(a,b\), hai tọa độ nội suy chuẩn hóa là \(\lambda,\eta\in[0,1]\). Tại mỗi nút, \(z_{a,b}=v_{\alpha_u}[R_{a,b}]\) là giá trị lượng hóa của nhãn đầu ra. Mặt luật suy ra từ
+\begin{equation}
+f_j=(1-\lambda)(1-\eta)z_{a,b}+\lambda(1-\eta)z_{a+1,b}
+ +(1-\lambda)\eta z_{a,b+1}+\lambda\eta z_{a+1,b+1}.
+\label{eq:interp}
+\end{equation}
+Mỗi bảng giữ đơn điệu theo từng trục, phản đối xứng quanh \((\mathrm W,\mathrm W)\), giá trị trung hòa bằng 0, dấu phản hồi dọc hai trục và nhảy tối đa hai bậc giữa hai luật kề. Nội suy liên tục tại biên ô; kẹp đầu vào duy trì giới hạn phản hồi ngoài lưới.
+
+\begin{table}[htbp]
+\centering
+\caption{Miền cố định và lượng hóa trục vào của cấu hình DE}
+\label{tab:domains}
+\DomainTable
+\end{table}
+
+Dãy nút đầu ra dùng chung \(\alpha_u=\AlphaOutput\). Trọng số hai trục vào \(\alpha_{e,j}\) và \(\alpha_{\dot e,j}\) được phép khác nhau theo từng khớp. Sáu bảng luật bằng nhãn được in đầy đủ trong Phụ lục~\ref{app:rules}. Hồ sơ tham chiếu HAC ban đầu có kiểm thử suy luận Python--C++ trên 10\,000 cặp đầu vào cho từng cấu hình kiểm tra.
+
+\subsection{Lịch tải của bản 18 bảng và cấu hình bàn giao}
+Một biến thể đã kiểm tra xây dựng ba bảng tại \(0\), \(2{,}5\), \(5\,\mathrm{kg}\) cho mỗi khớp. Mỗi chu kỳ tính cả hai mặt tại hai mốc kề \(\widehat m\); đầu ra là nội suy tuyến tính theo khối lượng sau khi đánh giá hai mặt. Tập benchmark giai đoạn thích nghi cho thấy sáu bảng có bù tải đạt \(1{,}734\,\mathrm{mm}\) trên các ca có tải, còn bản 18 bảng đạt \(2{,}303\,\mathrm{mm}\). Hai phương án đều đạt 22/22 ca. Vì vậy các lượt tối ưu tiếp theo tập trung vào sáu mặt luật, đồng thời vẫn dùng bù tải trực tuyến theo~\eqref{eq:torque}.
+
+\section{Thiết kế thí nghiệm và tối ưu}
+\subsection{Sàng lọc, điều kiện chấm và đối chứng}
+Quỹ đạo tham chiếu được kiểm tra IK, giới hạn khớp, tốc độ, gia tốc và tự tiếp xúc. Động lực học nghịch kiểm tra dự phòng tối thiểu 15\% so với trần mômen mô phỏng ở từng khớp. Ca chuyển tải được sàng lọc ở cả hai mức khối lượng và ghi riêng bước nhảy mômen lý tưởng. Mỗi lượt dương được đánh giá dựa trên hoàn thành quỹ đạo, trạng thái guard, tiếp xúc, giới hạn chuyển động và actuator. Ngưỡng bám gồm RMSE TCP không quá \(30\,\mathrm{mm}\), đỉnh sai số TCP không quá \(120\,\mathrm{mm}\) và đỉnh sai số khớp không quá \(0{,}3\,\mathrm{rad}\). Ca đổi tải đạt về ước lượng nếu vào dải \(\pm0{,}5\,\mathrm{kg}\) trong 2 s và giữ đến hết bản ghi, với thời gian quan sát trong dải ít nhất \(0{,}25\,\mathrm{s}\).
+
+Dùng cùng quỹ đạo, seed đo nhiễu, giới hạn actuator và cơ chế guard để so sánh. Những ca gây nhiễu sử dụng độ lệch chuẩn góc \(0{,}8\,\mathrm{mrad}\), vận tốc \(0{,}014\,\mathrm{rad/s}\) và trễ lệnh 16 ms. Ca cố định bắt đầu với giữ vị trí đặt trong \(0{,}48\,\mathrm{s}\), giúp quan sát quá trình tự ước lượng khi chưa có chuyển động đặt. RMSE đánh giá so với quỹ đạo lý tưởng chưa trễ và tính cả khoảng bắt đầu và giữ cuối. RMSE cho ca \(c\) là
+\[
+E_{\tcp,c}=10^3\sqrt{\frac1{N_c}\sum_{k=1}^{N_c}
+       \|p_{\tcp,c}[k]-p_{\tcp,d,c}[k]\|_2^2}\quad[\mathrm{mm}].
+\]
+Thống kê nhóm lấy trung bình \(E_{\tcp,c}\) theo ca. RMS của tốc độ đổi mômen dùng sai khác mẫu áp dụng chia \(h\), gộp sáu trục và các mẫu trong từng ca. Giá trị tổng hợp lấy trung bình các RMS theo ca.
+
+Đối chứng PID thuần dùng \(K_pe+K_i\int e\,dt+K_d\dot e\) cho từng khớp và tích phân có chống windup khi chạm giới hạn. PID có bù tải dùng cùng phần truyền thẳng và ước lượng như HAC. Fuzzy Mamdani dùng sáu bảng \(7\times7\), hàm thuộc tam giác, phép min--max và giải mờ trọng tâm \cite{mamdani}. Các nhánh danh nghĩa HAC và Mamdani dùng động lực học rỗng. Những so sánh dùng chung bộ quan sát cho phép quan sát chênh lệch giữa luật phản hồi trong cùng thiết kế bù tải.
+
+\subsection{Tuning từ cấu hình gốc đến sáu bảng}
+\begin{enumerate}
+\item Cấu hình HAC tham chiếu chốt miền vật lý rồi đối chiếu ba thay đổi là luật, lượng hóa và kết hợp. Trên tám ca độc lập giai đoạn đầu, HAC kết hợp đạt \(7{,}573\,\mathrm{mm}\) RMSE TCP trung bình; HAC gốc đạt \(12{,}279\,\mathrm{mm}\). Ca âm 6 kg trong giai đoạn này vượt phạm vi bám và xuất hiện tự tiếp xúc.
+\item Giai đoạn thích nghi thêm bù tải ước lượng, thử một bảng dùng chung, sáu bảng cố định, sáu bảng với bù tải, và 18 bảng nội suy theo tải. Mỗi nhánh tuning chạy 96 ứng viên trên bảy ca và shortlist trên 16 ca chọn.
+\item Tuning sáu bảng theo từng khớp cho phép 12 trọng số đầu vào khác nhau. Sau 96 ứng viên và 22 biến thể quanh giới hạn mức biến thiên mômen, cấu hình đạt \(1{,}192\,\mathrm{mm}\) so với \(1{,}752\,\mathrm{mm}\) của HAC cũ và \(1{,}297\,\mathrm{mm}\) của PID trên 19 ca có tải trong tập độc lập của giai đoạn này.
+\end{enumerate}
+
+Phân tích gần trung hòa chỉ ra rằng phần lớn chênh lệch bám khi dùng chung bù tải đến từ độ dốc mặt luật. Trên bảy ca chẩn đoán, PID đạt 1,968 mm; đặt \(K_i=0\) và giữ \(K_p,K_d\) đạt 1,855 mm; thay \(K_p,K_d\) bằng độ dốc quanh tâm của HAC cho 2,710 mm; HAC gốc đạt 2,864 mm. Phép thử giữ các tham số còn lại để phân tích cơ chế trên các ca đó.
+
+\subsection{Tìm kiếm tọa độ và Differential Evolution}
+Hai thuật toán dùng cùng cấu hình đầu, 64 đánh giá ứng viên trên tám ca tuning và cùng ngân sách lựa chọn trên 12 ca. Biến quyết định gồm 12 trọng số lượng hóa và sáu chỉ số rời rạc cho bảng con ở quanh \((\mathrm W,\mathrm W)\). Mỗi bảng con thay đổi bốn cặp ô đối xứng, tối đa một bậc ngôn ngữ mỗi ô. Danh mục chỉ chứa các mặt giữ đầy đủ ràng buộc luật. Số bảng con khả thi ở J1--J6 lần lượt là 12, 8, 16, 12, 12, 12.
+
+Tìm kiếm tọa độ thử lân cận theo từng trục trọng số hoặc đổi bảng con ở một khớp, với bước giảm theo ngân sách. DE/rand/1/bin dùng quần thể 16, hệ số vi sai 0,65 và xác suất lai 0,66. Vector nằm trong hộp \([0,1]^{18}\), trong đó 12 phần tử ánh xạ liên tục sang trọng số gia tử và sáu phần tử được lượng tử hóa thành chỉ số danh mục. Mỗi ứng viên thử được giải mã thành sáu bảng luật hợp lệ trước khi mô phỏng. \cite{de}
+
+Điểm tuning của ứng viên là
+\[
+J = 0{,}62\,\overline E_{\mathrm{tải}} + 0{,}38\,\overline E_{\mathrm{5kg}}
+       +0{,}035\max(0,S-S_b)+30n_{\mathrm{lỗi}}.
+\]
+Ở đây \(S\) là RMS tốc độ đổi mômen trung bình và \(S_b\) bằng \(110\%\) giá trị gốc trên cùng tập. Số lỗi gồm các ca không đạt và đổi tải trượt ngưỡng ước lượng. Xếp hạng trên tập chọn lần lượt ưu tiên ít lỗi, giữ ngân sách \(S_b\), cải thiện hai nhóm RMSE, rồi giảm \(J\). Các seed của ba tập lần lượt thuộc 671500--671507, 671520--671531 và 671540--671561. Seed thuật toán là 671608. Tập kiểm thử gồm 18 ca cố định và bốn ca đổi tải, với một ca âm HOME 5 kg tách riêng. Ứng viên DE số 61 được khóa từ tập chọn. Hai ô J4 \((\mathrm W,\mathrm N)\) và \((\mathrm W,\mathrm P)\) đổi từ \(\mathrm{VN},\mathrm{VP}\) sang \(\mathrm N,\mathrm P\).
+
+\section{Kết quả và giới hạn}
+\subsection{Đối chứng PID và Mamdani trước vòng tối ưu cuối}
+\begin{table}[htbp]
+\centering
+\caption{So sánh luật phản hồi trên tập thích nghi trước đó}
+\label{tab:feedback}
+\FeedbackTable
+\end{table}
+PID có bù tải đạt RMSE thấp nhất trên tập này. HAC sáu bảng có bù tải dùng mômen thay đổi chậm hơn, với RMS tốc độ đổi mômen \(25{,}61\) so với \(31{,}91\,\mathrm{N\,m/s}\) của PID. HAC 18 bảng tiếp tục giảm chỉ số biến thiên mômen, với RMSE cao hơn bản sáu bảng. Các số liệu ở Bảng~\ref{tab:feedback} thuộc tập thử của giai đoạn đó; so sánh trước/sau tối ưu ở phần sau dùng cùng tập độc lập mới.
+
+\subsection{Kiểm thử độc lập sau tối ưu}
+\begin{table}[htbp]
+\centering
+\caption{So sánh trên cùng 22 ca mới, với 19 ca có tải và 3 ca cố định 5 kg}
+\label{tab:final}
+\FinalTable
+\end{table}
+
+Cả bốn cấu hình hoàn thành đủ 22 ca. DE cho \(E_{\tcp}\) thấp nhất trong các cấu hình kiểm tra ở hai nhóm có tải và cố định 5 kg. Tìm kiếm tọa độ có RMS tốc độ đổi mômen thấp nhất. So với HAC trước tối ưu, DE giảm \ImproveLoaded\% RMSE của 19 ca có tải, \ImproveHeavy\% RMSE ở ba ca cố định 5 kg và \ImproveRate\% RMS tốc độ đổi mômen. Số liệu mô tả kết quả trên tập quỹ đạo và ngân sách đã khảo sát.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{optimization.png}
+\caption{Hội tụ trên tập tuning và RMSE theo nhóm trên tập kiểm thử. Hai phương pháp có cùng ngân sách 64 ứng viên.}
+\label{fig:opt}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{RMSE TCP của ba quỹ đạo tải cố định 5 kg (mm)}
+\label{tab:heavy}
+\HeavyTable
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Bốn ca đổi tải của cấu hình DE khi tay đang chuyển động}
+\label{tab:switches}
+\SwitchTable
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{switches.pdf}
+\caption{Bốn lần đổi tải trên tập độc lập. Vạch đứng là thời điểm mô hình đổi khối lượng. Điểm màu đánh dấu lần vào dải \(\pm0{,}5\,\mathrm{kg}\) và duy trì dải đến cuối ca.}
+\label{fig:switches}
+\end{figure}
+
+\subsection{Ca âm và giới hạn áp dụng}
+Ở HOME với 5 kg, phép động lực học nghịch yêu cầu \(29{,}38\,\mathrm{N\,m}\) ở J3 và \(13{,}10\,\mathrm{N\,m}\) ở J4. Cả hai vượt trần mô phỏng tương ứng \(20\) và \(8\,\mathrm{N\,m}\). Khi cố chạy ca âm, các bộ điều khiển đều mất bám và tự tiếp xúc; cấu hình DE có \HomeContacts{} tick tiếp xúc. Trong các ca dương, actuator giữ trần và slew. Riêng quỹ đạo Cartesian 5 kg của DE có J4 vượt định mức khoảng \(\FinalRated\,\mathrm{s}\). Mô hình chưa mô tả tải nhiệt, đáp ứng dòng điện, đường bao mômen theo tốc độ, độ trễ firmware hay tương tác khi kẹp vật thật.
+
+Các quỹ đạo 5 kg được sàng lọc với tâm tải cố định và dự phòng mômen định trước. Việc kiểm chứng trên robot thật cần đo thông số truyền động và quán tính tải, chọn quỹ đạo theo giới hạn vận hành, rồi kiểm chứng các bước an toàn riêng. Chi phí tính được log theo thời gian máy chủ trong benchmark; chu kỳ \(4\,\mathrm{ms}\) ở đây là chu kỳ mô phỏng.
+
+\section{Video và tái lập}
+Video dựng từ bốn lần chạy lại mô phỏng cấu hình DE đã khóa. Các góc quay gồm góc chéo toàn cảnh, góc ngang và cận TCP, cùng bảng tín hiệu tải thật, tải ước lượng và độ lớn sai số TCP. Đường TCP đặt dùng màu xanh lam và TCP mô phỏng dùng màu cam. Khối cầu màu cam minh họa vị trí tải trên tay. Với video đổi tải, vạch tím đánh dấu thời điểm đổi tham số plant. Tốc độ phát \(0{,}66\times\) độc lập với thời gian mô phỏng hiển thị.
+
+\begin{table}[htbp]
+\centering
+\caption{Các ca ghi hình bằng cấu hình HAC tối ưu DE}
+\label{tab:video}
+\VideoTable
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\linewidth]{video_frame.jpg}
+\caption{Bốn khung đồng bộ của ca Cartesian có đổi tải giữa lúc chạy.}
+\label{fig:video}
+\end{figure}
+\FloatBarrier
+
+Mã, cấu hình và số liệu dùng các tệp trong workspace tại các thư mục
+\path{artifacts/hac_optimize/}, \path{artifacts/hac_refine/} và
+\path{artifacts/feedback_compare/}. Dưới đây là các lệnh chạy lại từ thư mục gốc.
+
+{\small\begin{verbatim}
+rtk .venv/bin/python -m b601.hac_optimize preflight
+rtk .venv/bin/python -m b601.hac_optimize tune --workers 8
+rtk .venv/bin/python -m b601.hac_optimize benchmark
+rtk .venv/bin/python -m b601.hac_optimize_plot
+rtk .venv/bin/python -m b601.demo --backend hac-optimized \
+    --trajectory cartesian --payload 5
+rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl \
+    .venv/bin/python -m b601.render_hac_report
+\end{verbatim}
+}
+Lệnh ghi hình dùng FFmpeg và thư viện PIL. Các lần chạy ghi hình đối chiếu RMSE, góc khớp, quỹ đạo TCP và tải ước lượng với vết benchmark trước khi mã hóa. Tệp \path{video/manifest.json} chứa số khung, mã ca, thời điểm đổi tải và SHA-256 của MP4.
+
+\section{Kết luận}
+Thiết kế HAC bàn giao dùng sáu bảng \(7\times7\), tham số gia tử riêng từng khớp và bù trọng lực, quán tính theo tải tự ước lượng. Hai thuật toán tìm kiếm cải thiện RMSE trên cùng tập độc lập. Cấu hình DE được lựa chọn cho benchmark 0--5 kg theo tiêu chí bám và biến thiên mômen, với \FinalLoaded{} mm trên 19 ca có tải và \FinalHeavy{} mm ở nhóm cố định 5 kg. Phạm vi hợp lệ phụ thuộc tư thế, giới hạn mômen và hình học tải giả định.
+
+\clearpage
+\appendix
+\section{Sáu bảng luật của cấu hình DE}
+\label{app:rules}
+Mỗi hàng là nhãn sai số góc \(e\), mỗi cột là nhãn sai số tốc độ \(\dot e\). Các ô hiển thị nhãn mômen phản hồi. Độ dốc quanh trung hòa xem Bảng~\ref{tab:slopes}. Hai ô thay đổi ở J4 được in đậm trong bảng.
+\begin{table}[htbp]
+\centering
+\caption{Độ dốc mômen phản hồi theo từng trục tại điểm trung hòa}
+\label{tab:slopes}
+\SlopeTable
+\end{table}
+
+\RulesFirst
+\RulesSecond
+\RulesThird
+\clearpage
+
+{\raggedright
+\begin{thebibliography}{9}
+\bibitem{seeedrs} Seeed Studio. \emph{reBot DevArm: mô tả URDF, MJCF và mesh B601-RS}.
+  Revision 7c85670dd922af13c16cf90278fb2280b675b00d.
+  \href{https://github.com/Seeed-Projects/reBot-DevArm/tree/7c85670dd922af13c16cf90278fb2280b675b00d/Rebot_Arm_description/RS}{Kho nguồn cố định}.
+\bibitem{seeedsdk} Seeed Studio. \emph{B601-RS Motor SDK}.
+  \href{https://wiki.seeedstudio.com/rebot_arm_b601_rs_mit_control/}{Hướng dẫn và ánh xạ motor}.
+\bibitem{robstride} RobStride. \emph{Product Information: RS06, RS00}.
+  \href{https://github.com/RobStride/Product_Information}{Tài liệu sản phẩm}.
+\bibitem{haho} N. C. Ho và W. Wechler. Hedge algebras: An algebraic approach to structure of sets of linguistic truth values.
+  \emph{Fuzzy Sets and Systems}, 35(3), 281--293, 1990.
+  \href{https://doi.org/10.1016/0165-0114(90)90002-N}{DOI}.
+\bibitem{haquant} N. C. Ho và N. V. Long. Fuzziness measure on complete hedges algebras and quantifying semantics of terms in linear hedge algebras.
+  \emph{Fuzzy Sets and Systems}, 158(4), 452--471, 2007.
+  \href{https://doi.org/10.1016/j.fss.2006.10.023}{DOI}.
+\bibitem{mamdani} E. H. Mamdani và S. Assilian. An experiment in linguistic synthesis with a fuzzy logic controller.
+  \emph{International Journal of Man-Machine Studies}, 7(1), 1--13, 1975.
+  \href{https://doi.org/10.1016/S0020-7373(75)80002-2}{DOI}.
+\bibitem{de} R. Storn và K. Price. Differential Evolution: A simple and efficient heuristic for global optimization over continuous spaces.
+  \emph{Journal of Global Optimization}, 11, 341--359, 1997.
+  \href{https://doi.org/10.1023/A:1008202821328}{DOI}.
+\end{thebibliography}
+}
+\end{document}

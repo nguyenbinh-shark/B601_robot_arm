@@ -1,0 +1,106 @@
+{
+  "backend": "position",
+  "scenario": {
+    "name": "joint_segments",
+    "kind": "segments",
+    "delta": [
+      0.23,
+      0.19,
+      0.21,
+      -0.26,
+      0.19,
+      0.23
+    ],
+    "seconds": 2.75,
+    "seed": 60401,
+    "start": [
+      -0.15,
+      0.07,
+      -0.09,
+      0.08,
+      0.01,
+      -0.13
+    ],
+    "payload_kg": 0.0,
+    "noise_rad": 0.0,
+    "noise_rad_s": 0.0,
+    "delay_ms": 0,
+    "pulse_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "severe": false
+  },
+  "ik": null,
+  "complete": true,
+  "joint_rmse_rad": 0.002042230052613966,
+  "joint_rmse_each_rad": [
+    0.0021820856982560635,
+    0.0023575339146453176,
+    0.0007087034900087312,
+    0.0004737043613101387,
+    0.0008941278669192247,
+    0.0036302391481120057
+  ],
+  "joint_peak_abs_rad": 0.005883695450254217,
+  "tcp_rmse_mm": 1.9715509465842798,
+  "tcp_peak_mm": 3.7248739764397087,
+  "tcp_orientation_rmse_rad": 0.005832300850848385,
+  "torque_peak_each_nm": [
+    0.4550246851602352,
+    4.970680980391428,
+    7.342402549336339,
+    2.344788013207662,
+    0.24294740635904963,
+    1.3121336538774704
+  ],
+  "torque_rate_peak_each_nm_s": [
+    4.746699366021706,
+    10.406223037415785,
+    44.52158297659414,
+    65.96335652642327,
+    6.517752260743255,
+    4.15156638000036
+  ],
+  "torque_rate_rms_nm_s": 10.37566722264973,
+  "torque_total_variation_nm": [
+    3.5372732621642164,
+    6.6071819621517065,
+    23.607837665631003,
+    35.23856852824934,
+    3.019886263863222,
+    5.806990864623937
+  ],
+  "torque_limit_fraction": 0.0,
+  "torque_at_cap_fraction": 0.0,
+  "torque_rate_limit_fraction": 0.0,
+  "above_rated_fraction": 0.0,
+  "above_rated_fraction_each": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "controller_us": {
+    "p50": 68.4025,
+    "p95": 82.6175,
+    "p99": 130.77700000000002,
+    "max": 207.729
+  },
+  "status_counts": {
+    "tracking": 876
+  },
+  "unexpected_status_ticks": 0,
+  "contact_ticks": 0,
+  "joint_limit_ticks": 0,
+  "velocity_limit_ticks": 0,
+  "actuator_bound_exceeded": false,
+  "command_age_max_ms": 0.0,
+  "step": null
+}

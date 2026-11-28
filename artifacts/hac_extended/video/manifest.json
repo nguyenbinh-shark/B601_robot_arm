@@ -1,0 +1,39 @@
+{
+  "clips": [
+    {
+      "case": "spatial_eight_far",
+      "file": "01_so_8_quyet_xa.mp4",
+      "frames": 463,
+      "sha256": "880e381aa0e0bcab2ad1a7e588ec408e1622fae312e4906d252855805edea5a8",
+      "tcp_rmse_mm": 2.7907177462361648,
+      "time_s": 19.232,
+      "title": "S\u1ed1 8 kh\u00f4ng gian \u00b7 qu\u00e9t xa \u00b7 0,75 kg"
+    },
+    {
+      "case": "joint_limit_sweep",
+      "file": "02_quet_sat_bien_j1.mp4",
+      "frames": 443,
+      "sha256": "5612daf57b7c4b7cf5c7910c85f6d8334ae3664ee64e4ec714baaf7d8b8060b9",
+      "tcp_rmse_mm": 6.163230231678439,
+      "time_s": 18.432000000000002,
+      "title": "Qu\u00e9t nhi\u1ec1u \u0111o\u1ea1n s\u00e1t bi\u00ean J1 \u00b7 1,25 kg"
+    },
+    {
+      "case": "torque_margin_switch",
+      "file": "03_doi_tai_sat_bien_momen.mp4",
+      "frames": 440,
+      "sha256": "ff50420c17077ded6cbc1bc4f247c70b635ea09d4a0b1826fe6c879efbf614af",
+      "tcp_rmse_mm": 0.774819570810828,
+      "time_s": 18.28,
+      "title": "\u0110\u1ed5i t\u1ea3i t\u1eeb 2,5 l\u00ean 5 kg \u00b7 g\u1ea7n bi\u00ean m\u00f4men"
+    }
+  ],
+  "combined": "HAC_B601_RS_extended.mp4",
+  "combined_sha256": "09f1713b34f3a1e4b897f64c767223d6c7798c88d95bba3b72aaff92083c0b3a",
+  "controller_lock": "9dc337337512121924e21b89dba885e7d2a4e68ba8599f1d4117b9196589f494",
+  "fps": 24,
+  "height": 960,
+  "playback": 1.0,
+  "runs_sha256": "b5eee2a51fafe8eb10727cd88bbc4be269ccd58785b07917603f8f72f0283983",
+  "width": 1504
+}

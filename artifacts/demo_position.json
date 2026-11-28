@@ -1,0 +1,106 @@
+{
+  "backend": "position",
+  "scenario": {
+    "name": "cartesian_line",
+    "kind": "cartesian",
+    "delta": [
+      0.015,
+      -0.046,
+      0.023
+    ],
+    "seconds": 1.37,
+    "seed": 60402,
+    "start": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "payload_kg": 0.0,
+    "noise_rad": 0.0,
+    "noise_rad_s": 0.0,
+    "delay_ms": 0,
+    "pulse_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "severe": false
+  },
+  "ik": {
+    "position_residual_m": 1.0884450662215868e-10,
+    "orientation_residual_rad": 4.0393123138664725e-15
+  },
+  "complete": true,
+  "joint_rmse_rad": 0.0004323316467884898,
+  "joint_rmse_each_rad": [
+    0.0006393410948803903,
+    0.00026197821094112053,
+    0.00041582090435964957,
+    0.000629190430335982,
+    0.0002734572620098673,
+    2.25344625747059e-05
+  ],
+  "joint_peak_abs_rad": 0.0013133897344653964,
+  "tcp_rmse_mm": 0.4214179926640574,
+  "tcp_peak_mm": 0.701209186828689,
+  "tcp_orientation_rmse_rad": 0.001163252578288108,
+  "torque_peak_each_nm": [
+    0.1657104571160034,
+    3.3495166819565383,
+    7.149137424167116,
+    2.2272103091387736,
+    0.13268602249151884,
+    0.02582368446221164
+  ],
+  "torque_rate_peak_each_nm_s": [
+    19.93491305025752,
+    31.768284722584195,
+    157.59762607484996,
+    200.00000000000006,
+    35.14269014311909,
+    0.05892582413060104
+  ],
+  "torque_rate_rms_nm_s": 59.73651573562274,
+  "torque_total_variation_nm": [
+    14.081978805293364,
+    22.3352636210276,
+    109.25227919757441,
+    140.70925270056557,
+    24.443468424059567,
+    0.042395941328922944
+  ],
+  "torque_limit_fraction": 0.0,
+  "torque_at_cap_fraction": 0.0,
+  "torque_rate_limit_fraction": 0.04268675455116133,
+  "above_rated_fraction": 0.0,
+  "above_rated_fraction_each": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "controller_us": {
+    "p50": 65.621,
+    "p95": 113.26599999999999,
+    "p99": 144.0360000000001,
+    "max": 229.394
+  },
+  "status_counts": {
+    "tracking": 531
+  },
+  "unexpected_status_ticks": 0,
+  "contact_ticks": 0,
+  "joint_limit_ticks": 0,
+  "velocity_limit_ticks": 0,
+  "actuator_bound_exceeded": false,
+  "command_age_max_ms": 0.0,
+  "step": null
+}

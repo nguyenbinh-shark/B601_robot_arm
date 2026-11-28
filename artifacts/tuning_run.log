@@ -1,0 +1,7 @@
+hac_base: 0.656067 on selection
+hac_rules: 0.491818 on selection
+hac_semantics: 0.452682 on selection
+hac_combined: 0.432460 on selection
+pd: 0.378778 on selection
+position: 0.580432 on selection
+Preferred rule-tuned HAC: hac_combined

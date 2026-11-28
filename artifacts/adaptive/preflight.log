@@ -1,0 +1,4 @@
+preflight tune: 7 cases, rejected=[]
+preflight select: 16 cases, rejected=[]
+preflight test: 22 cases, rejected=[]
+preflight negative: 1 cases, rejected=['home_5kg']

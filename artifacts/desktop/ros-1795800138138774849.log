@@ -1,0 +1,189 @@
+[INFO] [launch]: All log files can be found below /tmp/b601-ros-logs/2026-11-27-17-22-18-979183-d03d8747c7fd-32
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [static_transform_publisher-1]: process started with pid [56]
+[INFO] [robot_state_publisher-2]: process started with pid [57]
+[INFO] [move_group-3]: process started with pid [58]
+[INFO] [rviz2-4]: process started with pid [59]
+[static_transform_publisher-1] [WARN] [1795800139.161798623] []: Old-style arguments are deprecated; see --help for new-style arguments
+[static_transform_publisher-1] [INFO] [1795800139.171653446] [static_transform_publisher]: Spinning until stopped - publishing transform
+[static_transform_publisher-1] translation: ('0.000000', '0.000000', '0.000000')
+[static_transform_publisher-1] rotation: ('0.000000', '0.000000', '0.000000', '1.000000')
+[static_transform_publisher-1] from 'world' to 'base_link'
+[robot_state_publisher-2] [WARN] [1795800139.174356494] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[robot_state_publisher-2] [INFO] [1795800139.174479094] [robot_state_publisher]: Robot initialized
+[rviz2-4] QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-ubuntu'
+[move_group-3] [INFO] [1795800139.204436471] [move_group.moveit.moveit.ros.rdf_loader]: Loaded robot model in 0.00183202 seconds
+[move_group-3] [INFO] [1795800139.204519281] [move_group.moveit.moveit.core.robot_model]: Loading robot model 'ReBot_Arm_RS'...
+[rviz2-4] [INFO] [1795800139.347971406] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-4] [INFO] [1795800139.348184828] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)
+[rviz2-4] [INFO] [1795800139.424483180] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-4] [WARN] [1795800139.503920577] [rcl.logging_rosout]: Publisher already registered for node name: 'rviz2'. If this is due to multiple nodes with the same name then all logs for the logger named 'rviz2' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[rviz2-4] Warning: class_loader.impl: SEVERE WARNING!!! A namespace collision has occurred with plugin factory for class rviz_default_plugins::displays::InteractiveMarkerDisplay. New factory will OVERWRITE existing one. This situation occurs when libraries containing plugins are directly linked against an executable (the one running right now generating this message). Please separate plugins out into their own library or just don't link against the library and use either class_loader::ClassLoader/MultiLibraryClassLoader to open.
+[rviz2-4]          at line 321 in /opt/ros/jazzy/include/class_loader/class_loader/class_loader_core.hpp
+[rviz2-4] [INFO] [1795800139.544167519] [rviz2.moveit.ros.rdf_loader]: Loaded robot model in 0.00384339 seconds
+[rviz2-4] [INFO] [1795800139.544267847] [rviz2.moveit.core.robot_model]: Loading robot model 'ReBot_Arm_RS'...
+[move_group-3] [WARN] [1795800139.779136588] [move_group.moveit.moveit.core.robot_model]: Link gripper_end__rviz_visual_cnc7 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.779210031] [move_group.moveit.moveit.core.robot_model]: Link gripper_end__rviz_visual_motor_7 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.788829976] [move_group.moveit.moveit.core.robot_model]: Link gripper_left__rviz_visual_cnc_left has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798680574] [move_group.moveit.moveit.core.robot_model]: Link gripper_right__rviz_visual_cnc_right has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798750014] [move_group.moveit.moveit.core.robot_model]: Link link5__rviz_visual_cnc5 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798758161] [move_group.moveit.moveit.core.robot_model]: Link link5__rviz_visual_pla5_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798766911] [move_group.moveit.moveit.core.robot_model]: Link link4__rviz_visual_cnc4 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798773907] [move_group.moveit.moveit.core.robot_model]: Link link3__rviz_visual_motor_4 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798781120] [move_group.moveit.moveit.core.robot_model]: Link link3__rviz_visual_pla3_black_without_seeed_badge has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798787994] [move_group.moveit.moveit.core.robot_model]: Link link3__rviz_visual_pla3_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798794664] [move_group.moveit.moveit.core.robot_model]: Link link3__rviz_visual_pla3_seeed_badge_with_counters has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798801095] [move_group.moveit.moveit.core.robot_model]: Link link3__rviz_visual_pla3_seeed_wordmark_backing has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798807490] [move_group.moveit.moveit.core.robot_model]: Link link2__rviz_visual_cnc2 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798813751] [move_group.moveit.moveit.core.robot_model]: Link link2__rviz_visual_pla2_black has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.798820442] [move_group.moveit.moveit.core.robot_model]: Link link2__rviz_visual_pla2_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [WARN] [1795800139.801451555] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[move_group-3] [INFO] [1795800139.801532524] [move_group.moveit.moveit.kinematics.kdl_kinematics_plugin]: Joint weights for group 'arm': 1 1 1 1 1 1
+[rviz2-4] [WARN] [1795800140.061692502] [rviz2.moveit.core.robot_model]: Link gripper_end__rviz_visual_cnc7 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.061748054] [rviz2.moveit.core.robot_model]: Link gripper_end__rviz_visual_motor_7 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.070312444] [rviz2.moveit.core.robot_model]: Link gripper_left__rviz_visual_cnc_left has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079248208] [rviz2.moveit.core.robot_model]: Link gripper_right__rviz_visual_cnc_right has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079335901] [rviz2.moveit.core.robot_model]: Link link5__rviz_visual_cnc5 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079349076] [rviz2.moveit.core.robot_model]: Link link5__rviz_visual_pla5_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079361540] [rviz2.moveit.core.robot_model]: Link link4__rviz_visual_cnc4 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079372736] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_motor_4 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079383216] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_black_without_seeed_badge has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079395206] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079404630] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_seeed_badge_with_counters has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079414351] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_seeed_wordmark_backing has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079426602] [rviz2.moveit.core.robot_model]: Link link2__rviz_visual_cnc2 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079435988] [rviz2.moveit.core.robot_model]: Link link2__rviz_visual_pla2_black has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800140.079498054] [rviz2.moveit.core.robot_model]: Link link2__rviz_visual_pla2_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[move_group-3] [INFO] [1795800141.712110130] [move_group.moveit.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[move_group-3] [INFO] [1795800141.712245072] [move_group.moveit.moveit.ros.moveit_cpp]: Listening to 'joint_states' for joint states
+[move_group-3] [INFO] [1795800141.712839186] [move_group.moveit.moveit.ros.current_state_monitor]: Listening to joint states on topic 'joint_states'
+[move_group-3] [INFO] [1795800141.713107797] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to '/attached_collision_object' for attached collision objects
+[move_group-3] [INFO] [1795800141.713120768] [move_group.moveit.moveit.ros.planning_scene_monitor]: Stopping existing planning scene publisher.
+[move_group-3] [INFO] [1795800141.713176558] [move_group.moveit.moveit.ros.planning_scene_monitor]: Stopped publishing maintained planning scene.
+[move_group-3] [INFO] [1795800141.713356284] [move_group.moveit.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[move_group-3] [INFO] [1795800141.713412336] [move_group.moveit.moveit.ros.planning_scene_monitor]: Starting planning scene monitor
+[move_group-3] [INFO] [1795800141.713585478] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to '/planning_scene'
+[move_group-3] [INFO] [1795800141.713603311] [move_group.moveit.moveit.ros.planning_scene_monitor]: Starting world geometry update monitor for collision objects, attached objects, octomap updates.
+[move_group-3] [INFO] [1795800141.713990293] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to 'collision_object'
+[move_group-3] [INFO] [1795800141.714189943] [move_group.moveit.moveit.ros.planning_scene_monitor]: Listening to 'planning_scene_world' for planning scene world geometry
+[move_group-3] [WARN] [1795800141.714300711] [move_group.moveit.moveit.ros.occupancy_map_monitor]: Resolution not specified for Octomap. Assuming resolution = 0.1 instead
+[move_group-3] [ERROR] [1795800141.714312412] [move_group.moveit.moveit.ros.occupancy_map_monitor]: No 3D sensor plugin(s) defined for octomap updates
+[rviz2-4] [ERROR] [1795800144.269993374] [rviz2.moveit.ros.motion_planning_frame]: Action server: /recognize_objects not available
+[rviz2-4] [INFO] [1795800144.278798951] [rviz2.moveit.ros.motion_planning_frame]: MoveGroup namespace changed: / -> . Reloading params.
+[rviz2-4] [INFO] [1795800144.418470308] [rviz2.moveit.ros.rdf_loader]: Loaded robot model in 0.00152289 seconds
+[rviz2-4] [INFO] [1795800144.418521697] [rviz2.moveit.core.robot_model]: Loading robot model 'ReBot_Arm_RS'...
+[rviz2-4] [WARN] [1795800144.918040830] [rviz2.moveit.core.robot_model]: Link gripper_end__rviz_visual_cnc7 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.918080250] [rviz2.moveit.core.robot_model]: Link gripper_end__rviz_visual_motor_7 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.927987961] [rviz2.moveit.core.robot_model]: Link gripper_left__rviz_visual_cnc_left has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937164571] [rviz2.moveit.core.robot_model]: Link gripper_right__rviz_visual_cnc_right has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937205293] [rviz2.moveit.core.robot_model]: Link link5__rviz_visual_cnc5 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937213131] [rviz2.moveit.core.robot_model]: Link link5__rviz_visual_pla5_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937220416] [rviz2.moveit.core.robot_model]: Link link4__rviz_visual_cnc4 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937227881] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_motor_4 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937234806] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_black_without_seeed_badge has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937241740] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937247938] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_seeed_badge_with_counters has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937254209] [rviz2.moveit.core.robot_model]: Link link3__rviz_visual_pla3_seeed_wordmark_backing has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937261146] [rviz2.moveit.core.robot_model]: Link link2__rviz_visual_cnc2 has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937267478] [rviz2.moveit.core.robot_model]: Link link2__rviz_visual_pla2_black has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.937273748] [rviz2.moveit.core.robot_model]: Link link2__rviz_visual_pla2_green has visual geometry but no collision geometry. Collision geometry will be left empty. Fix your URDF file by explicitly specifying collision geometry.
+[rviz2-4] [WARN] [1795800144.942249870] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[rviz2-4] [INFO] [1795800144.942692010] [rviz2.moveit.kinematics.kdl_kinematics_plugin]: Joint weights for group 'arm': 1 1 1 1 1 1
+[rviz2-4] [INFO] [1795800146.983632797] [rviz2.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[rviz2-4] [INFO] [1795800146.999643543] [rviz2.moveit.ros.planning_scene_monitor]: Publishing maintained planning scene on 'monitored_planning_scene'
+[rviz2-4] [INFO] [1795800147.015647583] [rviz2.moveit.ros.planning_scene_monitor]: Starting planning scene monitor
+[rviz2-4] [INFO] [1795800147.016439065] [rviz2.moveit.ros.planning_scene_monitor]: Listening to '/monitored_planning_scene'
+[rviz2-4] [INFO] [1795800147.019425147] [rviz2.moveit.ros.planning_scene_monitor]: Starting planning scene monitor
+[rviz2-4] [INFO] [1795800147.020410073] [rviz2.moveit.ros.planning_scene_monitor]: Listening to '/monitored_planning_scene'
+[rviz2-4] [INFO] [1795800147.026905447] [interactive_marker_display_105304382643312]: Connected on namespace: /rviz_moveit_motion_planning_display/robot_interaction_interactive_marker_topic
+[rviz2-4] [WARN] [1795800147.030291976] [kdl_parser]: The root link base_link has an inertia specified in the URDF, but KDL does not support a root link with an inertia.  As a workaround, you can add an extra dummy link to your URDF.
+[rviz2-4] [INFO] [1795800147.216742993] [interactive_marker_display_105304382643312]: Sending request for interactive markers
+[rviz2-4] [INFO] [1795800147.352698276] [interactive_marker_display_105304382643312]: Service response received for initialization
+[move_group-3] [INFO] [1795800150.715010377] [move_group.moveit.moveit.ros.planning_pipeline]: Successfully loaded planner 'OMPL'
+[move_group-3] [INFO] [1795800150.715773969] [move_group]: Try loading adapter 'default_planning_request_adapters/ResolveConstraintFrames'
+[move_group-3] [INFO] [1795800150.716513148] [move_group]: Loaded adapter 'default_planning_request_adapters/ResolveConstraintFrames'
+[move_group-3] [INFO] [1795800150.716527203] [move_group]: Try loading adapter 'default_planning_request_adapters/ValidateWorkspaceBounds'
+[move_group-3] [INFO] [1795800150.716744408] [move_group]: Loaded adapter 'default_planning_request_adapters/ValidateWorkspaceBounds'
+[move_group-3] [INFO] [1795800150.716753824] [move_group]: Try loading adapter 'default_planning_request_adapters/CheckStartStateBounds'
+[move_group-3] [INFO] [1795800150.716782335] [move_group]: Loaded adapter 'default_planning_request_adapters/CheckStartStateBounds'
+[move_group-3] [INFO] [1795800150.716788376] [move_group]: Try loading adapter 'default_planning_request_adapters/CheckStartStateCollision'
+[move_group-3] [INFO] [1795800150.716798933] [move_group]: Loaded adapter 'default_planning_request_adapters/CheckStartStateCollision'
+[move_group-3] [INFO] [1795800150.717480598] [move_group]: Try loading adapter 'default_planning_response_adapters/AddTimeOptimalParameterization'
+[move_group-3] [INFO] [1795800150.718877307] [move_group]: Loaded adapter 'default_planning_response_adapters/AddTimeOptimalParameterization'
+[move_group-3] [INFO] [1795800150.718891837] [move_group]: Try loading adapter 'default_planning_response_adapters/ValidateSolution'
+[move_group-3] [INFO] [1795800150.720411902] [move_group]: Loaded adapter 'default_planning_response_adapters/ValidateSolution'
+[move_group-3] [INFO] [1795800150.720425767] [move_group]: Try loading adapter 'default_planning_response_adapters/DisplayMotionPath'
+[move_group-3] [INFO] [1795800150.720909855] [move_group]: Loaded adapter 'default_planning_response_adapters/DisplayMotionPath'
+[move_group-3] [INFO] [1795800150.747009072] [move_group.moveit.moveit.plugins.simple_controller_manager]: Added FollowJointTrajectory controller for rebotarm
+[move_group-3] [INFO] [1795800150.747160964] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1795800150.747182616] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1795800150.747482341] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Trajectory execution is managing controllers
+[move_group-3] [INFO] [1795800150.747506224] [move_group]: MoveGroup debug mode is ON
+[rviz2-4] [INFO] [1795800150.754107460] [rviz2.moveit.ros.motion_planning_frame]: group arm
+[rviz2-4] [INFO] [1795800150.754143117] [rviz2.moveit.ros.motion_planning_frame]: Constructing new MoveGroup connection for group 'arm' in namespace ''
+[move_group-3] [INFO] [1795800150.758057171] [move_group.moveit.moveit.ros.move_group.executable]: 
+[move_group-3] 
+[move_group-3] ********************************************************
+[move_group-3] * MoveGroup using: 
+[move_group-3] *     - apply_planning_scene_service
+[move_group-3] *     - clear_octomap_service
+[move_group-3] *     - get_group_urdf
+[move_group-3] *     - load_geometry_from_file
+[move_group-3] *     - CartesianPathService
+[move_group-3] *     - execute_trajectory_action
+[move_group-3] *     - get_planning_scene_service
+[move_group-3] *     - kinematics_service
+[move_group-3] *     - move_action
+[move_group-3] *     - motion_plan_service
+[move_group-3] *     - query_planners_service
+[move_group-3] *     - state_validation_service
+[move_group-3] *     - save_geometry_to_file
+[move_group-3] ********************************************************
+[move_group-3] 
+[move_group-3] [INFO] [1795800150.758103858] [move_group.moveit.moveit.ros.move_group.context]: MoveGroup context using pipeline ompl
+[move_group-3] [INFO] [1795800150.758111855] [move_group.moveit.moveit.ros.move_group.context]: MoveGroup context initialization complete
+[move_group-3] [96mLoading 'move_group/ApplyPlanningSceneService'...[0m
+[move_group-3] [96mLoading 'move_group/ClearOctomapService'...[0m
+[move_group-3] [96mLoading 'move_group/GetUrdfService'...[0m
+[move_group-3] [96mLoading 'move_group/LoadGeometryFromFileService'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupCartesianPathService'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupExecuteTrajectoryAction'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupGetPlanningSceneService'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupKinematicsService'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupMoveAction'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupPlanService'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupQueryPlannersService'...[0m
+[move_group-3] [96mLoading 'move_group/MoveGroupStateValidationService'...[0m
+[move_group-3] [96mLoading 'move_group/SaveGeometryToFileService'...[0m
+[move_group-3] 
+[move_group-3] [92mYou can start planning now![0m
+[move_group-3] 
+[rviz2-4] [INFO] [1795800150.761063450] [rviz2.moveit.ros.move_group_interface]: Ready to take commands for planning group arm.
+[move_group-3] [INFO] [1795800152.048409536] [move_group.moveit.moveit.ros.move_group.move_action]: MoveGroupMoveAction: Received request
+[move_group-3] [INFO] [1795800152.048665944] [move_group.moveit.moveit.ros.move_group.move_action]: executing..
+[move_group-3] [INFO] [1795800152.062836424] [move_group.moveit.moveit.ros.move_group.move_action]: Combined planning and execution request received for MoveGroup action. Forwarding to planning and execution pipeline.
+[move_group-3] [WARN] [1795800152.062893984] [move_group.moveit.moveit.ros.move_group.capability]: Execution of motions should always start at the robot's current state. Ignoring the state supplied as difference in the planning scene diff
+[move_group-3] [INFO] [1795800152.062909240] [move_group.moveit.moveit.ros.plan_execution]: Planning attempt 1 of at most 1
+[move_group-3] [INFO] [1795800152.063134677] [move_group]: Calling PlanningRequestAdapter 'ResolveConstraintFrames'
+[move_group-3] [INFO] [1795800152.063208991] [move_group]: Calling PlanningRequestAdapter 'ValidateWorkspaceBounds'
+[move_group-3] [WARN] [1795800152.063215154] [move_group.moveit.moveit.ros.validate_workspace_bounds]: It looks like the planning volume was not specified. Using default values.
+[move_group-3] [INFO] [1795800152.063226986] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateBounds'
+[move_group-3] [INFO] [1795800152.063249579] [move_group]: Calling PlanningRequestAdapter 'CheckStartStateCollision'
+[move_group-3] [INFO] [1795800152.064719090] [move_group.moveit.moveit.planners.ompl.model_based_planning_context]: Planner configuration 'arm' will use planner 'geometric::RRTConnect'. Additional configuration parameters will be set when the planner is constructed.
+[move_group-3] [INFO] [1795800152.064899546] [move_group]: Calling Planner 'OMPL'
+[move_group-3] [INFO] [1795800152.166326046] [move_group]: Calling PlanningResponseAdapter 'AddTimeOptimalParameterization'
+[move_group-3] [INFO] [1795800152.167439076] [move_group]: Calling PlanningResponseAdapter 'ValidateSolution'
+[move_group-3] [INFO] [1795800152.179213749] [move_group]: Calling PlanningResponseAdapter 'DisplayMotionPath'
+[move_group-3] [WARN] [1795800152.179464691] [move_group.moveit.moveit.ros.planning_pipeline]: The planner plugin did not fill out the 'planner_id' field of the MotionPlanResponse. Setting it to the planner ID name of the MotionPlanRequest assuming that the planner plugin does warn you if it does not use the requested planner.
+[move_group-3] [INFO] [1795800152.179634899] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1795800152.179661630] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1795800152.179774866] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Validating trajectory with allowed_start_tolerance 0.05
+[move_group-3] [INFO] [1795800152.183002770] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Starting trajectory execution ...
+[move_group-3] [INFO] [1795800152.183084890] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1795800152.183112670] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1795800152.183268219] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: sending trajectory to rebotarm
+[move_group-3] [INFO] [1795800152.185810860] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: rebotarm started execution
+[move_group-3] [INFO] [1795800152.185835007] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: Goal request accepted!
+[move_group-3] [INFO] [1795800153.734943755] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: Controller 'rebotarm' successfully finished
+[move_group-3] [INFO] [1795800153.790812277] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Completed trajectory execution with status SUCCEEDED ...
+[move_group-3] [INFO] [1795800153.793180129] [move_group.moveit.moveit.ros.move_group.move_action]: Solution was found and executed.

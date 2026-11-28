@@ -1,0 +1,983 @@
+{
+  "reserve": 0.15,
+  "run_sha256": "30cc74fe3f215f267b130b1480825d3e62b72a2cc338447df48da090ef62e774",
+  "splits": {
+    "negative": {
+      "home_5kg": {
+        "accepted": false,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 1.637260859306899,
+        "peak_each_nm": {
+          "5.0": [
+            0.0,
+            19.30352602406068,
+            29.38478313127274,
+            13.098086874455191,
+            5.546607808556399e-05,
+            0.025168670657579106
+          ]
+        },
+        "slew_cap_fraction": 0.0,
+        "switch_reference_speed_rad_s": null
+      }
+    },
+    "select": {
+      "opt_select_120_segments_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.8045380274081388,
+        "peak_each_nm": {
+          "5.0": [
+            0.2644224256021593,
+            16.090760548162777,
+            9.939163723155058,
+            5.542941997246303,
+            0.7912318032426126,
+            0.5032747085507387
+          ]
+        },
+        "slew_cap_fraction": 0.02691184482961262,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_121_cartesian_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 4.6563527378091476e-10,
+          "position_residual_m": 1.6680416807616455e-10
+        },
+        "peak_cap_fraction": 0.7341622400063753,
+        "peak_each_nm": {
+          "5.0": [
+            0.06710888612820824,
+            12.720094504913959,
+            7.945100853769506,
+            5.8732979200510025,
+            0.2782540758069086,
+            0.3097686722709593
+          ]
+        },
+        "slew_cap_fraction": 0.0032476232814473427,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_122_step_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.7588326842895569,
+        "peak_each_nm": {
+          "5.0": [
+            0.12263771733824129,
+            15.176653685791138,
+            7.629865821675801,
+            5.065539484381342,
+            0.36679803537889144,
+            0.3701290734709753
+          ]
+        },
+        "slew_cap_fraction": 0.016573724420477554,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_123_step_0.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.4300669021389541,
+        "peak_each_nm": {
+          "0.75": [
+            0.10648137345445986,
+            8.601338042779082,
+            2.2261022066627434,
+            1.2690145351798212,
+            0.10358335114462121,
+            0.3418230597316427
+          ]
+        },
+        "slew_cap_fraction": 0.005831753609061963,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_124_segments_1.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.5143944931251065,
+        "peak_each_nm": {
+          "1.75": [
+            0.2350638902894387,
+            10.287889862502132,
+            5.011541327780732,
+            2.4068325861226634,
+            0.43008747605832576,
+            0.4341780399639011
+          ]
+        },
+        "slew_cap_fraction": 0.012302036683921713,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_125_segments_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.5179074524655304,
+        "peak_each_nm": {
+          "2.5": [
+            0.19036281590576032,
+            10.358149049310608,
+            6.9396755329427355,
+            3.478140703401691,
+            0.2910087753371343,
+            0.5227849426605314
+          ]
+        },
+        "slew_cap_fraction": 0.01277744019759286,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_126_cartesian_3.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 1.5151048251010833e-10,
+          "position_residual_m": 1.972918862733256e-10
+        },
+        "peak_cap_fraction": 0.670718047572618,
+        "peak_each_nm": {
+          "3.75": [
+            0.041689823401593835,
+            13.41436095145236,
+            4.211019619050064,
+            3.162211358980637,
+            0.22090143314198307,
+            0.22770431654138604
+          ]
+        },
+        "slew_cap_fraction": 0.003133598445587582,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_127_step_4.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.7520256326780664,
+        "peak_each_nm": {
+          "4.5": [
+            0.08925133066912008,
+            15.04051265356133,
+            7.163674667841713,
+            4.676162985845661,
+            0.34892180704647835,
+            0.3477348621049773
+          ]
+        },
+        "slew_cap_fraction": 0.01686358460882431,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_select_128_cartesian_0kg_to_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          0.002005888046455677,
+          3.3141156794589186,
+          2.252712648548068,
+          1.6738142405215028,
+          0.1221584239109216,
+          -0.05851127576388024
+        ],
+        "ik": {
+          "orientation_residual_rad": 5.7803963152863336e-11,
+          "position_residual_m": 7.056885362933276e-11
+        },
+        "peak_cap_fraction": 0.534365394451247,
+        "peak_each_nm": {
+          "0.0": [
+            0.05507425422024246,
+            7.229996866199553,
+            0.9723713312148259,
+            0.30046463195335077,
+            0.060370144857595995,
+            0.2476807592432458
+          ],
+          "2.5": [
+            0.05690755083723435,
+            10.68730788902494,
+            3.550992319469669,
+            1.9903718993291277,
+            0.13739490545953542,
+            0.30284326763760083
+          ]
+        },
+        "slew_cap_fraction": 0.002132119075471499,
+        "switch_reference_speed_rad_s": 0.19684315938508254
+      },
+      "opt_select_129_segments_2.5kg_to_0kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          -0.005058741890950319,
+          -1.7778157207269087,
+          -3.543467557528496,
+          -2.2614305791212006,
+          -0.010470107234682231,
+          0.0411018532902816
+        ],
+        "ik": null,
+        "peak_cap_fraction": 0.5352276486562466,
+        "peak_each_nm": {
+          "0.0": [
+            0.18223578104600124,
+            7.237134104523081,
+            2.0387027140212894,
+            0.5810762330144621,
+            0.12707812737233176,
+            0.4229392454021924
+          ],
+          "2.5": [
+            0.1910628542161161,
+            10.704552973124933,
+            6.290932454907232,
+            3.0837325393530732,
+            0.2539023364798179,
+            0.4459721184276325
+          ]
+        },
+        "slew_cap_fraction": 0.013409954874040508,
+        "switch_reference_speed_rad_s": 0.35216876175693085
+      },
+      "opt_select_130_cartesian_2.5kg_to_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          0.002197332055777601,
+          2.7852228964622814,
+          2.632397942985371,
+          2.0906324944234993,
+          -0.18818377673661085,
+          5.777354447622507e-07
+        ],
+        "ik": {
+          "orientation_residual_rad": 2.665364098796368e-10,
+          "position_residual_m": 1.0681322905128e-10
+        },
+        "peak_cap_fraction": 0.648627854416285,
+        "peak_each_nm": {
+          "2.5": [
+            0.06747721195480781,
+            10.003119253018538,
+            3.7501236989123083,
+            2.5316784192712753,
+            0.45185499189471373,
+            0.34370215984930386
+          ],
+          "5.0": [
+            0.06982339677846587,
+            12.9725570883257,
+            6.534706897979568,
+            4.637473255078107,
+            0.788200441085977,
+            0.34370158635048365
+          ]
+        },
+        "slew_cap_fraction": 0.0035942784164753536,
+        "switch_reference_speed_rad_s": 0.1845431655199496
+      },
+      "opt_select_131_segments_5kg_to_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          -0.008772272373117243,
+          -2.4857621928885045,
+          -2.9146026150624125,
+          -2.008292991849525,
+          0.1031001466382765,
+          -4.225019748516079e-05
+        ],
+        "ik": null,
+        "peak_cap_fraction": 0.8054775503574279,
+        "peak_each_nm": {
+          "2.5": [
+            0.22762107450182104,
+            11.929095348981361,
+            5.211922120817771,
+            2.750415912305845,
+            0.36526512542440576,
+            0.5128955904068218
+          ],
+          "5.0": [
+            0.24317230363463094,
+            16.109551007148557,
+            8.830737011154046,
+            5.010924904844457,
+            0.6052347709655571,
+            0.5129008550153213
+          ]
+        },
+        "slew_cap_fraction": 0.02208019421996532,
+        "switch_reference_speed_rad_s": 0.3817386967742034
+      }
+    },
+    "test": {
+      "opt_test_140_segments_0kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.3970914086266723,
+        "peak_each_nm": {
+          "0.0": [
+            0.17803656651536431,
+            7.941828172533446,
+            1.4981047293739818,
+            0.4344574302655962,
+            0.1860941611053131,
+            0.525098464661724
+          ]
+        },
+        "slew_cap_fraction": 0.005823989620582781,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_141_cartesian_0kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 3.0026804342210467e-09,
+          "position_residual_m": 6.433805920870303e-10
+        },
+        "peak_cap_fraction": 0.3018120338752127,
+        "peak_each_nm": {
+          "0.0": [
+            0.06672909161880412,
+            6.036240677504255,
+            2.030955102819771,
+            0.755656452302246,
+            0.08282391219150297,
+            0.2813834947567006
+          ]
+        },
+        "slew_cap_fraction": 0.001834467661624567,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_142_step_0kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.37987644643525426,
+        "peak_each_nm": {
+          "0.0": [
+            0.12072622120368386,
+            7.597528928705085,
+            1.3667426303699917,
+            0.5224691990811761,
+            0.1184266007634128,
+            0.3054612277004891
+          ]
+        },
+        "slew_cap_fraction": 0.005661948441941345,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_143_segments_0.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.4039778170730295,
+        "peak_each_nm": {
+          "0.75": [
+            0.232096391644587,
+            8.07955634146059,
+            3.513145483462489,
+            1.6458062174969075,
+            0.23828124750196175,
+            0.5535873454441015
+          ]
+        },
+        "slew_cap_fraction": 0.007999312505908573,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_144_cartesian_0.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 1.079085166319009e-09,
+          "position_residual_m": 3.9000128100834807e-10
+        },
+        "peak_cap_fraction": 0.342392097534262,
+        "peak_each_nm": {
+          "0.75": [
+            0.09163123859015598,
+            6.84784195068524,
+            2.959071670646682,
+            1.5317658865756651,
+            0.20596089280284138,
+            0.4143104817048451
+          ]
+        },
+        "slew_cap_fraction": 0.00290480222834677,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_145_step_0.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.42958181425545156,
+        "peak_each_nm": {
+          "0.75": [
+            0.08929889331639318,
+            8.59163628510903,
+            2.3389078808790233,
+            1.3854511308584938,
+            0.1883072072810918,
+            0.3821860833226487
+          ]
+        },
+        "slew_cap_fraction": 0.00639426517634023,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_146_segments_1.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.4878050437181984,
+        "peak_each_nm": {
+          "1.75": [
+            0.15496766449506438,
+            9.756100874363968,
+            5.337598743967278,
+            2.822686669620372,
+            0.22433975706950227,
+            0.5125180333354938
+          ]
+        },
+        "slew_cap_fraction": 0.010802079225298744,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_147_cartesian_1.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 1.755688221958545e-09,
+          "position_residual_m": 4.228956927334952e-10
+        },
+        "peak_cap_fraction": 0.3318668010490541,
+        "peak_each_nm": {
+          "1.75": [
+            0.07048631028953604,
+            6.613865535897245,
+            5.839343253766438,
+            2.6549344083924327,
+            0.2486367977934563,
+            0.34501684805224037
+          ]
+        },
+        "slew_cap_fraction": 0.0027493273568238163,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_148_step_1.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.5813640275581554,
+        "peak_each_nm": {
+          "1.75": [
+            0.12773031367836543,
+            11.627280551163109,
+            2.2278962367453974,
+            1.5191242551200532,
+            0.34825255662687327,
+            0.37688825251648506
+          ]
+        },
+        "slew_cap_fraction": 0.008751880247206856,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_149_segments_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.4862964989131324,
+        "peak_each_nm": {
+          "2.5": [
+            0.20264692834269707,
+            9.300212701376415,
+            8.245117998718328,
+            3.8903719913050594,
+            0.5195450280207381,
+            0.5276050520184296
+          ]
+        },
+        "slew_cap_fraction": 0.015646205748395037,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_150_cartesian_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 1.365636240234947e-10,
+          "position_residual_m": 1.6740692047738845e-10
+        },
+        "peak_cap_fraction": 0.5061925744847481,
+        "peak_each_nm": {
+          "2.5": [
+            0.05155084451027837,
+            10.123851489694962,
+            3.952332662003328,
+            2.9083892713695687,
+            0.3314095372605382,
+            0.2738434970041881
+          ]
+        },
+        "slew_cap_fraction": 0.001911956359369693,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_151_step_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.5723347945603054,
+        "peak_each_nm": {
+          "2.5": [
+            0.09852607772108027,
+            11.446695891206108,
+            4.598127814893459,
+            3.2264625270772496,
+            0.20200535857331295,
+            0.4049932988504956
+          ]
+        },
+        "slew_cap_fraction": 0.01158953589783529,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_152_segments_3.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.6416913082940018,
+        "peak_each_nm": {
+          "3.75": [
+            0.20699713648778387,
+            12.833826165880035,
+            8.071102702659795,
+            4.499291367968452,
+            0.4421204736162024,
+            0.5368686385915232
+          ]
+        },
+        "slew_cap_fraction": 0.018158533511114072,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_153_cartesian_3.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 2.9753041230347536e-10,
+          "position_residual_m": 1.3024536148703929e-10
+        },
+        "peak_cap_fraction": 0.5892843198669058,
+        "peak_each_nm": {
+          "3.75": [
+            0.0716137248387306,
+            11.785686397338116,
+            5.566097553356277,
+            3.9870919894719052,
+            0.5455570462116193,
+            0.33303353192163926
+          ]
+        },
+        "slew_cap_fraction": 0.002898435119618216,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_154_step_3.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.652947883838493,
+        "peak_each_nm": {
+          "3.75": [
+            0.12354099400327291,
+            11.402869672927732,
+            8.270145618356878,
+            5.223583070707944,
+            0.6075422995675595,
+            0.3864557767287203
+          ]
+        },
+        "slew_cap_fraction": 0.015308762211471816,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_155_segments_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.7659616985402741,
+        "peak_each_nm": {
+          "5.0": [
+            0.18948779905265128,
+            15.319233970805481,
+            10.580286898966191,
+            6.034599182081466,
+            0.8519498393058247,
+            0.5095951506374313
+          ]
+        },
+        "slew_cap_fraction": 0.02275435354560429,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_156_cartesian_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 2.3418532734414895e-10,
+          "position_residual_m": 9.242575891191653e-11
+        },
+        "peak_cap_fraction": 0.6410990413243411,
+        "peak_each_nm": {
+          "5.0": [
+            0.05371112586194664,
+            12.258079977186085,
+            8.14195048982076,
+            5.128792330594729,
+            0.3502681383093545,
+            0.2848980266852357
+          ]
+        },
+        "slew_cap_fraction": 0.0025878474151916006,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_157_step_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.762155392872254,
+        "peak_each_nm": {
+          "5.0": [
+            0.1116917217368431,
+            15.243107857445079,
+            8.014861973241361,
+            5.63930554354233,
+            0.5617499952291871,
+            0.34726691817643973
+          ]
+        },
+        "slew_cap_fraction": 0.017594402679852905,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_test_158_cartesian_0kg_to_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          0.0014140086167010388,
+          3.0745855833176368,
+          2.369343915106959,
+          2.0877176386370055,
+          -0.1372125171622519,
+          -0.06936701580520774
+        ],
+        "ik": {
+          "orientation_residual_rad": 1.5786402206540105e-10,
+          "position_residual_m": 2.871058066066252e-10
+        },
+        "peak_cap_fraction": 0.5496400405582127,
+        "peak_each_nm": {
+          "0.0": [
+            0.040891184094676895,
+            7.459692944798786,
+            0.833931037063092,
+            0.4156440298834817,
+            0.09070423796921184,
+            0.17223371736108506
+          ],
+          "2.5": [
+            0.04313611030159623,
+            10.992800811164253,
+            3.4996440006030882,
+            2.513152403863432,
+            0.30511574493675536,
+            0.2412280834406849
+          ]
+        },
+        "slew_cap_fraction": 0.0026981361331714915,
+        "switch_reference_speed_rad_s": 0.23311176704004524
+      },
+      "opt_test_159_segments_2.5kg_to_0kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          0.0011222497903553563,
+          -0.2529073971137894,
+          -5.067709876664219,
+          -3.216653085714003,
+          0.07468637755561242,
+          0.0364077467818687
+        ],
+        "ik": null,
+        "peak_cap_fraction": 0.5487222449325386,
+        "peak_each_nm": {
+          "0.0": [
+            0.19665051435266667,
+            6.434723447979685,
+            2.922437591061678,
+            0.9276215710892092,
+            0.140451636551293,
+            0.4527611998787728
+          ],
+          "2.5": [
+            0.1960251781157673,
+            8.453815252712255,
+            8.710789264602436,
+            4.389777959460309,
+            0.3111043676597188,
+            0.46966981669639446
+          ]
+        },
+        "slew_cap_fraction": 0.013352444994860324,
+        "switch_reference_speed_rad_s": 0.3766942650768281
+      },
+      "opt_test_160_cartesian_2.5kg_to_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          0.002746450483045171,
+          3.3110443409654398,
+          2.1214518808076517,
+          1.7473163381950152,
+          0.045057144216544096,
+          8.257530507149724e-07
+        ],
+        "ik": {
+          "orientation_residual_rad": 1.5041911154225088e-10,
+          "position_residual_m": 8.041517438618497e-11
+        },
+        "peak_cap_fraction": 0.7175222427272583,
+        "peak_each_nm": {
+          "2.5": [
+            0.06837202330491489,
+            10.84041239630149,
+            2.9779540249563397,
+            2.067600363051632,
+            0.15113755426258135,
+            0.341946585777333
+          ],
+          "5.0": [
+            0.07193501566237159,
+            14.350444854545165,
+            5.271519499723856,
+            3.822145963303126,
+            0.23028591430498735,
+            0.3419457649430312
+          ]
+        },
+        "slew_cap_fraction": 0.0037103979304683662,
+        "switch_reference_speed_rad_s": 0.18705002388646863
+      },
+      "opt_test_161_segments_5kg_to_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          0.012556035116265102,
+          -2.2978626799128232,
+          -3.1872220424640902,
+          -2.1504216594398087,
+          0.2826745480058988,
+          7.327173703025602e-05
+        ],
+        "ik": null,
+        "peak_cap_fraction": 0.7863798900501324,
+        "peak_each_nm": {
+          "2.5": [
+            0.25820434718963725,
+            11.70260253350997,
+            5.778924329725165,
+            2.9991183269769826,
+            0.520373214516129,
+            0.5332290959485416
+          ],
+          "5.0": [
+            0.2858036207029621,
+            15.727597801002648,
+            9.754599218143772,
+            5.45060205142833,
+            0.8860462897513107,
+            0.5331722236591202
+          ]
+        },
+        "slew_cap_fraction": 0.02242114208174595,
+        "switch_reference_speed_rad_s": 0.38775520274783415
+      }
+    },
+    "tune": {
+      "opt_tune_100_segments_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.7687766293217976,
+        "peak_each_nm": {
+          "5.0": [
+            0.21501106337077383,
+            13.953764461311529,
+            10.678025007909937,
+            6.150213034574381,
+            0.48483406474343205,
+            0.5380705865752536
+          ]
+        },
+        "slew_cap_fraction": 0.022423934755993358,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_tune_101_cartesian_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 3.099064618491148e-10,
+          "position_residual_m": 1.960029631051253e-10
+        },
+        "peak_cap_fraction": 0.6072046670225086,
+        "peak_each_nm": {
+          "5.0": [
+            0.08818200820708562,
+            11.365914862835124,
+            8.692724553641238,
+            4.857637336180069,
+            0.8655889533735275,
+            0.41267503290642993
+          ]
+        },
+        "slew_cap_fraction": 0.004168204800281267,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_tune_102_step_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.7524318105006905,
+        "peak_each_nm": {
+          "5.0": [
+            0.16666053224037264,
+            15.048636210013811,
+            8.040294578560626,
+            5.85001522268196,
+            0.249504555503047,
+            0.38413344974001623
+          ]
+        },
+        "slew_cap_fraction": 0.018493445758712035,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_tune_103_segments_3.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.6497416516292541,
+        "peak_each_nm": {
+          "3.75": [
+            0.27807170027345907,
+            12.994833032585083,
+            8.328700223194964,
+            4.826217460057966,
+            0.450064681416175,
+            0.5899589092079539
+          ]
+        },
+        "slew_cap_fraction": 0.019537275195413706,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_tune_104_cartesian_1.75kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": {
+          "orientation_residual_rad": 1.6043023906850692e-10,
+          "position_residual_m": 5.35909620138807e-11
+        },
+        "peak_cap_fraction": 0.5046823271663741,
+        "peak_each_nm": {
+          "1.75": [
+            0.041134688517221046,
+            10.09364654332748,
+            2.6232115731103494,
+            1.843772156176509,
+            0.08666733811789566,
+            0.22189171590391024
+          ]
+        },
+        "slew_cap_fraction": 0.0017994417246471883,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_tune_105_step_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": null,
+        "ik": null,
+        "peak_cap_fraction": 0.49227615416474296,
+        "peak_each_nm": {
+          "2.5": [
+            0.08826348329446539,
+            9.187676837599804,
+            6.761428382679355,
+            3.9382092333179437,
+            0.4008070018984698,
+            0.3353163570280705
+          ]
+        },
+        "slew_cap_fraction": 0.01075432799001197,
+        "switch_reference_speed_rad_s": null
+      },
+      "opt_tune_106_cartesian_2.5kg_to_5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          0.0017771242519897118,
+          3.2221555591083675,
+          2.245485318767419,
+          2.0632598575170857,
+          0.05334354253110642,
+          1.1037596744645217e-06
+        ],
+        "ik": {
+          "orientation_residual_rad": 1.2616936954631666e-10,
+          "position_residual_m": 1.4451910134676786e-10
+        },
+        "peak_cap_fraction": 0.7405750476816426,
+        "peak_each_nm": {
+          "2.5": [
+            0.04520978729417739,
+            11.186492902440342,
+            3.188246480199877,
+            2.4641542472783935,
+            0.09258854520636003,
+            0.2455178844218622
+          ],
+          "5.0": [
+            0.048320558165638315,
+            14.811500953632851,
+            5.682000523350215,
+            4.527827256804182,
+            0.16492237244168714,
+            0.24551678406908856
+          ]
+        },
+        "slew_cap_fraction": 0.0033916522000065896,
+        "switch_reference_speed_rad_s": 0.20266279993265052
+      },
+      "opt_tune_107_segments_5kg_to_2.5kg": {
+        "accepted": true,
+        "ideal_switch_torque_jump_nm": [
+          -0.004982141838667145,
+          -2.0694491450990053,
+          -3.430682955053139,
+          -2.5512408320427653,
+          0.17633864705064212,
+          -0.00017508347260525303
+        ],
+        "ik": null,
+        "peak_cap_fraction": 0.7728662899269418,
+        "peak_each_nm": {
+          "2.5": [
+            0.2025917490079623,
+            11.056550774707771,
+            5.746526422281316,
+            3.424545557516843,
+            0.41848833571302624,
+            0.506332670640828
+          ],
+          "5.0": [
+            0.21080116261871776,
+            14.575452834911411,
+            9.787918961195226,
+            6.182930319415535,
+            0.7192282533275403,
+            0.5063465648821373
+          ]
+        },
+        "slew_cap_fraction": 0.018735941252926658,
+        "switch_reference_speed_rad_s": 0.3581693116317475
+      }
+    }
+  }
+}

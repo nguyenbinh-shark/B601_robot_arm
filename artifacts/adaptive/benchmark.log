@@ -1,0 +1,6 @@
+benchmark current: 15/22
+benchmark shared: 15/22
+benchmark joint_fixed: 16/22
+benchmark joint_observed: 22/22
+benchmark adaptive: 22/22
+{"all_cases_pass": true, "fixed_5kg_pass": true, "home_5kg_rejected": true, "loaded_tcp_rmse_adaptive_mm": 2.3030082284910165, "loaded_tcp_rmse_fixed_mm": 139.27586140728172, "loaded_tcp_rmse_rel_reduction": 0.9834644122447294, "reaches_rmse_target": true, "switch_estimates_pass": true, "switch_measured_moving": true}

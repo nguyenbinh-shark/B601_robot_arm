@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/b601-rgbd-e2e.py", line 54, in <module>
+    assert camera_test.returncode == 0, camera_log.read_text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Traceback (most recent call last):
+  File "/work/ros2/camera_smoke.py", line 74, in <module>
+    print(json.dumps(check(node), indent=2))
+                     ^^^^^^^^^^^
+  File "/work/ros2/camera_smoke.py", line 61, in check
+    assert color_info.k == depth_info.k and color_info.k[0] == color_info.k[4] > 0.
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+

@@ -1,0 +1,293 @@
+{
+  "local_hac_kd_nm_s_per_rad": [
+    6.6117530864197525,
+    7.9031111111111105,
+    4.8679830068965515,
+    1.5605693823129247,
+    1.046,
+    0.5785283950617284
+  ],
+  "local_hac_kp_nm_per_rad": [
+    131.15911205073994,
+    117.48150105708245,
+    131.15911205073994,
+    71.04451902748413,
+    49.18466701902748,
+    38.254741014799144
+  ],
+  "pid_kd_nm_s_per_rad": [
+    6.130882833357744,
+    10.126262197335185,
+    3.991070333646803,
+    1.9674268019179322,
+    2.152492535953164,
+    0.9813072022247238
+  ],
+  "pid_kp_nm_per_rad": [
+    116.04866835715856,
+    121.29411050993525,
+    208.27068683293373,
+    112.81328870117243,
+    32.3377788946278,
+    55.719260063158906
+  ],
+  "pid_lock_sha256": "413ff83dc575d64a4368ead39a1a0994974c963fadc84b702c689bb068fc63c1",
+  "results": {
+    "hac_observed": {
+      "test_15_segments_5kg": {
+        "active_tcp_rmse_mm": 0.8958722796329459,
+        "issues": [],
+        "tcp_rmse_mm": 1.9226303394331694,
+        "torque_rate_rms_nm_s": 11.201866556222177
+      },
+      "test_16_cartesian_5kg": {
+        "active_tcp_rmse_mm": 1.6199955192631255,
+        "issues": [],
+        "tcp_rmse_mm": 3.0778946273665575,
+        "torque_rate_rms_nm_s": 48.84346897782587
+      },
+      "test_17_step_5kg": {
+        "active_tcp_rmse_mm": 1.1720758232388917,
+        "issues": [],
+        "tcp_rmse_mm": 2.553150565983163,
+        "torque_rate_rms_nm_s": 15.37300040093761
+      },
+      "test_18_cartesian_0kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 2.3167843885505777,
+        "issues": [],
+        "tcp_rmse_mm": 2.173639104154771,
+        "torque_rate_rms_nm_s": 48.73952006173773
+      },
+      "test_19_segments_2.5kg_to_0kg": {
+        "active_tcp_rmse_mm": 2.446070066707237,
+        "issues": [],
+        "tcp_rmse_mm": 2.47682270964066,
+        "torque_rate_rms_nm_s": 50.645133999173844
+      },
+      "test_20_cartesian_2.5kg_to_5kg": {
+        "active_tcp_rmse_mm": 4.058583575072704,
+        "issues": [],
+        "tcp_rmse_mm": 4.092627421697065,
+        "torque_rate_rms_nm_s": 46.766981458501995
+      },
+      "test_21_segments_5kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 2.805173514411221,
+        "issues": [],
+        "tcp_rmse_mm": 3.74833235504411,
+        "torque_rate_rms_nm_s": 48.03761593885121
+      }
+    },
+    "hac_slopes_pd": {
+      "test_15_segments_5kg": {
+        "active_tcp_rmse_mm": 0.8064964759499549,
+        "issues": [],
+        "tcp_rmse_mm": 1.7894480081316715,
+        "torque_rate_rms_nm_s": 11.27223045915256
+      },
+      "test_16_cartesian_5kg": {
+        "active_tcp_rmse_mm": 1.4407120576423247,
+        "issues": [],
+        "tcp_rmse_mm": 2.82227725874621,
+        "torque_rate_rms_nm_s": 49.08438503328402
+      },
+      "test_17_step_5kg": {
+        "active_tcp_rmse_mm": 1.0441024510887054,
+        "issues": [],
+        "tcp_rmse_mm": 2.374267188284839,
+        "torque_rate_rms_nm_s": 15.500034738718545
+      },
+      "test_18_cartesian_0kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 2.2283512481295062,
+        "issues": [],
+        "tcp_rmse_mm": 2.0909019783567926,
+        "torque_rate_rms_nm_s": 49.01724181456429
+      },
+      "test_19_segments_2.5kg_to_0kg": {
+        "active_tcp_rmse_mm": 2.402854912069294,
+        "issues": [],
+        "tcp_rmse_mm": 2.4303416994834612,
+        "torque_rate_rms_nm_s": 50.97995141891047
+      },
+      "test_20_cartesian_2.5kg_to_5kg": {
+        "active_tcp_rmse_mm": 3.8667258721475606,
+        "issues": [],
+        "tcp_rmse_mm": 3.9129423355952135,
+        "torque_rate_rms_nm_s": 47.13977731531439
+      },
+      "test_21_segments_5kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 2.720317252031632,
+        "issues": [],
+        "tcp_rmse_mm": 3.5498013707663474,
+        "torque_rate_rms_nm_s": 48.43567568448788
+      }
+    },
+    "hac_slopes_pi_d": {
+      "test_15_segments_5kg": {
+        "active_tcp_rmse_mm": 2.247102490454343,
+        "issues": [],
+        "tcp_rmse_mm": 2.658761934697732,
+        "torque_rate_rms_nm_s": 11.435305296112496
+      },
+      "test_16_cartesian_5kg": {
+        "active_tcp_rmse_mm": 4.108350541069154,
+        "issues": [],
+        "tcp_rmse_mm": 4.568294328393864,
+        "torque_rate_rms_nm_s": 49.22475707664409
+      },
+      "test_17_step_5kg": {
+        "active_tcp_rmse_mm": 2.293229187197369,
+        "issues": [],
+        "tcp_rmse_mm": 2.967082597877535,
+        "torque_rate_rms_nm_s": 15.623988246917621
+      },
+      "test_18_cartesian_0kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 2.6168868246709955,
+        "issues": [],
+        "tcp_rmse_mm": 2.4545610439249153,
+        "torque_rate_rms_nm_s": 49.11986930233946
+      },
+      "test_19_segments_2.5kg_to_0kg": {
+        "active_tcp_rmse_mm": 2.5051394532141686,
+        "issues": [],
+        "tcp_rmse_mm": 2.51847500657904,
+        "torque_rate_rms_nm_s": 51.08136420030948
+      },
+      "test_20_cartesian_2.5kg_to_5kg": {
+        "active_tcp_rmse_mm": 6.896683745194728,
+        "issues": [],
+        "tcp_rmse_mm": 6.612941222362961,
+        "torque_rate_rms_nm_s": 47.316325586525295
+      },
+      "test_21_segments_5kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 3.333772834305643,
+        "issues": [],
+        "tcp_rmse_mm": 3.9719861811163084,
+        "torque_rate_rms_nm_s": 48.55680446313848
+      }
+    },
+    "pid_observed": {
+      "test_15_segments_5kg": {
+        "active_tcp_rmse_mm": 0.6325824580085564,
+        "issues": [],
+        "tcp_rmse_mm": 1.2749614632147963,
+        "torque_rate_rms_nm_s": 12.308985464922664
+      },
+      "test_16_cartesian_5kg": {
+        "active_tcp_rmse_mm": 1.0211047985648416,
+        "issues": [],
+        "tcp_rmse_mm": 1.9206177808822091,
+        "torque_rate_rms_nm_s": 58.932991632343104
+      },
+      "test_17_step_5kg": {
+        "active_tcp_rmse_mm": 0.9529439032988706,
+        "issues": [],
+        "tcp_rmse_mm": 1.7497784313746614,
+        "torque_rate_rms_nm_s": 17.103723707314796
+      },
+      "test_18_cartesian_0kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 1.6449886133075686,
+        "issues": [],
+        "tcp_rmse_mm": 1.5451281933684946,
+        "torque_rate_rms_nm_s": 64.13218050215481
+      },
+      "test_19_segments_2.5kg_to_0kg": {
+        "active_tcp_rmse_mm": 1.9324209107098786,
+        "issues": [],
+        "tcp_rmse_mm": 1.9335809287333732,
+        "torque_rate_rms_nm_s": 68.7857735340189
+      },
+      "test_20_cartesian_2.5kg_to_5kg": {
+        "active_tcp_rmse_mm": 2.6835422852676025,
+        "issues": [],
+        "tcp_rmse_mm": 2.708694102449502,
+        "torque_rate_rms_nm_s": 57.84570414974769
+      },
+      "test_21_segments_5kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 2.1811204913308297,
+        "issues": [],
+        "tcp_rmse_mm": 2.642317081206203,
+        "torque_rate_rms_nm_s": 59.17439976512961
+      }
+    },
+    "pid_pd": {
+      "test_15_segments_5kg": {
+        "active_tcp_rmse_mm": 0.4815956419284596,
+        "issues": [],
+        "tcp_rmse_mm": 1.238709992592859,
+        "torque_rate_rms_nm_s": 12.222258584557899
+      },
+      "test_16_cartesian_5kg": {
+        "active_tcp_rmse_mm": 0.8331879352292467,
+        "issues": [],
+        "tcp_rmse_mm": 1.8363418343154252,
+        "torque_rate_rms_nm_s": 58.820948140535336
+      },
+      "test_17_step_5kg": {
+        "active_tcp_rmse_mm": 0.7106271569150654,
+        "issues": [],
+        "tcp_rmse_mm": 1.6915908704820561,
+        "torque_rate_rms_nm_s": 16.958916283444537
+      },
+      "test_18_cartesian_0kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 1.5900042342787561,
+        "issues": [],
+        "tcp_rmse_mm": 1.493477646762327,
+        "torque_rate_rms_nm_s": 64.03492317813915
+      },
+      "test_19_segments_2.5kg_to_0kg": {
+        "active_tcp_rmse_mm": 1.8652419479528242,
+        "issues": [],
+        "tcp_rmse_mm": 1.879014013460888,
+        "torque_rate_rms_nm_s": 68.69769677209356
+      },
+      "test_20_cartesian_2.5kg_to_5kg": {
+        "active_tcp_rmse_mm": 2.2126852485581225,
+        "issues": [],
+        "tcp_rmse_mm": 2.3054919129708056,
+        "torque_rate_rms_nm_s": 57.77020606339359
+      },
+      "test_21_segments_5kg_to_2.5kg": {
+        "active_tcp_rmse_mm": 2.0447392419407016,
+        "issues": [],
+        "tcp_rmse_mm": 2.539354787775225,
+        "torque_rate_rms_nm_s": 59.075566928394
+      }
+    }
+  },
+  "scope": [
+    "test_15_segments_5kg",
+    "test_16_cartesian_5kg",
+    "test_17_step_5kg",
+    "test_18_cartesian_0kg_to_2.5kg",
+    "test_19_segments_2.5kg_to_0kg",
+    "test_20_cartesian_2.5kg_to_5kg",
+    "test_21_segments_5kg_to_2.5kg"
+  ],
+  "summary": {
+    "hac_observed": {
+      "active_tcp_rmse_mm": 2.1877935952681002,
+      "tcp_rmse_mm": 2.8635853033313565,
+      "torque_rate_rms_nm_s": 38.5153696276072
+    },
+    "hac_slopes_pd": {
+      "active_tcp_rmse_mm": 2.0727943241512827,
+      "tcp_rmse_mm": 2.709997119909219,
+      "torque_rate_rms_nm_s": 38.77561378063316
+    },
+    "hac_slopes_pi_d": {
+      "active_tcp_rmse_mm": 3.4287378680151996,
+      "tcp_rmse_mm": 3.6788717592789077,
+      "torque_rate_rms_nm_s": 38.90834488171242
+    },
+    "pid_observed": {
+      "active_tcp_rmse_mm": 1.5783862086411642,
+      "tcp_rmse_mm": 1.9678682830327485,
+      "torque_rate_rms_nm_s": 48.3262512508045
+    },
+    "pid_pd": {
+      "active_tcp_rmse_mm": 1.3911544866861683,
+      "tcp_rmse_mm": 1.8548544369085123,
+      "torque_rate_rms_nm_s": 48.225787992936866
+    }
+  }
+}

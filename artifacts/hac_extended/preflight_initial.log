@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_extended.py", line 208, in <module>
+    main()
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_extended.py", line 176, in main
+    trials = prepare(CASES)
+             ^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/adaptive_trials.py", line 257, in prepare
+    return [LoadTrial(nominal, models, case) for case in cases]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/adaptive_trials.py", line 109, in __init__
+    super().__init__(nominal, models[case.payload_kg], case)
+  File "/home/hust/Desktop/B601_robot_arm/b601/evaluate.py", line 46, in __init__
+    raise ValueError(f"{scenario.name}: reference self-contact at tick {i}")
+ValueError: joint_limit_sweep: reference self-contact at tick 540

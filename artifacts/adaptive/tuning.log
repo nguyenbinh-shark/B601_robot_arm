@@ -1,0 +1,53 @@
+tuning 7 shared: 8/96, best=26.293158
+tuning 7 shared: 16/96, best=26.291154
+tuning 7 shared: 24/96, best=26.244406
+tuning 7 shared: 32/96, best=26.244406
+tuning 7 shared: 40/96, best=26.235250
+tuning 7 shared: 48/96, best=26.235250
+tuning 7 shared: 56/96, best=26.235250
+tuning 7 shared: 64/96, best=26.235079
+tuning 7 shared: 72/96, best=26.233999
+tuning 7 shared: 80/96, best=26.233683
+tuning 7 shared: 88/96, best=26.233542
+tuning 7 shared: 96/96, best=26.230415
+selection 7 shared: 14.641975
+tuning 7 joint_fixed: 8/96, best=26.324019
+tuning 7 joint_fixed: 16/96, best=26.287229
+tuning 7 joint_fixed: 24/96, best=26.264946
+tuning 7 joint_fixed: 32/96, best=26.264946
+tuning 7 joint_fixed: 40/96, best=26.264946
+tuning 7 joint_fixed: 48/96, best=26.246228
+tuning 7 joint_fixed: 56/96, best=26.187915
+tuning 7 joint_fixed: 64/96, best=26.185261
+tuning 7 joint_fixed: 72/96, best=26.185261
+tuning 7 joint_fixed: 80/96, best=26.185240
+tuning 7 joint_fixed: 88/96, best=26.169413
+tuning 7 joint_fixed: 96/96, best=26.168637
+selection 7 joint_fixed: 11.742779
+tuning 7 joint_observed: 8/96, best=0.322698
+tuning 7 joint_observed: 16/96, best=0.312321
+tuning 7 joint_observed: 24/96, best=0.312321
+tuning 7 joint_observed: 32/96, best=0.312321
+tuning 7 joint_observed: 40/96, best=0.312321
+tuning 7 joint_observed: 48/96, best=0.310140
+tuning 7 joint_observed: 56/96, best=0.310026
+tuning 7 joint_observed: 64/96, best=0.309529
+tuning 7 joint_observed: 72/96, best=0.300419
+tuning 7 joint_observed: 80/96, best=0.300419
+tuning 7 joint_observed: 88/96, best=0.290663
+tuning 7 joint_observed: 96/96, best=0.281249
+selection 7 joint_observed: 0.213199
+tuning 7 adaptive: 8/96, best=0.320973
+tuning 7 adaptive: 16/96, best=0.320973
+tuning 7 adaptive: 24/96, best=0.317285
+tuning 7 adaptive: 32/96, best=0.317285
+tuning 7 adaptive: 40/96, best=0.317082
+tuning 7 adaptive: 48/96, best=0.314993
+tuning 7 adaptive: 56/96, best=0.314993
+tuning 7 adaptive: 64/96, best=0.313956
+tuning 7 adaptive: 72/96, best=0.311383
+tuning 7 adaptive: 80/96, best=0.311383
+tuning 7 adaptive: 88/96, best=0.301016
+tuning 7 adaptive: 96/96, best=0.301016
+selection 7 adaptive: 0.228988
+locked 7x7, 96 candidates per branch

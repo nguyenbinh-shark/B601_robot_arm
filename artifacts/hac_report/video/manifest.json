@@ -1,0 +1,51 @@
+{
+  "benchmark_lock": "9dc337337512121924e21b89dba885e7d2a4e68ba8599f1d4117b9196589f494",
+  "clips": [
+    {
+      "case": "opt_test_155_segments_5kg",
+      "file": "01_khop_5kg.mp4",
+      "frames": 183,
+      "label": "Qu\u1ef9 \u0111\u1ea1o kh\u1edbp nhi\u1ec1u \u0111o\u1ea1n \u00b7 5 kg",
+      "sha256": "a5a56da931a2b99ed2b47da97c478723c157c71483a3e79f8c06af274dcbb911",
+      "simulated_s": 4.996,
+      "switch_s": null,
+      "tcp_rmse_mm": 1.1533726246764027
+    },
+    {
+      "case": "opt_test_156_cartesian_5kg",
+      "file": "02_cartesian_5kg.mp4",
+      "frames": 149,
+      "label": "\u0110\u01b0\u1eddng th\u1eb3ng Cartesian \u00b7 5 kg",
+      "sha256": "e8c804b56dd19fb27e174e954367ea770c24513ed1d369ee10fc53a8b2419d66",
+      "simulated_s": 4.08,
+      "switch_s": null,
+      "tcp_rmse_mm": 1.2575350800602807
+    },
+    {
+      "case": "opt_test_157_step_5kg",
+      "file": "03_buoc_muot_5kg.mp4",
+      "frames": 89,
+      "label": "B\u01b0\u1edbc qua d\u1ed1c m\u01b0\u1ee3t \u00b7 5 kg",
+      "sha256": "6326fed888690d6a92e25461161440a0a009492bb7d7eda541e5a2c01616f0f5",
+      "simulated_s": 2.424,
+      "switch_s": null,
+      "tcp_rmse_mm": 2.1270860903753785
+    },
+    {
+      "case": "opt_test_160_cartesian_2.5kg_to_5kg",
+      "file": "04_doi_tai_2p5_den_5kg.mp4",
+      "frames": 136,
+      "label": "\u0110\u1ed5i t\u1ea3i gi\u1eefa l\u00fac ch\u1ea1y \u00b7 2,5 l\u00ean 5 kg",
+      "sha256": "86d8b32e45f25e447dab78e5a8953df798b91b5fc6c4f47e35ff8f67515e8c1a",
+      "simulated_s": 3.7,
+      "switch_s": 1.516,
+      "tcp_rmse_mm": 1.988105574602781
+    }
+  ],
+  "combined": "HAC_B601_RS_multi_view.mp4",
+  "combined_sha256": "22b058e03de64325d95359b7e04c670ce228290ef77dcb4fb55be4a2c3dcf19a",
+  "fps": 24,
+  "height": 960,
+  "playback": 0.66,
+  "width": 1504
+}

@@ -1,0 +1,4 @@
+reference {'passed': 22, 'count': 22, 'loaded_tcp_mm': 1.2644448981424283, 'fixed5_tcp_mm': 1.7235947486440324, 'torque_rate_rms_nm_s': 28.900395232376116, 'switches_passed': 4, 'switch_count': 4, 'max_settle_s': 0.136, 'max_rated_s': 3.764}
+coordinate {'passed': 22, 'count': 22, 'loaded_tcp_mm': 1.2052091506938807, 'fixed5_tcp_mm': 1.5842697268233905, 'torque_rate_rms_nm_s': 27.663067835980574, 'switches_passed': 4, 'switch_count': 4, 'max_settle_s': 0.136, 'max_rated_s': 3.776}
+differential_evolution {'passed': 22, 'count': 22, 'loaded_tcp_mm': 1.1735519441386997, 'fixed5_tcp_mm': 1.5126645983706872, 'torque_rate_rms_nm_s': 28.073325790633238, 'switches_passed': 4, 'switch_count': 4, 'max_settle_s': 0.136, 'max_rated_s': 3.768}
+pid {'passed': 22, 'count': 22, 'loaded_tcp_mm': 1.2958330610594921, 'fixed5_tcp_mm': 1.6782869203541548, 'torque_rate_rms_nm_s': 31.550057894741645, 'switches_passed': 4, 'switch_count': 4, 'max_settle_s': 0.136, 'max_rated_s': 3.604}

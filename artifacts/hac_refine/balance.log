@@ -1,0 +1,7 @@
+balance tuning 8/22
+balance tuning 16/22
+balance tuning 22/22
+balance selection 8/22
+balance selection 16/22
+balance selection 22/22
+balanced 3 {'passed': 16, 'count': 16, 'loaded_tcp_mm': 1.098823550261936, 'active_loaded_mm': 0.6808974314836549, 'rate_rms_nm_s': 31.81461208455906, 'mean_worst_rated_s': 0.98325, 'switches_pass': 4, 'max_settle_s': 0.136}

@@ -1,0 +1,246 @@
+\newcommand{\FinalLoaded}{1,174}
+
+\newcommand{\FinalHeavy}{1,513}
+
+\newcommand{\AlphaOutput}{0,4184}
+
+\newcommand{\FinalPassed}{22/22}
+
+\newcommand{\HomeContacts}{84}
+
+\newcommand{\ImproveLoaded}{7,2}
+
+\newcommand{\ImproveHeavy}{12,2}
+
+\newcommand{\ImproveRate}{2,9}
+
+\newcommand{\AuditTable}{%
+\begin{tabular}{lr}
+\toprule
+Kiểm tra & Sai khác tối đa\\
+\midrule
+Vị trí TCP & 45,05 nm\\
+Hướng TCP & 16,52 nrad\\
+Trọng lực & 7,44 nN\,m\\
+Phần tử ma trận khối lượng & \(\sci{2{,}96}{-9}\,\mathrm{kg\,m^2}\)\\
+Quỹ đạo tích phân 1 ms & 0,596 mrad\\
+Quỹ đạo tích phân 2 ms & 1,813 mrad\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\DomainTable}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Khớp & $E$ (rad) & $\dot E$ (rad/s) & $U$ (\nm) & $\alpha_e$ & $\alpha_{\dot e}$\\
+\midrule
+J1 & 0,16 & 1,35 & 12,0 & 0,4759 & 0,7074\\
+J2 & 0,16 & 1,60 & 17,0 & 0,4076 & 0,5142\\
+J3 & 0,16 & 2,90 & 12,0 & 0,2842 & 0,7500\\
+J4 & 0,16 & 4,90 & 6,5 & 0,1500 & 0,7494\\
+J5 & 0,16 & 3,20 & 4,5 & 0,4309 & 0,4503\\
+J6 & 0,16 & 4,50 & 3,5 & 0,2539 & 0,7260\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\SlopeTable}{%
+\begin{tabular}{lrr}
+\toprule
+Khớp & $\partial u/\partial e$ (N\,m/rad) & $\partial u/\partial\dot e$ (N\,m\,s/rad)\\
+\midrule
+J1 & 104,28 & 5,257\\
+J2 & 109,08 & 8,646\\
+J3 & 174,64 & 3,651\\
+J4 & 179,22 & 0,741\\
+J5 & 43,19 & 1,307\\
+J6 & 57,01 & 0,448\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\FeedbackTable}{%
+\begin{tabular}{lrrr}
+\toprule
+Bộ điều khiển & Ca đạt & RMSE tải (mm) & RMS slew (
+ms)\\
+\midrule
+PID truyền thống & 22/22 & 4,104 & 89,82\\
+PID có bù tải & 22/22 & 1,207 & 31,91\\
+Mamdani danh nghĩa & 14/22 & 193,389 & 40,47\\
+Mamdani có bù tải & 22/22 & 1,811 & 42,95\\
+HAC sáu bảng danh nghĩa & 16/22 & 139,276 & 25,60\\
+HAC sáu bảng có bù tải & 22/22 & 1,734 & 25,61\\
+HAC 18 bảng có bù tải & 22/22 & 2,303 & 23,60\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\FinalTable}{%
+\begin{tabular}{lrrrr}
+\toprule
+Bộ điều khiển & Ca đạt & RMSE tải & RMSE 5 kg & RMS slew\\
+\midrule
+HAC trước tối ưu & 22/22 & 1,264 mm & 1,724 mm & 28,90 \nms\\
+HAC tìm kiếm tọa độ & 22/22 & 1,205 mm & 1,584 mm & 27,66 \nms\\
+HAC Differential Evolution & 22/22 & 1,174 mm & 1,513 mm & 28,07 \nms\\
+PID có bù tải & 22/22 & 1,296 mm & 1,678 mm & 31,55 \nms\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\HeavyTable}{%
+\begin{tabular}{lrrrr}
+\toprule
+Quỹ đạo & HAC trước tối ưu & Tọa độ & DE & PID + bù tải\\
+\midrule
+Khớp nhiều đoạn & 1,463 & 1,263 & 1,153 & 1,307\\
+Đường thẳng TCP & 1,524 & 1,344 & 1,258 & 1,417\\
+Bước qua dốc mượt & 2,184 & 2,145 & 2,127 & 2,311\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\FinalRated}{3,768}
+
+\newcommand{\SwitchTable}{%
+\begin{tabular}{lrrr}
+\toprule
+Tải (kg) & $\|\dot q\|$ lúc đổi (rad/s) & RMSE TCP (mm) & Vào dải (s)\\
+\midrule
+0,0 \(\rightarrow\) 2,5 & 0,193 & 1,503 & 0,136\\
+2,5 \(\rightarrow\) 0,0 & 0,350 & 2,645 & 0,132\\
+2,5 \(\rightarrow\) 5,0 & 0,181 & 1,988 & 0,136\\
+5,0 \(\rightarrow\) 2,5 & 0,422 & 1,995 & 0,132\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\VideoTable}{%
+\begin{tabular}{lrr}
+\toprule
+Ca ghi hình & Thời gian mô phỏng (s) & RMSE TCP (mm)\\
+\midrule
+Quỹ đạo khớp nhiều đoạn · 5 kg & 5,00 & 1,153\\
+Đường thẳng Cartesian · 5 kg & 4,08 & 1,258\\
+Bước qua dốc mượt · 5 kg & 2,42 & 2,127\\
+Đổi tải giữa lúc chạy · 2,5 lên 5 kg & 3,70 & 1,988\\
+\bottomrule
+\end{tabular}}
+
+\newcommand{\RulesFirst}{%
+\begin{center}
+\begin{minipage}[t]{.48\linewidth}
+\centering\sffamily\small
+\setlength{\tabcolsep}{3.15pt}
+{\large\bfseries J1}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX\\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & N\\
+VN & MIN & MIN & MIN & MIN & N & N & P\\
+N & MIN & MIN & MIN & VN & N & P & VP\\
+W & MIN & VN & N & W & P & VP & MAX\\
+P & VN & N & P & VP & MAX & MAX & MAX\\
+VP & N & P & P & MAX & MAX & MAX & MAX\\
+MAX & P & P & VP & MAX & MAX & MAX & MAX\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{.48\linewidth}
+\centering\sffamily\small
+\setlength{\tabcolsep}{3.15pt}
+{\large\bfseries J2}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX\\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W\\
+VN & MIN & MIN & MIN & MIN & N & N & P\\
+N & MIN & VN & VN & N & N & P & VP\\
+W & MIN & VN & N & W & P & VP & MAX\\
+P & VN & N & P & P & VP & VP & MAX\\
+VP & N & P & P & MAX & MAX & MAX & MAX\\
+MAX & W & P & VP & MAX & MAX & MAX & MAX\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+}
+\newcommand{\RulesSecond}{%
+\begin{center}
+\begin{minipage}[t]{.48\linewidth}
+\centering\sffamily\small
+\setlength{\tabcolsep}{3.15pt}
+{\large\bfseries J3}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX\\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & N\\
+VN & MIN & MIN & MIN & MIN & N & N & P\\
+N & MIN & MIN & MIN & VN & W & P & MAX\\
+W & MIN & VN & VN & W & VP & VP & MAX\\
+P & MIN & N & W & VP & MAX & MAX & MAX\\
+VP & N & P & P & MAX & MAX & MAX & MAX\\
+MAX & P & P & VP & MAX & MAX & MAX & MAX\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{.48\linewidth}
+\centering\sffamily\small
+\setlength{\tabcolsep}{3.15pt}
+{\large\bfseries J4}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX\\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W\\
+VN & MIN & MIN & MIN & MIN & N & N & W\\
+N & MIN & MIN & MIN & VN & W & W & VP\\
+W & MIN & VN & \textbf{N} & W & \textbf{P} & VP & MAX\\
+P & VN & W & W & VP & MAX & MAX & MAX\\
+VP & W & P & P & MAX & MAX & MAX & MAX\\
+MAX & W & P & VP & MAX & MAX & MAX & MAX\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+}
+\newcommand{\RulesThird}{%
+\begin{center}
+\begin{minipage}[t]{.48\linewidth}
+\centering\sffamily\small
+\setlength{\tabcolsep}{3.15pt}
+{\large\bfseries J5}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX\\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W\\
+VN & MIN & MIN & MIN & MIN & N & N & P\\
+N & MIN & MIN & MIN & VN & N & P & VP\\
+W & MIN & VN & N & W & P & VP & MAX\\
+P & VN & N & P & VP & MAX & MAX & MAX\\
+VP & N & P & P & MAX & MAX & MAX & MAX\\
+MAX & W & P & VP & MAX & MAX & MAX & MAX\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{.48\linewidth}
+\centering\sffamily\small
+\setlength{\tabcolsep}{3.15pt}
+{\large\bfseries J6}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX\\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W\\
+VN & MIN & MIN & MIN & VN & N & N & P\\
+N & MIN & MIN & MIN & VN & N & P & VP\\
+W & MIN & VN & N & W & P & VP & MAX\\
+P & VN & N & P & VP & MAX & MAX & MAX\\
+VP & N & P & P & VP & MAX & MAX & MAX\\
+MAX & W & P & VP & MAX & MAX & MAX & MAX\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+}

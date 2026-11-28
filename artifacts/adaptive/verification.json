@@ -1,0 +1,27 @@
+{
+  "backends": 5,
+  "benchmark_gate": {
+    "all_cases_pass": true,
+    "fixed_5kg_pass": true,
+    "home_5kg_rejected": true,
+    "loaded_tcp_rmse_adaptive_mm": 2.3030082284910165,
+    "loaded_tcp_rmse_fixed_mm": 139.27586140728172,
+    "loaded_tcp_rmse_rel_reduction": 0.9834644122447294,
+    "reaches_rmse_target": true,
+    "switch_estimates_pass": true,
+    "switch_measured_moving": true
+  },
+  "histories": {
+    "7": 96
+  },
+  "lock_sha256": "27a469e4c13c4ba4a58d4ce3d398636f269b317ca6c47da0d141df7842d3af3e",
+  "negative_cases": 1,
+  "rule_surface_checks": [
+    "order",
+    "symmetry",
+    "neutrality",
+    "continuity"
+  ],
+  "test_cases": 22,
+  "verified_traces": 115
+}

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/work/ros2/smoke.py", line 77, in <module>
+    print(json.dumps(check(node), indent=2))
+                     ^^^^^^^^^^^
+  File "/work/ros2/smoke.py", line 65, in check
+    result = exchange(ActionClient(node, GripperCommand, "/rebotarm/gripper/command"), gripper)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/ros2/smoke.py", line 36, in exchange
+    spin_until(outcome.done, 18.)
+  File "/work/ros2/smoke.py", line 28, in spin_until
+    raise TimeoutError("timed out waiting for simulation response")
+TimeoutError: timed out waiting for simulation response

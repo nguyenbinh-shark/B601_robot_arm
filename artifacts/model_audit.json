@@ -1,0 +1,299 @@
+{
+  "source": {
+    "revision": "7c85670dd922af13c16cf90278fb2280b675b00d",
+    "ReBot_Arm_RS.urdf": "537a2f5a4ba71eeefe49f09fb9f56379f63635f44835147a4e44da3cac944425",
+    "rs_arm.xml": "fc192edc6ccebb2841c4f5e48c44578c7420195c8bb36f766bad8652be9fed1c"
+  },
+  "mujoco": "4.0.1",
+  "pinocchio": "4.1.0",
+  "seed": 601,
+  "samples": 200,
+  "source_and_compiled_joints": [
+    {
+      "joint": "joint1",
+      "motor": "RS06",
+      "urdf_limits": {
+        "lower": "-2.8",
+        "upper": "2.8",
+        "effort": "36",
+        "velocity": "50"
+      },
+      "source_mjcf_limits": {
+        "name": "joint1",
+        "type": "hinge",
+        "axis": "0 0 -1",
+        "limited": "true",
+        "range": "-2.8 2.8",
+        "damping": "0.5",
+        "frictionloss": "0"
+      },
+      "source_mjcf_motor": {
+        "name": "joint1_motor",
+        "joint": "joint1",
+        "ctrlrange": "-36 36",
+        "gear": "1"
+      },
+      "simulation_range": [
+        -2.8,
+        2.8
+      ],
+      "mass_kg": 0.4658,
+      "mass_center_m": [
+        0.00817652280320541,
+        0.00122584211922395,
+        0.0331419658967293
+      ],
+      "principal_inertia_kg_m2": [
+        0.00027281709462310684,
+        0.00021341290537689293,
+        0.00015463999999999994
+      ]
+    },
+    {
+      "joint": "joint2",
+      "motor": "RS06",
+      "urdf_limits": {
+        "lower": "0",
+        "upper": "3.14",
+        "effort": "36",
+        "velocity": "50"
+      },
+      "source_mjcf_limits": {
+        "name": "joint2",
+        "type": "hinge",
+        "axis": "0 0 1",
+        "limited": "true",
+        "range": "-0.2 3.14",
+        "damping": "0.5",
+        "frictionloss": "0"
+      },
+      "source_mjcf_motor": {
+        "name": "joint2_motor",
+        "joint": "joint2",
+        "ctrlrange": "-36 36",
+        "gear": "1"
+      },
+      "simulation_range": [
+        0.0,
+        3.14
+      ],
+      "mass_kg": 1.9641,
+      "mass_center_m": [
+        -0.0646343092625248,
+        0.0202916447981769,
+        -0.0271551938501484
+      ],
+      "principal_inertia_kg_m2": [
+        0.012813882441996324,
+        0.012559863568678099,
+        0.000733733989325605
+      ]
+    },
+    {
+      "joint": "joint3",
+      "motor": "RS06",
+      "urdf_limits": {
+        "lower": "0",
+        "upper": "3.14",
+        "effort": "36",
+        "velocity": "50"
+      },
+      "source_mjcf_limits": {
+        "name": "joint3",
+        "type": "hinge",
+        "axis": "0 0 -1",
+        "limited": "true",
+        "range": "-0.2 3.14",
+        "damping": "0.5",
+        "frictionloss": "0"
+      },
+      "source_mjcf_motor": {
+        "name": "joint3_motor",
+        "joint": "joint3",
+        "ctrlrange": "-36 36",
+        "gear": "1"
+      },
+      "simulation_range": [
+        0.0,
+        3.14
+      ],
+      "mass_kg": 1.0273,
+      "mass_center_m": [
+        0.0865212554477486,
+        -0.0398286864925187,
+        -0.0271068687716704
+      ],
+      "principal_inertia_kg_m2": [
+        0.0064825123316296085,
+        0.006327153229679343,
+        0.0004675644386910623
+      ]
+    },
+    {
+      "joint": "joint4",
+      "motor": "RS00",
+      "urdf_limits": {
+        "lower": "-1.57",
+        "upper": "1.57",
+        "effort": "14",
+        "velocity": "40"
+      },
+      "source_mjcf_limits": {
+        "name": "joint4",
+        "type": "hinge",
+        "axis": "0 0 -1",
+        "limited": "true",
+        "range": "-1.57 1.57",
+        "damping": "0.5",
+        "frictionloss": "0"
+      },
+      "source_mjcf_motor": {
+        "name": "joint4_motor",
+        "joint": "joint4",
+        "ctrlrange": "-14 14",
+        "gear": "1"
+      },
+      "simulation_range": [
+        -1.57,
+        1.57
+      ],
+      "mass_kg": 0.6781,
+      "mass_center_m": [
+        0.0379557618417933,
+        -0.031245154939458,
+        -0.0314111924918381
+      ],
+      "principal_inertia_kg_m2": [
+        0.0008891992319234745,
+        0.0006674199999999995,
+        0.0003232407680765245
+      ]
+    },
+    {
+      "joint": "joint5",
+      "motor": "RS00",
+      "urdf_limits": {
+        "lower": "-1.57",
+        "upper": "1.57",
+        "effort": "14",
+        "velocity": "40"
+      },
+      "source_mjcf_limits": {
+        "name": "joint5",
+        "type": "hinge",
+        "axis": "0 0 -1",
+        "limited": "true",
+        "range": "-1.57 1.57",
+        "damping": "0.5",
+        "frictionloss": "0"
+      },
+      "source_mjcf_motor": {
+        "name": "joint5_motor",
+        "joint": "joint5",
+        "ctrlrange": "-14 14",
+        "gear": "1"
+      },
+      "simulation_range": [
+        -1.57,
+        1.57
+      ],
+      "mass_kg": 0.5341,
+      "mass_center_m": [
+        -0.00618756488694402,
+        -0.0116402460850124,
+        0.0380487481818926
+      ],
+      "principal_inertia_kg_m2": [
+        7.345979273357068e-05,
+        5.5153946670415295e-05,
+        5.295595700594028e-05
+      ]
+    },
+    {
+      "joint": "joint6",
+      "motor": "RS00",
+      "urdf_limits": {
+        "lower": "-3.14",
+        "upper": "3.14",
+        "effort": "14",
+        "velocity": "40"
+      },
+      "source_mjcf_limits": {
+        "name": "joint6",
+        "type": "hinge",
+        "axis": "0 0 -1",
+        "limited": "true",
+        "range": "-3.14 3.14",
+        "damping": "2.0",
+        "frictionloss": "0.1"
+      },
+      "source_mjcf_motor": {
+        "name": "joint6_motor",
+        "joint": "joint6",
+        "ctrlrange": "-14 14",
+        "gear": "1"
+      },
+      "simulation_range": [
+        -3.14,
+        3.14
+      ],
+      "mass_kg": 0.1,
+      "mass_center_m": [
+        1.80196022567525e-05,
+        2.48334592051007e-08,
+        0.00434805764057547
+      ],
+      "principal_inertia_kg_m2": [
+        8.54299379501826e-06,
+        4.4227383531242256e-06,
+        4.371855220601961e-06
+      ]
+    }
+  ],
+  "error_max": {
+    "tcp_position_m": 4.504637313031393e-08,
+    "tcp_orientation_rad": 1.6519647928242597e-08,
+    "gravity_nm": 7.439039162449035e-09,
+    "mass_matrix_kg_m2": 2.962377032046659e-09,
+    "world_axis": 1.1224309244743714e-08
+  },
+  "thresholds": {
+    "tcp_position_m": 5e-05,
+    "tcp_orientation_rad": 5e-05,
+    "gravity_nm": 0.003,
+    "mass_matrix_kg_m2": 0.001,
+    "world_axis": 5e-05
+  },
+  "transmission_error_nm": 0.0,
+  "actuator_saturation_error_nm": 0.0,
+  "rated_torque_nm": [
+    11.0,
+    11.0,
+    11.0,
+    5.0,
+    5.0,
+    5.0
+  ],
+  "simulation_cap_nm": [
+    20.0,
+    20.0,
+    20.0,
+    8.0,
+    8.0,
+    8.0
+  ],
+  "integration_max_abs_delta_rad_vs_0p5ms": {
+    "0.002": 0.0018127964787453682,
+    "0.001": 0.0005957617981098562
+  },
+  "integration_contacts": {
+    "0.002": 0,
+    "0.001": 0,
+    "0.0005": 0
+  },
+  "integration_threshold_rad": {
+    "0.001": 0.003,
+    "0.002": 0.006
+  },
+  "passed": true
+}

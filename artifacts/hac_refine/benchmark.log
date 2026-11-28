@@ -1,0 +1,3 @@
+hac_old {'passed': 22, 'count': 22, 'loaded_tcp_mm': 1.7524071678970954, 'active_loaded_mm': 1.1734481411903235, 'rate_rms_nm_s': 24.807072838949022, 'mean_worst_rated_s': 0.7385454545454546, 'switches_pass': 4, 'max_settle_s': 0.14}
+hac_refined {'passed': 22, 'count': 22, 'loaded_tcp_mm': 1.191579713900267, 'active_loaded_mm': 0.7537349631054316, 'rate_rms_nm_s': 28.63505785886688, 'mean_worst_rated_s': 0.7218181818181818, 'switches_pass': 4, 'max_settle_s': 0.14}
+pid {'passed': 22, 'count': 22, 'loaded_tcp_mm': 1.2966382256414033, 'active_loaded_mm': 0.9601142812049621, 'rate_rms_nm_s': 30.8909638167533, 'mean_worst_rated_s': 0.7334545454545456, 'switches_pass': 4, 'max_settle_s': 0.14}

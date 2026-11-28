@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_refine.py", line 301, in <module>
+    main()
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_refine.py", line 297, in main
+    benchmark()
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_refine.py", line 263, in benchmark
+    result, trace = trial.run(build())
+                    ^^^^^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/adaptive_trials.py", line 183, in run
+    feedback = loop.update(t, data.qpos + self.noise_q[i], data.qvel + self.noise_dq[i], packet)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/runtime.py", line 173, in update
+    requested = np.asarray(self.backend.torque(ref, q, dq, mass, bias))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/adaptive.py", line 160, in torque
+    estimated = self.observer.update(dq, mass, estimator_bias, increment_mass, increment_bias)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/adaptive.py", line 116, in update
+    matrices = np.stack((mass, increment_mass))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/.venv/lib/python3.12/site-packages/numpy/_core/shape_base.py", line 378, in stack
+    @array_function_dispatch(_stack_dispatcher)
+    
+KeyboardInterrupt
+[rtk] env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.hac_refine benchmark: process terminated by signal 2

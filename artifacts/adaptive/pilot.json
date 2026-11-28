@@ -1,0 +1,1794 @@
+{
+  "tune_04_cartesian_5kg": {
+    "False": {
+      "scenario": {
+        "name": "tune_04_cartesian_5kg",
+        "kind": "cartesian",
+        "delta": [
+          -0.026485327907590377,
+          0.023775776335521373,
+          0.02238822078377264
+        ],
+        "seconds": 2.6927966576737954,
+        "seed": 671204,
+        "start": [
+          -0.21945584155386882,
+          -0.7025395139289687,
+          0.36031503285547917,
+          -0.05052783465702193,
+          -0.1478262318081962,
+          -0.5022614774870335
+        ],
+        "payload_kg": 5.0,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": null,
+        "next_kg": null
+      },
+      "ik": {
+        "position_residual_m": 4.234863574956169e-10,
+        "orientation_residual_rad": 1.375734119834299e-09
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.5533936790856092,
+      "joint_rmse_each_rad": [
+        0.15304540250188617,
+        0.11785859455139916,
+        1.2367558728396577,
+        0.49773751802563737,
+        0.07848715721400831,
+        0.12917384051578934
+      ],
+      "joint_peak_abs_rad": 1.4478982727317984,
+      "tcp_rmse_mm": 666.3685029346501,
+      "tcp_peak_mm": 760.9059062411266,
+      "tcp_orientation_rmse_rad": 1.7554404034932014,
+      "torque_peak_each_nm": [
+        0.6530283825343174,
+        17.171722396657287,
+        18.874630381273615,
+        8.0,
+        0.6706333437481131,
+        0.0648386555509832
+      ],
+      "torque_rate_peak_each_nm_s": [
+        316.59996522020197,
+        500.0,
+        500.0,
+        199.99999999999994,
+        60.00496086800905,
+        22.40089803579847
+      ],
+      "torque_rate_rms_nm_s": 51.23479263598414,
+      "torque_total_variation_nm": [
+        198.74666001347572,
+        243.32872460150185,
+        53.252146898444394,
+        48.67960069360062,
+        36.206512007947616,
+        22.64224249455049
+      ],
+      "torque_limit_fraction": 0.007976917854718261,
+      "torque_at_cap_fraction": 0.007976917854718261,
+      "torque_rate_limit_fraction": 0.0033944331296673455,
+      "above_rated_fraction": 0.3273930753564155,
+      "above_rated_fraction_each": [
+        0.0,
+        0.08044806517311609,
+        0.9164969450101833,
+        0.9674134419551935,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 130.4875,
+        "p95": 144.10395,
+        "p99": 165.7465299999998,
+        "max": 285.591
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 100,
+        "state_fault": 104,
+        "invalid_reference": 774
+      },
+      "unexpected_status_ticks": 878,
+      "contact_ticks": 753,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 103,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 709.9254022187478,
+      "above_rated_seconds_each": [
+        0.0,
+        0.316,
+        3.6,
+        3.8,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm",
+        "tcp_peak_mm",
+        "joint_peak_abs_rad",
+        "unexpected_status_ticks",
+        "contact_ticks",
+        "velocity_limit_ticks"
+      ]
+    },
+    "True": {
+      "scenario": {
+        "name": "tune_04_cartesian_5kg",
+        "kind": "cartesian",
+        "delta": [
+          -0.026485327907590377,
+          0.023775776335521373,
+          0.02238822078377264
+        ],
+        "seconds": 2.6927966576737954,
+        "seed": 671204,
+        "start": [
+          -0.21945584155386882,
+          -0.7025395139289687,
+          0.36031503285547917,
+          -0.05052783465702193,
+          -0.1478262318081962,
+          -0.5022614774870335
+        ],
+        "payload_kg": 5.0,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": null,
+        "next_kg": null
+      },
+      "ik": {
+        "position_residual_m": 4.234863574956169e-10,
+        "orientation_residual_rad": 1.375734119834299e-09
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.49252341824703444,
+      "joint_rmse_each_rad": [
+        0.15228218701556864,
+        0.05541487145436875,
+        0.18627030883142248,
+        1.1726779265550515,
+        0.051006485707944554,
+        0.12939638211336593
+      ],
+      "joint_peak_abs_rad": 1.3606564884919918,
+      "tcp_rmse_mm": 367.1569135342664,
+      "tcp_peak_mm": 410.4420907327035,
+      "tcp_orientation_rmse_rad": 1.2921605346554448,
+      "torque_peak_each_nm": [
+        0.7525441305247862,
+        20.0,
+        20.0,
+        8.0,
+        1.1490254584831288,
+        0.06524218110359882
+      ],
+      "torque_rate_peak_each_nm_s": [
+        244.06092003171963,
+        500.0,
+        500.0,
+        103.51874570409491,
+        37.90057956945909,
+        22.409297038019332
+      ],
+      "torque_rate_rms_nm_s": 50.681823923841534,
+      "torque_total_variation_nm": [
+        187.99548289299383,
+        263.7162845289124,
+        105.33047545439952,
+        7.244798996172492,
+        30.689972800436642,
+        22.645773218636595
+      ],
+      "torque_limit_fraction": 0.17820773930753564,
+      "torque_at_cap_fraction": 0.17684996605566872,
+      "torque_rate_limit_fraction": 0.0023761031907671417,
+      "above_rated_fraction": 0.33129667345553293,
+      "above_rated_fraction_each": [
+        0.0,
+        0.04480651731160896,
+        0.9623217922606925,
+        0.9806517311608961,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 188.6745,
+        "p95": 200.96630000000002,
+        "p99": 223.0692299999999,
+        "max": 273.057
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 93,
+        "state_fault": 83,
+        "invalid_reference": 802
+      },
+      "unexpected_status_ticks": 885,
+      "contact_ticks": 816,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 83,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 390.6659221431131,
+      "above_rated_seconds_each": [
+        0.0,
+        0.176,
+        3.78,
+        3.852,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm",
+        "tcp_peak_mm",
+        "joint_peak_abs_rad",
+        "unexpected_status_ticks",
+        "contact_ticks",
+        "velocity_limit_ticks"
+      ],
+      "estimator": {
+        "settled_s": null,
+        "reaches_deadline": false,
+        "final_error_kg": -1.6231775476758115,
+        "tail_rmse_kg": 1.6209175393841322,
+        "overall_rmse_kg": 1.7117644476867182
+      }
+    }
+  },
+  "tune_05_segments_2.5kg_to_5kg": {
+    "False": {
+      "scenario": {
+        "name": "tune_05_segments_2.5kg_to_5kg",
+        "kind": "segments",
+        "delta": [
+          0.12114887896759251,
+          0.05312371072160209,
+          -0.05853945559619406,
+          0.05182098050878252,
+          0.049398754002453256,
+          0.06770871551386475
+        ],
+        "seconds": 3.7246361148847287,
+        "seed": 671205,
+        "start": [
+          0.19204545056186278,
+          -0.7054913556829505,
+          0.39432374727191166,
+          -0.003060233496564249,
+          -0.12475052515087753,
+          -0.5407469361744816
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.1520000000000001,
+        "next_kg": 5.0
+      },
+      "ik": null,
+      "complete": true,
+      "joint_rmse_rad": 0.46123035675843305,
+      "joint_rmse_each_rad": [
+        0.0973587376544569,
+        0.1768649217956247,
+        1.0135398746704603,
+        0.45158613885882265,
+        0.04045117977215167,
+        0.053021800348862905
+      ],
+      "joint_peak_abs_rad": 1.3110678138269776,
+      "tcp_rmse_mm": 594.9232886016376,
+      "tcp_peak_mm": 789.637477445681,
+      "tcp_orientation_rmse_rad": 1.5987865371457903,
+      "torque_peak_each_nm": [
+        6.553287354934209,
+        17.68427501339385,
+        18.903600929637307,
+        8.0,
+        0.7449106289970828,
+        1.4315236464245276
+      ],
+      "torque_rate_peak_each_nm_s": [
+        500.0,
+        500.0,
+        500.0,
+        199.99999999999994,
+        53.4649771994696,
+        200.0
+      ],
+      "torque_rate_rms_nm_s": 47.39852004079828,
+      "torque_total_variation_nm": [
+        251.20328157840828,
+        279.7642935287949,
+        85.12852421656241,
+        59.50871993531651,
+        46.12036259749619,
+        33.34347239782141
+      ],
+      "torque_limit_fraction": 0.006720430107526882,
+      "torque_at_cap_fraction": 0.006720430107526882,
+      "torque_rate_limit_fraction": 0.00228494623655914,
+      "above_rated_fraction": 0.24744623655913978,
+      "above_rated_fraction_each": [
+        0.0,
+        0.03225806451612903,
+        0.7225806451612903,
+        0.7298387096774194,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 130.41649999999998,
+        "p95": 142.49079999999998,
+        "p99": 224.30814999999978,
+        "max": 413.228
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 382,
+        "state_fault": 97,
+        "invalid_reference": 757
+      },
+      "unexpected_status_ticks": 854,
+      "contact_ticks": 732,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 98,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 625.8247386800986,
+      "above_rated_seconds_each": [
+        0.0,
+        0.16,
+        3.584,
+        3.62,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm",
+        "tcp_peak_mm",
+        "joint_peak_abs_rad",
+        "unexpected_status_ticks",
+        "contact_ticks",
+        "velocity_limit_ticks"
+      ],
+      "switch_measured_speed_rad_s": 0.27691016436713295
+    },
+    "True": {
+      "scenario": {
+        "name": "tune_05_segments_2.5kg_to_5kg",
+        "kind": "segments",
+        "delta": [
+          0.12114887896759251,
+          0.05312371072160209,
+          -0.05853945559619406,
+          0.05182098050878252,
+          0.049398754002453256,
+          0.06770871551386475
+        ],
+        "seconds": 3.7246361148847287,
+        "seed": 671205,
+        "start": [
+          0.19204545056186278,
+          -0.7054913556829505,
+          0.39432374727191166,
+          -0.003060233496564249,
+          -0.12475052515087753,
+          -0.5407469361744816
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.1520000000000001,
+        "next_kg": 5.0
+      },
+      "ik": null,
+      "complete": true,
+      "joint_rmse_rad": 0.006564668920562522,
+      "joint_rmse_each_rad": [
+        0.0016597231207012022,
+        0.005681664039134169,
+        0.009097046357329726,
+        0.011276735071693779,
+        0.000744599727718552,
+        0.0036135641781382083
+      ],
+      "joint_peak_abs_rad": 0.04540196244123112,
+      "tcp_rmse_mm": 8.368104871609372,
+      "tcp_peak_mm": 24.34879131228699,
+      "tcp_orientation_rmse_rad": 0.020807487852520262,
+      "torque_peak_each_nm": [
+        0.5269490457003585,
+        12.692567293418659,
+        14.182280745088441,
+        8.0,
+        0.3767884023898994,
+        0.41127035536227996
+      ],
+      "torque_rate_peak_each_nm_s": [
+        224.7791544450815,
+        268.67721301430333,
+        161.57083528090376,
+        75.6672825194043,
+        38.84363116112457,
+        27.17752817489901
+      ],
+      "torque_rate_rms_nm_s": 44.40451841679944,
+      "torque_total_variation_nm": [
+        237.83797499374813,
+        292.63434305144034,
+        179.02276632525314,
+        85.04071194560977,
+        49.74916663263542,
+        31.983916358512957
+      ],
+      "torque_limit_fraction": 0.0017473118279569893,
+      "torque_at_cap_fraction": 0.0017473118279569893,
+      "torque_rate_limit_fraction": 0.0,
+      "above_rated_fraction": 0.17096774193548386,
+      "above_rated_fraction_each": [
+        0.0,
+        0.1629032258064516,
+        0.10564516129032259,
+        0.757258064516129,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 190.40499999999997,
+        "p95": 208.36459999999997,
+        "p99": 297.5904599999996,
+        "max": 580.391
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 1236
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.00000000000046,
+      "step": null,
+      "active_tcp_rmse_mm": 8.015266292757712,
+      "above_rated_seconds_each": [
+        0.0,
+        0.808,
+        0.524,
+        3.756,
+        0.0,
+        0.0
+      ],
+      "issues": [],
+      "switch_measured_speed_rad_s": 0.25078490571507905,
+      "estimator": {
+        "settled_s": 0.18,
+        "reaches_deadline": true,
+        "final_error_kg": -0.03509344517598745,
+        "tail_rmse_kg": 0.041459662654611734,
+        "overall_rmse_kg": 0.4482384065371208
+      }
+    }
+  },
+  "tune_06_cartesian_2.5kg_to_0kg": {
+    "False": {
+      "scenario": {
+        "name": "tune_06_cartesian_2.5kg_to_0kg",
+        "kind": "cartesian",
+        "delta": [
+          -0.020133912081703585,
+          0.02233559529368971,
+          0.01911550905124345
+        ],
+        "seconds": 2.6393132924379423,
+        "seed": 671206,
+        "start": [
+          -0.21278876365551808,
+          -0.7145594019443413,
+          0.3402317147735998,
+          0.03138153689826278,
+          -0.07271978535916057,
+          -0.3830720982184052
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.588,
+        "next_kg": 0.0
+      },
+      "ik": {
+        "position_residual_m": 1.6742740608818728e-10,
+        "orientation_residual_rad": 3.967177560080592e-10
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.027682309797416354,
+      "joint_rmse_each_rad": [
+        0.001259616127894156,
+        0.0074060205586755365,
+        0.04255821628101833,
+        0.052117445940391145,
+        0.002202785617871735,
+        0.003023850552821603
+      ],
+      "joint_peak_abs_rad": 0.10063514927386352,
+      "tcp_rmse_mm": 35.7503889572194,
+      "tcp_peak_mm": 77.42121060810261,
+      "tcp_orientation_rmse_rad": 0.09147147452492004,
+      "torque_peak_each_nm": [
+        0.5574173728709357,
+        10.329806958105975,
+        9.078915458779303,
+        5.114445639875624,
+        0.2919004633142527,
+        0.3972472337109252
+      ],
+      "torque_rate_peak_each_nm_s": [
+        225.26517659663088,
+        277.02250838026197,
+        204.71569513403213,
+        199.99999999999994,
+        50.07613756215002,
+        25.78762849594822
+      ],
+      "torque_rate_rms_nm_s": 42.86244873326331,
+      "torque_total_variation_nm": [
+        190.5806492421637,
+        204.13368201655186,
+        126.92133298602337,
+        70.86767994185553,
+        43.65102346169576,
+        23.561056114430013
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.0003443526170798898,
+      "above_rated_fraction": 0.0030991735537190084,
+      "above_rated_fraction_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.01859504132231405,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 129.4615,
+        "p95": 137.57495,
+        "p99": 154.42885000000018,
+        "max": 197.996
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 964
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 33.68438804304687,
+      "above_rated_seconds_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.072,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm"
+      ],
+      "switch_measured_speed_rad_s": 0.23699485951856666
+    },
+    "True": {
+      "scenario": {
+        "name": "tune_06_cartesian_2.5kg_to_0kg",
+        "kind": "cartesian",
+        "delta": [
+          -0.020133912081703585,
+          0.02233559529368971,
+          0.01911550905124345
+        ],
+        "seconds": 2.6393132924379423,
+        "seed": 671206,
+        "start": [
+          -0.21278876365551808,
+          -0.7145594019443413,
+          0.3402317147735998,
+          0.03138153689826278,
+          -0.07271978535916057,
+          -0.3830720982184052
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.588,
+        "next_kg": 0.0
+      },
+      "ik": {
+        "position_residual_m": 1.6742740608818728e-10,
+        "orientation_residual_rad": 3.967177560080592e-10
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.00568969788294184,
+      "joint_rmse_each_rad": [
+        0.0012472784436941388,
+        0.003783796173203047,
+        0.007805402458531138,
+        0.010340408851985857,
+        0.0011706869342507848,
+        0.003023951774511298
+      ],
+      "joint_peak_abs_rad": 0.040947644967928784,
+      "tcp_rmse_mm": 6.484704884307513,
+      "tcp_peak_mm": 21.49303272694709,
+      "tcp_orientation_rmse_rad": 0.016663849109704615,
+      "torque_peak_each_nm": [
+        0.5597864896169651,
+        10.349552636175261,
+        7.21203584032863,
+        4.247287611805535,
+        0.3024253982931999,
+        0.39619515381058423
+      ],
+      "torque_rate_peak_each_nm_s": [
+        219.7082909796122,
+        310.9775692308796,
+        278.50680058161225,
+        200.00000000000006,
+        50.09269976367586,
+        25.776409646208975
+      ],
+      "torque_rate_rms_nm_s": 43.55525083251739,
+      "torque_total_variation_nm": [
+        188.491376891743,
+        206.8867828635277,
+        137.66662404077235,
+        76.31942803970878,
+        44.88847688185714,
+        23.559611687408292
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.0001721763085399449,
+      "above_rated_fraction": 0.0,
+      "above_rated_fraction_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 189.54250000000002,
+        "p95": 212.42995,
+        "p99": 377.9022300000001,
+        "max": 561.927
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 964
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 5.12159025602679,
+      "above_rated_seconds_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "issues": [],
+      "switch_measured_speed_rad_s": 0.23538191430982405,
+      "estimator": {
+        "settled_s": 0.164,
+        "reaches_deadline": true,
+        "final_error_kg": 0.008483536086529755,
+        "tail_rmse_kg": 0.005105301111429668,
+        "overall_rmse_kg": 0.4666137874550312
+      }
+    }
+  },
+  "select_12_segments_0kg_to_2.5kg": {
+    "False": {
+      "scenario": {
+        "name": "select_12_segments_0kg_to_2.5kg",
+        "kind": "segments",
+        "delta": [
+          -0.15477189601445093,
+          0.05973779828054697,
+          -0.0829067337869787,
+          0.05878300451820383,
+          0.07153381238955386,
+          -0.08992768503050748
+        ],
+        "seconds": 3.4491024216193207,
+        "seed": 671312,
+        "start": [
+          0.11712425238181273,
+          -0.7486496407976835,
+          0.33895845653601286,
+          0.07722595743416259,
+          -0.15259202535713082,
+          -0.44103857012018466
+        ],
+        "payload_kg": 0.0,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.1,
+        "next_kg": 2.5
+      },
+      "ik": null,
+      "complete": true,
+      "joint_rmse_rad": 0.03458105025237487,
+      "joint_rmse_each_rad": [
+        0.0022317728909899233,
+        0.015635676355563222,
+        0.05354833949017448,
+        0.0633042802142886,
+        0.006014670955785132,
+        0.0038218073865996668
+      ],
+      "joint_peak_abs_rad": 0.11017355936097654,
+      "tcp_rmse_mm": 44.07731494578646,
+      "tcp_peak_mm": 97.20998765645506,
+      "tcp_orientation_rmse_rad": 0.11175913550529075,
+      "torque_peak_each_nm": [
+        0.5911014459958096,
+        10.604800270281533,
+        11.339962041620261,
+        5.578462764780003,
+        0.3701478377982176,
+        0.5073897062269019
+      ],
+      "torque_rate_peak_each_nm_s": [
+        240.51059246621824,
+        242.50608001614205,
+        140.49747082533264,
+        84.69398030078322,
+        72.3046008237484,
+        26.584332351137178
+      ],
+      "torque_rate_rms_nm_s": 40.75306405861556,
+      "torque_total_variation_nm": [
+        221.4050911414622,
+        238.74195140431627,
+        146.92627371491648,
+        68.90046827352066,
+        47.39913623535753,
+        29.575270656701466
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.0,
+      "above_rated_fraction": 0.016652433817250213,
+      "above_rated_fraction_each": [
+        0.0,
+        0.0,
+        0.029035012809564473,
+        0.07087959009393681,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 130.646,
+        "p95": 141.463,
+        "p99": 229.6064999999999,
+        "max": 366.102
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 1167
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.00000000000046,
+      "step": null,
+      "active_tcp_rmse_mm": 46.52559030986144,
+      "above_rated_seconds_each": [
+        0.0,
+        0.0,
+        0.136,
+        0.332,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm"
+      ],
+      "switch_measured_speed_rad_s": 0.3661128339427112
+    },
+    "True": {
+      "scenario": {
+        "name": "select_12_segments_0kg_to_2.5kg",
+        "kind": "segments",
+        "delta": [
+          -0.15477189601445093,
+          0.05973779828054697,
+          -0.0829067337869787,
+          0.05878300451820383,
+          0.07153381238955386,
+          -0.08992768503050748
+        ],
+        "seconds": 3.4491024216193207,
+        "seed": 671312,
+        "start": [
+          0.11712425238181273,
+          -0.7486496407976835,
+          0.33895845653601286,
+          0.07722595743416259,
+          -0.15259202535713082,
+          -0.44103857012018466
+        ],
+        "payload_kg": 0.0,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.1,
+        "next_kg": 2.5
+      },
+      "ik": null,
+      "complete": true,
+      "joint_rmse_rad": 0.005402618515257988,
+      "joint_rmse_each_rad": [
+        0.0022214862147750783,
+        0.0043705290915845825,
+        0.007561051029733213,
+        0.00883368332287014,
+        0.001119551446032537,
+        0.0038257477991015575
+      ],
+      "joint_peak_abs_rad": 0.04300665399937657,
+      "tcp_rmse_mm": 6.65022397818358,
+      "tcp_peak_mm": 25.21759145769412,
+      "tcp_orientation_rmse_rad": 0.01702887172883262,
+      "torque_peak_each_nm": [
+        0.5892270490894411,
+        10.819542401858572,
+        9.350923214901195,
+        4.669020996295008,
+        0.3385470194698937,
+        0.5075979785129136
+      ],
+      "torque_rate_peak_each_nm_s": [
+        232.29137255587656,
+        249.73357594148737,
+        140.60334638374977,
+        84.72204694245063,
+        72.31542486277078,
+        26.603325560754715
+      ],
+      "torque_rate_rms_nm_s": 42.04782091502942,
+      "torque_total_variation_nm": [
+        217.73792449784838,
+        248.7284234484023,
+        164.14281389959788,
+        76.92299931360753,
+        49.709410962497195,
+        29.56869728306544
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.0,
+      "above_rated_fraction": 0.0,
+      "above_rated_fraction_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 190.059,
+        "p95": 208.7975,
+        "p99": 241.99439999999996,
+        "max": 320.497
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 1167
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.00000000000046,
+      "step": null,
+      "active_tcp_rmse_mm": 7.0190860704014195,
+      "above_rated_seconds_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "issues": [],
+      "switch_measured_speed_rad_s": 0.3660439187081579,
+      "estimator": {
+        "settled_s": 0.176,
+        "reaches_deadline": true,
+        "final_error_kg": 0.0016174456075921384,
+        "tail_rmse_kg": 0.012003215634303024,
+        "overall_rmse_kg": 0.3586229860531586
+      }
+    }
+  },
+  "select_13_cartesian_2.5kg_to_0kg": {
+    "False": {
+      "scenario": {
+        "name": "select_13_cartesian_2.5kg_to_0kg",
+        "kind": "cartesian",
+        "delta": [
+          0.02584994642845705,
+          0.023433217147463426,
+          -0.0199042081676656
+        ],
+        "seconds": 2.479623523815133,
+        "seed": 671313,
+        "start": [
+          0.0971494808971799,
+          -0.7212328903175587,
+          0.34212064092736294,
+          -0.016924935393161852,
+          -0.11042494227974875,
+          -0.3297148923512857
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.52,
+        "next_kg": 0.0
+      },
+      "ik": {
+        "position_residual_m": 6.017338046272231e-10,
+        "orientation_residual_rad": 1.5439982065715849e-09
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.029279180211372047,
+      "joint_rmse_each_rad": [
+        0.0017811815403904567,
+        0.007150775556402029,
+        0.04413896734906511,
+        0.055899590960989114,
+        0.000972788231741654,
+        0.003918818593733696
+      ],
+      "joint_peak_abs_rad": 0.10693707467300138,
+      "tcp_rmse_mm": 38.443125339162805,
+      "tcp_peak_mm": 82.60929029137523,
+      "tcp_orientation_rmse_rad": 0.09857270921009571,
+      "torque_peak_each_nm": [
+        0.595310510861943,
+        10.413097190025901,
+        9.476917226695885,
+        5.478920864850441,
+        0.23892559427688695,
+        0.5077046696777552
+      ],
+      "torque_rate_peak_each_nm_s": [
+        203.86776412188712,
+        323.7358937043326,
+        277.98741667744986,
+        199.99999999999994,
+        47.191162146785594,
+        25.665188899294353
+      ],
+      "torque_rate_rms_nm_s": 44.15334741335455,
+      "torque_total_variation_nm": [
+        169.8106310545278,
+        222.65654353989373,
+        119.83953248133504,
+        67.03176334340216,
+        42.26430010818629,
+        23.138741103257832
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.00035919540229885057,
+      "above_rated_fraction": 0.013649425287356323,
+      "above_rated_fraction_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.08189655172413793,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 129.44299999999998,
+        "p95": 146.14849999999998,
+        "p99": 221.9196200000001,
+        "max": 267.062
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 924
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 36.11133164803264,
+      "above_rated_seconds_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.304,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm"
+      ],
+      "switch_measured_speed_rad_s": 0.3249795162843291
+    },
+    "True": {
+      "scenario": {
+        "name": "select_13_cartesian_2.5kg_to_0kg",
+        "kind": "cartesian",
+        "delta": [
+          0.02584994642845705,
+          0.023433217147463426,
+          -0.0199042081676656
+        ],
+        "seconds": 2.479623523815133,
+        "seed": 671313,
+        "start": [
+          0.0971494808971799,
+          -0.7212328903175587,
+          0.34212064092736294,
+          -0.016924935393161852,
+          -0.11042494227974875,
+          -0.3297148923512857
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.52,
+        "next_kg": 0.0
+      },
+      "ik": {
+        "position_residual_m": 6.017338046272231e-10,
+        "orientation_residual_rad": 1.5439982065715849e-09
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.0064412077127389816,
+      "joint_rmse_each_rad": [
+        0.0017730224572692957,
+        0.004080028722608403,
+        0.009594575480350124,
+        0.010980323605559646,
+        0.001085011584127598,
+        0.003917149794424619
+      ],
+      "joint_peak_abs_rad": 0.04080790697073167,
+      "tcp_rmse_mm": 7.666175249185769,
+      "tcp_peak_mm": 27.002856727218994,
+      "tcp_orientation_rmse_rad": 0.019181017304824237,
+      "torque_peak_each_nm": [
+        0.5718968351065474,
+        10.270359843212931,
+        7.752206774465228,
+        4.608172579778602,
+        0.2388752359780288,
+        0.5076811468800739
+      ],
+      "torque_rate_peak_each_nm_s": [
+        203.84928684947906,
+        415.79728030390896,
+        228.99454332410917,
+        199.99999999999994,
+        47.21490993517986,
+        25.663808094238195
+      ],
+      "torque_rate_rms_nm_s": 44.96993807661972,
+      "torque_total_variation_nm": [
+        167.59549321542286,
+        226.83650205349298,
+        130.11086764429956,
+        72.24221940751107,
+        43.25831728232579,
+        23.137898650670245
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.00017959770114942528,
+      "above_rated_fraction": 0.0,
+      "above_rated_fraction_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 191.709,
+        "p95": 311.1748,
+        "p99": 339.21974,
+        "max": 365.445
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 924
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 6.34733142247085,
+      "above_rated_seconds_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "issues": [],
+      "switch_measured_speed_rad_s": 0.32001994017584384,
+      "estimator": {
+        "settled_s": 0.16,
+        "reaches_deadline": true,
+        "final_error_kg": 0.004760458353466947,
+        "tail_rmse_kg": 0.006903881533561522,
+        "overall_rmse_kg": 0.47453312253992186
+      }
+    }
+  },
+  "select_14_segments_2.5kg_to_5kg": {
+    "False": {
+      "scenario": {
+        "name": "select_14_segments_2.5kg_to_5kg",
+        "kind": "segments",
+        "delta": [
+          0.15666407247756667,
+          0.06061862928381043,
+          -0.09055238224981674,
+          0.05638359225003872,
+          0.07968179851339212,
+          0.08121415978618873
+        ],
+        "seconds": 3.872092886178883,
+        "seed": 671314,
+        "start": [
+          -0.002610583507363073,
+          -0.730160674650121,
+          0.45815848249622415,
+          0.07654002944587394,
+          -0.14051894961426575,
+          -0.3518499146152115
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.176,
+        "next_kg": 5.0
+      },
+      "ik": null,
+      "complete": true,
+      "joint_rmse_rad": 0.4784446108007073,
+      "joint_rmse_each_rad": [
+        0.13235909967451048,
+        0.18348299607674645,
+        1.0316551238094946,
+        0.4991979808516208,
+        0.06599205844826128,
+        0.06636762887537223
+      ],
+      "joint_peak_abs_rad": 1.3940778005003054,
+      "tcp_rmse_mm": 605.4853143889393,
+      "tcp_peak_mm": 817.4349938084318,
+      "tcp_orientation_rmse_rad": 1.664168055950028,
+      "torque_peak_each_nm": [
+        0.5941094463167815,
+        17.52537099656045,
+        18.94935502231072,
+        8.0,
+        0.693759204897263,
+        0.35762608105650473
+      ],
+      "torque_rate_peak_each_nm_s": [
+        203.72845492913143,
+        500.0,
+        500.0,
+        199.99999999999994,
+        38.8965897201663,
+        27.829280376029757
+      ],
+      "torque_rate_rms_nm_s": 45.38664721109205,
+      "torque_total_variation_nm": [
+        244.01575287526305,
+        280.3995453213757,
+        89.86301447091313,
+        50.942382498879994,
+        46.664209603103096,
+        30.820457317626435
+      ],
+      "torque_limit_fraction": 0.037066040198381625,
+      "torque_at_cap_fraction": 0.037066040198381625,
+      "torque_rate_limit_fraction": 0.0018271991647089533,
+      "above_rated_fraction": 0.2542417123466458,
+      "above_rated_fraction_each": [
+        0.0,
+        0.08692247454972592,
+        0.6977290524667189,
+        0.74079874706343,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 131.225,
+        "p95": 147.01600000000002,
+        "p99": 251.97500000000005,
+        "max": 447.021
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 441,
+        "state_fault": 107,
+        "invalid_reference": 725
+      },
+      "unexpected_status_ticks": 832,
+      "contact_ticks": 691,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 108,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 636.0861613322469,
+      "above_rated_seconds_each": [
+        0.0,
+        0.444,
+        3.564,
+        3.784,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm",
+        "tcp_peak_mm",
+        "joint_peak_abs_rad",
+        "unexpected_status_ticks",
+        "contact_ticks",
+        "velocity_limit_ticks"
+      ],
+      "switch_measured_speed_rad_s": 0.36172368294901425
+    },
+    "True": {
+      "scenario": {
+        "name": "select_14_segments_2.5kg_to_5kg",
+        "kind": "segments",
+        "delta": [
+          0.15666407247756667,
+          0.06061862928381043,
+          -0.09055238224981674,
+          0.05638359225003872,
+          0.07968179851339212,
+          0.08121415978618873
+        ],
+        "seconds": 3.872092886178883,
+        "seed": 671314,
+        "start": [
+          -0.002610583507363073,
+          -0.730160674650121,
+          0.45815848249622415,
+          0.07654002944587394,
+          -0.14051894961426575,
+          -0.3518499146152115
+        ],
+        "payload_kg": 2.5,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.176,
+        "next_kg": 5.0
+      },
+      "ik": null,
+      "complete": true,
+      "joint_rmse_rad": 0.004790070126485964,
+      "joint_rmse_each_rad": [
+        0.0020156774101293727,
+        0.004786839453959568,
+        0.005642631242117938,
+        0.007860030414650119,
+        0.0011302528256336092,
+        0.003974293222275687
+      ],
+      "joint_peak_abs_rad": 0.035990387298253365,
+      "tcp_rmse_mm": 4.255713570358765,
+      "tcp_peak_mm": 12.654787412035597,
+      "tcp_orientation_rmse_rad": 0.012176726870416084,
+      "torque_peak_each_nm": [
+        0.6257900530531602,
+        16.7331352114314,
+        10.499966882349671,
+        5.971013472325442,
+        0.6315892190044785,
+        0.44257572377923204
+      ],
+      "torque_rate_peak_each_nm_s": [
+        187.3457445656087,
+        260.3529590025122,
+        137.8743003018168,
+        77.2662349657024,
+        40.42392585566849,
+        28.02161148335764
+      ],
+      "torque_rate_rms_nm_s": 42.275292857674145,
+      "torque_total_variation_nm": [
+        231.8082701264894,
+        282.78342851931967,
+        177.56093063310223,
+        86.23983881558874,
+        50.191493009333755,
+        31.904433349080485
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.0,
+      "above_rated_fraction": 0.11981205951448708,
+      "above_rated_fraction_each": [
+        0.0,
+        0.6178543461237275,
+        0.0,
+        0.10101801096319499,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 191.806,
+        "p95": 232.25200000000004,
+        "p99": 430.25652,
+        "max": 552.058
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 1273
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.00000000000046,
+      "step": null,
+      "active_tcp_rmse_mm": 4.222015306093631,
+      "above_rated_seconds_each": [
+        0.0,
+        3.156,
+        0.0,
+        0.516,
+        0.0,
+        0.0
+      ],
+      "issues": [],
+      "switch_measured_speed_rad_s": 0.3202921962779637,
+      "estimator": {
+        "settled_s": 0.176,
+        "reaches_deadline": true,
+        "final_error_kg": -0.030610267396461666,
+        "tail_rmse_kg": 0.03159873233693266,
+        "overall_rmse_kg": 0.43879980459996193
+      }
+    }
+  },
+  "select_15_cartesian_5kg_to_2.5kg": {
+    "False": {
+      "scenario": {
+        "name": "select_15_cartesian_5kg_to_2.5kg",
+        "kind": "cartesian",
+        "delta": [
+          -0.02174590496021886,
+          0.021049338319284003,
+          0.02009821852844372
+        ],
+        "seconds": 2.715789626515537,
+        "seed": 671315,
+        "start": [
+          -0.16264858438580548,
+          -0.7395203412829982,
+          0.3775562805360453,
+          0.056046229891213474,
+          -0.08566925848125809,
+          -0.5605058198172124
+        ],
+        "payload_kg": 5.0,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.62,
+        "next_kg": 2.5
+      },
+      "ik": {
+        "position_residual_m": 1.1311696954857833e-10,
+        "orientation_residual_rad": 1.9905674292490557e-10
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.4170926996583534,
+      "joint_rmse_each_rad": [
+        0.10710581144566744,
+        0.0759118530955476,
+        0.7967779077038415,
+        0.6166808508070338,
+        0.03946115778810118,
+        0.09927823242256714
+      ],
+      "joint_peak_abs_rad": 1.3261969769284006,
+      "tcp_rmse_mm": 501.6304752014439,
+      "tcp_peak_mm": 763.0567489101688,
+      "tcp_orientation_rmse_rad": 1.3899240835031068,
+      "torque_peak_each_nm": [
+        1.1005923764500827,
+        16.526050905411882,
+        18.925342401115792,
+        8.0,
+        0.45390512142755846,
+        0.6316974285191432
+      ],
+      "torque_rate_peak_each_nm_s": [
+        273.2536608060992,
+        500.0000000000002,
+        500.0,
+        199.99999999999994,
+        59.13862788887219,
+        158.8715419292886
+      ],
+      "torque_rate_rms_nm_s": 59.01611090059303,
+      "torque_total_variation_nm": [
+        239.5677734126937,
+        287.57060039755123,
+        83.53367058179396,
+        49.28283324633361,
+        44.34675736069798,
+        25.043231006644152
+      ],
+      "torque_limit_fraction": 0.013846673421141506,
+      "torque_at_cap_fraction": 0.013846673421141506,
+      "torque_rate_limit_fraction": 0.0037149611617696724,
+      "above_rated_fraction": 0.30023640661938533,
+      "above_rated_fraction_each": [
+        0.0,
+        0.08611955420466058,
+        0.7740628166160081,
+        0.9412360688956434,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 125.748,
+        "p95": 148.88489999999996,
+        "p99": 309.87908,
+        "max": 424.668
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 170,
+        "state_fault": 110,
+        "invalid_reference": 703
+      },
+      "unexpected_status_ticks": 813,
+      "contact_ticks": 75,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 110,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 534.690729301875,
+      "above_rated_seconds_each": [
+        0.0,
+        0.34,
+        3.056,
+        3.716,
+        0.0,
+        0.0
+      ],
+      "issues": [
+        "tcp_rmse_mm",
+        "tcp_peak_mm",
+        "joint_peak_abs_rad",
+        "unexpected_status_ticks",
+        "contact_ticks",
+        "velocity_limit_ticks"
+      ],
+      "switch_measured_speed_rad_s": 0.3792791754498887
+    },
+    "True": {
+      "scenario": {
+        "name": "select_15_cartesian_5kg_to_2.5kg",
+        "kind": "cartesian",
+        "delta": [
+          -0.02174590496021886,
+          0.021049338319284003,
+          0.02009821852844372
+        ],
+        "seconds": 2.715789626515537,
+        "seed": 671315,
+        "start": [
+          -0.16264858438580548,
+          -0.7395203412829982,
+          0.3775562805360453,
+          0.056046229891213474,
+          -0.08566925848125809,
+          -0.5605058198172124
+        ],
+        "payload_kg": 5.0,
+        "noise_rad": 0.0008,
+        "noise_rad_s": 0.014,
+        "delay_ms": 16,
+        "pulse_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "severe": false,
+        "ready_s": 0.48,
+        "switch_s": 1.62,
+        "next_kg": 2.5
+      },
+      "ik": {
+        "position_residual_m": 1.1311696954857833e-10,
+        "orientation_residual_rad": 1.9905674292490557e-10
+      },
+      "complete": true,
+      "joint_rmse_rad": 0.011287247029025163,
+      "joint_rmse_each_rad": [
+        0.0010055228501928077,
+        0.012002153058945409,
+        0.014299250383609697,
+        0.020023410981481637,
+        0.0010113653091796445,
+        0.003594511101348505
+      ],
+      "joint_peak_abs_rad": 0.09196638537886942,
+      "tcp_rmse_mm": 11.59831875329844,
+      "tcp_peak_mm": 32.39498972389865,
+      "tcp_orientation_rmse_rad": 0.028644416805266575,
+      "torque_peak_each_nm": [
+        0.5268250962459315,
+        16.033935954616837,
+        11.203604377694987,
+        7.711621271987529,
+        0.43331588859810416,
+        0.34676605985916475
+      ],
+      "torque_rate_peak_each_nm_s": [
+        194.07659589159798,
+        281.7160534421932,
+        173.77834073678355,
+        85.03147174989178,
+        40.35998688040554,
+        24.345405031482102
+      ],
+      "torque_rate_rms_nm_s": 44.14642231425215,
+      "torque_total_variation_nm": [
+        190.89126642168537,
+        224.3020340659099,
+        140.3122650985312,
+        69.63313518620035,
+        39.012737743261816,
+        24.798371129117076
+      ],
+      "torque_limit_fraction": 0.0,
+      "torque_at_cap_fraction": 0.0,
+      "torque_rate_limit_fraction": 0.0,
+      "above_rated_fraction": 0.08240459304289091,
+      "above_rated_fraction_each": [
+        0.0,
+        0.2755825734549139,
+        0.013171225937183385,
+        0.20567375886524822,
+        0.0,
+        0.0
+      ],
+      "controller_us": {
+        "p50": 198.308,
+        "p95": 353.4783,
+        "p99": 392.60063999999943,
+        "max": 596.866
+      },
+      "status_counts": {
+        "stale": 4,
+        "tracking": 983
+      },
+      "unexpected_status_ticks": 0,
+      "contact_ticks": 0,
+      "joint_limit_ticks": 0,
+      "velocity_limit_ticks": 0,
+      "actuator_bound_exceeded": false,
+      "command_age_max_ms": 16.000000000000014,
+      "step": null,
+      "active_tcp_rmse_mm": 7.3881500158011155,
+      "above_rated_seconds_each": [
+        0.0,
+        1.088,
+        0.052,
+        0.812,
+        0.0,
+        0.0
+      ],
+      "issues": [],
+      "switch_measured_speed_rad_s": 0.20366748430750872,
+      "estimator": {
+        "settled_s": 0.168,
+        "reaches_deadline": true,
+        "final_error_kg": -0.01096451645945029,
+        "tail_rmse_kg": 0.009328685441852677,
+        "overall_rmse_kg": 0.9218558596191243
+      }
+    }
+  }
+}

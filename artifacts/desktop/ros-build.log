@@ -1,0 +1,154 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 937B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ros:jazzy-ros-base@sha256:3f3a309d342b0f8a9212d195a416d5c50deb1716edc8bdfe5e134bcaa38d708c
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/ros:jazzy-ros-base@sha256:3f3a309d342b0f8a9212d195a416d5c50deb1716edc8bdfe5e134bcaa38d708c
+#4 DONE 0.0s
+
+#5 [2/5] RUN apt-get update && apt-get install -y --no-install-recommends     git libgl1-mesa-dri libglfw3 python3-colcon-common-extensions python3-venv     ros-jazzy-control-msgs ros-jazzy-moveit ros-jazzy-rviz2     && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 [3/5] RUN python3 -m venv --system-site-packages /opt/b601-python     && /opt/b601-python/bin/pip install --no-cache-dir mujoco==4.0.1 numpy==2.5.5
+#6 CACHED
+
+#7 [4/5] WORKDIR /opt/b601-ros
+#7 CACHED
+
+#8 [5/5] RUN git init upstream     && git -C upstream fetch --depth 1 https://github.com/Seeed-Projects/reBotArmController_ROS2.git 4a2b31b569d7856ea310b90f24f7de82374dbc75     && git -C upstream checkout --detach FETCH_HEAD     && bash -c 'source /opt/ros/jazzy/setup.bash && colcon build --merge-install --base-paths upstream/src --packages-select rebotarm_bringup rebotarm_moveit_config'
+#8 0.194 hint: Using 'master' as the name for the initial branch. This default branch name
+#8 0.194 hint: is subject to change. To configure the initial branch name to use in all
+#8 0.194 hint: of your new repositories, which will suppress this warning, call:
+#8 0.194 hint: 
+#8 0.194 hint: 	git config --global init.defaultBranch <name>
+#8 0.194 hint: 
+#8 0.194 hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+#8 0.194 hint: 'development'. The just-created branch can be renamed via this command:
+#8 0.194 hint: 
+#8 0.194 hint: 	git branch -m <name>
+#8 0.195 Initialized empty Git repository in /opt/b601-ros/upstream/.git/
+#8 6.055 From https://github.com/Seeed-Projects/reBotArmController_ROS2
+#8 6.055  * branch            4a2b31b569d7856ea310b90f24f7de82374dbc75 -> FETCH_HEAD
+#8 6.413 HEAD is now at 4a2b31b Load the measured RS model and match ROS2 gripper limits
+#8 6.719 Starting >>> rebotarm_bringup
+#8 6.724 [0.149s] ERROR:colcon.colcon_ros.task.ament_python.build:Failed to find the following files:
+#8 6.724 - /opt/b601-ros/install/share/rebotarm_msgs/package.sh
+#8 6.724 - /opt/b601-ros/install/share/rebotarmcontroller/package.sh
+#8 6.724 Check that the following packages have been built:
+#8 6.724 - rebotarm_msgs
+#8 6.724 - rebotarmcontroller
+#8 6.724 Failed   <<< rebotarm_bringup [0.00s, exited with code 1]
+#8 6.743 
+#8 6.743 Summary: 0 packages finished [0.10s]
+#8 6.743   1 package failed: rebotarm_bringup
+#8 6.743   1 package not processed
+#8 ERROR: process "/bin/sh -c git init upstream     && git -C upstream fetch --depth 1 https://github.com/Seeed-Projects/reBotArmController_ROS2.git 4a2b31b569d7856ea310b90f24f7de82374dbc75     && git -C upstream checkout --detach FETCH_HEAD     && bash -c 'source /opt/ros/jazzy/setup.bash && colcon build --merge-install --base-paths upstream/src --packages-select rebotarm_bringup rebotarm_moveit_config'" did not complete successfully: exit code: 1
+------
+ > [5/5] RUN git init upstream     && git -C upstream fetch --depth 1 https://github.com/Seeed-Projects/reBotArmController_ROS2.git 4a2b31b569d7856ea310b90f24f7de82374dbc75     && git -C upstream checkout --detach FETCH_HEAD     && bash -c 'source /opt/ros/jazzy/setup.bash && colcon build --merge-install --base-paths upstream/src --packages-select rebotarm_bringup rebotarm_moveit_config':
+6.724 - /opt/b601-ros/install/share/rebotarm_msgs/package.sh
+6.724 - /opt/b601-ros/install/share/rebotarmcontroller/package.sh
+6.724 Check that the following packages have been built:
+6.724 - rebotarm_msgs
+6.724 - rebotarmcontroller
+6.724 Failed   <<< rebotarm_bringup [0.00s, exited with code 1]
+6.743 
+6.743 Summary: 0 packages finished [0.10s]
+6.743   1 package failed: rebotarm_bringup
+6.743   1 package not processed
+------
+Dockerfile:12
+--------------------
+  11 |     WORKDIR /opt/b601-ros
+  12 | >>> RUN git init upstream \
+  13 | >>>     && git -C upstream fetch --depth 1 https://github.com/Seeed-Projects/reBotArmController_ROS2.git 4a2b31b569d7856ea310b90f24f7de82374dbc75 \
+  14 | >>>     && git -C upstream checkout --detach FETCH_HEAD \
+  15 | >>>     && bash -c 'source /opt/ros/jazzy/setup.bash && colcon build --merge-install --base-paths upstream/src --packages-select rebotarm_bringup rebotarm_moveit_config'
+  16 |     
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c git init upstream     && git -C upstream fetch --depth 1 https://github.com/Seeed-Projects/reBotArmController_ROS2.git 4a2b31b569d7856ea310b90f24f7de82374dbc75     && git -C upstream checkout --detach FETCH_HEAD     && bash -c 'source /opt/ros/jazzy/setup.bash && colcon build --merge-install --base-paths upstream/src --packages-select rebotarm_bringup rebotarm_moveit_config'" did not complete successfully: exit code: 1
+926542 v0.39.1 /usr/libexec/docker/cli-plugins/docker-buildx buildx build --progress=plain -t b601-ros-sim:jazzy ros2
+github.com/docker/buildx/commands.runBuildWithOptions
+	github.com/docker/buildx/commands/build.go:506
+github.com/docker/buildx/commands.runBuild
+	github.com/docker/buildx/commands/build.go:421
+github.com/docker/buildx/commands.buildCmd.func1
+	github.com/docker/buildx/commands/build.go:542
+github.com/docker/cli/cli-plugins/plugin.RunPlugin.func1.1.2
+	github.com/docker/cli@v29.9.3+incompatible/cli-plugins/plugin/plugin.go:68
+github.com/spf13/cobra.(*Command).execute
+	github.com/spf13/cobra@v1.10.2/command.go:1015
+github.com/spf13/cobra.(*Command).ExecuteC
+	github.com/spf13/cobra@v1.10.2/command.go:1148
+github.com/spf13/cobra.(*Command).Execute
+	github.com/spf13/cobra@v1.10.2/command.go:1071
+github.com/docker/cli/cli-plugins/plugin.RunPlugin
+	github.com/docker/cli@v29.9.3+incompatible/cli-plugins/plugin/plugin.go:83
+main.runPlugin
+	github.com/docker/buildx/cmd/buildx/main.go:66
+main.run
+	github.com/docker/buildx/cmd/buildx/main.go:80
+main.main
+	github.com/docker/buildx/cmd/buildx/main.go:90
+runtime.main
+	runtime/proc.go:302
+runtime.goexit
+	runtime/asm_amd64.s:1264
+
+2180  /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+github.com/moby/buildkit/executor/runcexecutor.exitError
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/executor/runcexecutor/executor.go:459
+github.com/moby/buildkit/executor/runcexecutor.(*runcExecutor).Run
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/executor/runcexecutor/executor.go:407
+github.com/moby/buildkit/solver/llbsolver/ops.(*ExecOp).Exec
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/solver/llbsolver/ops/exec.go:521
+github.com/moby/buildkit/solver.(*sharedOp).Exec.func2
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/solver/jobs.go:1351
+github.com/moby/buildkit/util/flightcontrol.(*call[...]).run
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/util/flightcontrol/flightcontrol.go:122
+sync.(*Once).doSlow
+	/usr/local/go/src/sync/once.go:78
+sync.(*Once).Do
+	/usr/local/go/src/sync/once.go:69
+runtime.goexit
+	/usr/local/go/src/runtime/asm_amd64.s:1264
+
+926542 v0.39.1 /usr/libexec/docker/cli-plugins/docker-buildx buildx build --progress=plain -t b601-ros-sim:jazzy ros2
+google.golang.org/grpc.(*ClientConn).Invoke
+	google.golang.org/grpc@v1.85.0/call.go:35
+github.com/moby/buildkit/api/services/control.(*controlClient).Solve
+	github.com/moby/buildkit@v0.35.1/api/services/control/control_grpc.pb.go:88
+github.com/moby/buildkit/client.(*Client).solve.func2
+	github.com/moby/buildkit@v0.35.1/client/solve.go:357
+golang.org/x/sync/errgroup.(*Group).Go.func1
+	golang.org/x/sync@v0.24.0/errgroup/errgroup.go:93
+runtime.goexit
+	runtime/asm_amd64.s:1264
+
+2180  /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+github.com/moby/buildkit/solver.(*edge).execOp
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/solver/edge.go:990
+github.com/moby/buildkit/solver/internal/pipe.NewWithFunction[...].func2
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/solver/internal/pipe/pipe.go:78
+runtime.goexit
+	/usr/local/go/src/runtime/asm_amd64.s:1264
+
+926542 v0.39.1 /usr/libexec/docker/cli-plugins/docker-buildx buildx build --progress=plain -t b601-ros-sim:jazzy ros2
+github.com/moby/buildkit/client.(*Client).solve.func2
+	github.com/moby/buildkit@v0.35.1/client/solve.go:359
+golang.org/x/sync/errgroup.(*Group).Go.func1
+	golang.org/x/sync@v0.24.0/errgroup/errgroup.go:93
+
+2180  /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+github.com/moby/buildkit/solver/llbsolver/ops.(*ExecOp).Exec
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/solver/llbsolver/ops/exec.go:552
+github.com/moby/buildkit/solver.(*sharedOp).Exec.func2
+	/go/src/github.com/docker/docker/vendor/github.com/moby/buildkit/solver/jobs.go:1351
+

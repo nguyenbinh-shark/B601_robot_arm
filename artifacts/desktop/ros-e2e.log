@@ -1,0 +1,10 @@
+{
+  "joint1_start_rad": 1.7953823147133938e-06,
+  "joint1_target_rad": -0.11999820461768529,
+  "joint1_measured_rad": -0.12002163449811155,
+  "finger_target_m": 0.025,
+  "finger_measured_m": [
+    0.024009130438879606,
+    0.024009085988413042
+  ]
+}

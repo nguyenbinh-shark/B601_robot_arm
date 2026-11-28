@@ -1,0 +1,77 @@
+{
+  "scene": "models/upstream/Rebot_Arm_description/RS/mjcf/rs_grasp_scene.xml",
+  "mujoco": "4.0.1",
+  "source_revision": "7c85670dd922af13c16cf90278fb2280b675b00d",
+  "scene_sha256": "e89e3b3abcb53b675216cea8d70328f1036145f8d85683eb96451198786cd925",
+  "arm_mjcf_sha256": "fc192edc6ccebb2841c4f5e48c44578c7420195c8bb36f766bad8652be9fed1c",
+  "nq": 30,
+  "nv": 27,
+  "nu": 7,
+  "timestep_s": 0.001,
+  "camera_pose": "source reset state",
+  "rendering": {
+    "overhead_rgb": {
+      "rgb_shape": [
+        240,
+        320,
+        3
+      ],
+      "depth_shape": [
+        240,
+        320
+      ],
+      "object_pixels": {
+        "red_cube_geom": 218,
+        "blue_block_geom": 314,
+        "yellow_cylinder_geom": 311
+      },
+      "depth_min_m": 0.42410922050476074,
+      "depth_median_m": 0.679995596408844,
+      "depth_max_m": 0.7799941301345825
+    },
+    "wrist_rgb": {
+      "rgb_shape": [
+        240,
+        320,
+        3
+      ],
+      "depth_shape": [
+        240,
+        320
+      ],
+      "object_pixels": {
+        "red_cube_geom": 12,
+        "blue_block_geom": 1840,
+        "yellow_cylinder_geom": 62
+      },
+      "depth_min_m": 0.0851830467581749,
+      "depth_median_m": 0.4385763704776764,
+      "depth_max_m": 30.9918212890625
+    }
+  },
+  "gripper": {
+    "strokes": [
+      {
+        "target_per_finger_m": 0.025,
+        "end_j7_m": 0.02497528358955213,
+        "end_fingers_m": [
+          0.02497503826696067,
+          0.024975035197536632
+        ]
+      },
+      {
+        "target_per_finger_m": 0.003,
+        "end_j7_m": 0.003024188582432463,
+        "end_fingers_m": [
+          0.0030244286660056127,
+          0.0030244316697889723
+        ]
+      }
+    ],
+    "simulated_seconds": 1.9999999999998905,
+    "max_abs_arm_drift_rad": 1.761661027547799e-05,
+    "max_abs_coupling_error_m": 0.00013112647458973087,
+    "max_abs_gripper_command_n": 8.0
+  },
+  "scope": "Single reset state RGB-D check and unloaded gripper open/close with a local simulation hold."
+}

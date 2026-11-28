@@ -1,0 +1,55 @@
+pid: 8/96 best tuning 14.023285
+pid: 16/96 best tuning 9.157066
+pid: 24/96 best tuning 9.049800
+pid: 32/96 best tuning 9.049800
+pid: 40/96 best tuning 8.876888
+pid: 48/96 best tuning 8.876888
+pid: 56/96 best tuning 0.864224
+pid: 64/96 best tuning 0.790241
+pid: 72/96 best tuning 0.774346
+pid: 80/96 best tuning 0.774346
+pid: 88/96 best tuning 0.774346
+pid: 96/96 best tuning 0.774346
+pid: selected 0.518746
+pid_observed: 8/96 best tuning 0.313735
+pid_observed: 16/96 best tuning 0.287286
+pid_observed: 24/96 best tuning 0.278293
+pid_observed: 32/96 best tuning 0.278293
+pid_observed: 40/96 best tuning 0.278293
+pid_observed: 48/96 best tuning 0.275902
+pid_observed: 56/96 best tuning 0.272350
+pid_observed: 64/96 best tuning 0.264779
+pid_observed: 72/96 best tuning 0.262252
+pid_observed: 80/96 best tuning 0.256861
+pid_observed: 88/96 best tuning 0.256861
+pid_observed: 96/96 best tuning 0.253242
+pid_observed: selected 0.200763
+mamdani_nominal: 8/96 best tuning 26.478767
+mamdani_nominal: 16/96 best tuning 26.475282
+mamdani_nominal: 24/96 best tuning 26.464550
+mamdani_nominal: 32/96 best tuning 26.464181
+mamdani_nominal: 40/96 best tuning 26.463627
+mamdani_nominal: 48/96 best tuning 26.463627
+mamdani_nominal: 56/96 best tuning 26.462443
+mamdani_nominal: 64/96 best tuning 26.461269
+mamdani_nominal: 72/96 best tuning 26.461003
+mamdani_nominal: 80/96 best tuning 26.461003
+mamdani_nominal: 88/96 best tuning 26.422035
+mamdani_nominal: 96/96 best tuning 26.412838
+mamdani_nominal: selected 22.461701
+mamdani_observed: 8/96 best tuning 0.360143
+mamdani_observed: 16/96 best tuning 0.359876
+mamdani_observed: 24/96 best tuning 0.359876
+mamdani_observed: 32/96 best tuning 0.351387
+mamdani_observed: 40/96 best tuning 0.351387
+mamdani_observed: 48/96 best tuning 0.351387
+mamdani_observed: 56/96 best tuning 0.351387
+mamdani_observed: 64/96 best tuning 0.351387
+mamdani_observed: 72/96 best tuning 0.351387
+mamdani_observed: 80/96 best tuning 0.351387
+mamdani_observed: 88/96 best tuning 0.351387
+mamdani_observed: 96/96 best tuning 0.351226
+pid: selected 0.518746
+pid_observed: selected 0.200763
+mamdani_nominal: selected 22.461701
+mamdani_observed: selected 0.257864

@@ -1,0 +1,33 @@
+8/96 best loss 2.59348
+16/96 best loss 2.59348
+24/96 best loss 2.59348
+32/96 best loss 2.59315
+40/96 best loss 2.58822
+48/96 best loss 2.58822
+56/96 best loss 2.54212
+64/96 best loss 2.44661
+72/96 best loss 2.43370
+80/96 best loss 2.43370
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_refine.py", line 292, in <module>
+    main()
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_refine.py", line 286, in main
+    tune(args.workers)
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_refine.py", line 214, in tune
+    for row in pool.map(evaluate, tasks):
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 642, in _chain_from_iterable_of_lists
+    for element in iterable:
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 451, in result
+    self._condition.wait(timeout)
+  File "/usr/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
+KeyboardInterrupt
+[rtk] env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.hac_refine tune --workers 8: process terminated by signal 2

@@ -1,0 +1,3 @@
+docker: Error response from daemon: Conflict. The container name "/b601-mujoco-ros" is already in use by container "e514d335a900d542485177cda031532fca16a3011796afcea4b0a719c4633501". You have to remove (or rename) that container to be able to reuse that name.
+
+Run 'docker run --help' for more information

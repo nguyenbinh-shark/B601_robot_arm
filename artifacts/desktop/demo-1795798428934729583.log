@@ -1,0 +1,119 @@
+{
+  "backend": "position",
+  "scenario": {
+    "name": "smooth_step",
+    "kind": "step",
+    "delta": [
+      -0.24,
+      -0.12,
+      -0.16,
+      0.18,
+      -0.2,
+      -0.25
+    ],
+    "seconds": 0.48,
+    "seed": 60403,
+    "start": [
+      0.06,
+      0.1,
+      -0.08,
+      0.0,
+      0.02,
+      0.03
+    ],
+    "payload_kg": 0.0,
+    "noise_rad": 0.0,
+    "noise_rad_s": 0.0,
+    "delay_ms": 0,
+    "pulse_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "severe": false
+  },
+  "ik": null,
+  "complete": true,
+  "joint_rmse_rad": 0.0022548242423294073,
+  "joint_rmse_each_rad": [
+    0.0040884865446498666,
+    0.0021255337726998466,
+    0.00079263343914909,
+    0.0002531366399493524,
+    0.0017033643612756222,
+    0.0023828516662817286
+  ],
+  "joint_peak_abs_rad": 0.009540737820849465,
+  "tcp_rmse_mm": 2.278225447461594,
+  "tcp_peak_mm": 5.256291198759696,
+  "tcp_orientation_rmse_rad": 0.006399543936253828,
+  "torque_peak_each_nm": [
+    1.0995070586396845,
+    4.124042732509693,
+    7.288854122217295,
+    2.2598966401949574,
+    0.37834123733163993,
+    2.0565081773065854
+  ],
+  "torque_rate_peak_each_nm_s": [
+    12.68941156740591,
+    9.225551888998428,
+    3.421504973790457,
+    2.4667955159269894,
+    2.4415853615108523,
+    13.481856649387169
+  ],
+  "torque_rate_rms_nm_s": 3.5030335777422015,
+  "torque_total_variation_nm": [
+    3.4568779414697572,
+    2.6734585686396484,
+    0.879719239838419,
+    0.7968898194164691,
+    0.7871415491428417,
+    4.079353285142892
+  ],
+  "torque_limit_fraction": 0.0,
+  "torque_at_cap_fraction": 0.0,
+  "torque_rate_limit_fraction": 0.0,
+  "above_rated_fraction": 0.0,
+  "above_rated_fraction_each": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "controller_us": {
+    "p50": 67.984,
+    "p95": 106.42399999999994,
+    "p99": 354.516960000001,
+    "max": 546.617
+  },
+  "status_counts": {
+    "tracking": 309
+  },
+  "unexpected_status_ticks": 0,
+  "contact_ticks": 0,
+  "joint_limit_ticks": 0,
+  "velocity_limit_ticks": 0,
+  "actuator_bound_exceeded": false,
+  "command_age_max_ms": 0.0,
+  "step": {
+    "overshoot_percent_each": [
+      3.1111408233666316,
+      3.333568106690943,
+      0.9965186600380926,
+      0.21612838710309834,
+      4.5581580110365394e-05,
+      0.0
+    ],
+    "overshoot_max_percent": 3.333568106690943,
+    "settled_after_ramp_s": 0.0,
+    "settled_band_rad": 0.02,
+    "minimum_dwell_s": 0.16
+  }
+}

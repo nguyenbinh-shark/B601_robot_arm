@@ -1,0 +1,13 @@
+{
+  "moveit_ros_measured_rad": -0.032988816343102224,
+  "gui_after_moveit_rad": -0.032904884952877,
+  "gui_manual_rad": 0.1583013603266449,
+  "ros_after_gui_manual_rad": 0.1583013603266449,
+  "csv_rows": 179,
+  "csv_period_s": 0.019999999999988916,
+  "visual_markers": 16,
+  "carried_blue_position_m": 0.34999999999988146,
+  "session_log": "ros-1795800234914200742.log",
+  "held_while_paused": true,
+  "reset_restarts_timeline": true
+}

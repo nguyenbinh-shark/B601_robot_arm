@@ -1,0 +1,15 @@
+tune: 8 cases, rejected=['opt_tune_102_step_5kg']
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_optimize.py", line 346, in <module>
+    main()
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_optimize.py", line 338, in main
+    preflight(run_hash)
+  File "/home/hust/Desktop/B601_robot_arm/b601/hac_optimize.py", line 79, in preflight
+    raise ValueError("trajectory feasibility screen did not pass")
+ValueError: trajectory feasibility screen did not pass
+tune: 8 cases, rejected=[]
+select: 12 cases, rejected=[]
+test: 22 cases, rejected=[]
+negative: 1 cases, rejected=['home_5kg']

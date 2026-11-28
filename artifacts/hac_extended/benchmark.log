@@ -1,0 +1,6 @@
+spatial_eight_far reference True length=2.374 m reach=0.699 m torque=0.833
+joint_limit_sweep reference True length=5.538 m reach=0.543 m torque=0.665
+torque_margin_switch reference True length=0.378 m reach=0.062 m torque=0.822
+spatial_eight_far HAC [] RMSE=2.791 mm actual tau=0.862
+joint_limit_sweep HAC [] RMSE=6.163 mm actual tau=0.745
+torque_margin_switch HAC [] RMSE=0.775 mm actual tau=0.884

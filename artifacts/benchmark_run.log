@@ -1,0 +1,6 @@
+hac_base: 8/8, RMSE joint 0.008303 rad, TCP 12.279 mm
+hac_rules: 8/8, RMSE joint 0.005956 rad, TCP 8.535 mm
+hac_semantics: 8/8, RMSE joint 0.005416 rad, TCP 7.672 mm
+hac_combined: 8/8, RMSE joint 0.005346 rad, TCP 7.573 mm
+pd: 8/8, RMSE joint 0.004553 rad, TCP 6.296 mm
+position: 8/8, RMSE joint 0.007136 rad, TCP 11.008 mm

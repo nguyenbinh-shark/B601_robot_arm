@@ -1,0 +1,13 @@
+8/96 best candidate 7, RMSE 2.05539 mm, rate 35.60805 N·m/s
+16/96 best candidate 7, RMSE 2.05539 mm, rate 35.60805 N·m/s
+24/96 best candidate 21, RMSE 1.98825 mm, rate 34.93158 N·m/s
+32/96 best candidate 21, RMSE 1.98825 mm, rate 34.93158 N·m/s
+40/96 best candidate 35, RMSE 1.98824 mm, rate 34.74854 N·m/s
+48/96 best candidate 41, RMSE 1.97264 mm, rate 35.11171 N·m/s
+56/96 best candidate 41, RMSE 1.97264 mm, rate 35.11171 N·m/s
+64/96 best candidate 61, RMSE 1.70694 mm, rate 37.06347 N·m/s
+72/96 best candidate 68, RMSE 1.72479 mm, rate 36.83092 N·m/s
+80/96 best candidate 68, RMSE 1.72479 mm, rate 36.83092 N·m/s
+88/96 best candidate 80, RMSE 1.65397 mm, rate 37.41811 N·m/s
+96/96 best candidate 92, RMSE 1.84876 mm, rate 35.43084 N·m/s
+selected 0 {'passed': 16, 'count': 16, 'loaded_tcp_mm': 1.7462222276280004, 'active_loaded_mm': 1.1791004307774915, 'rate_rms_nm_s': 27.568662491512242, 'mean_worst_rated_s': 0.9575, 'switches_pass': 4, 'max_settle_s': 0.14}

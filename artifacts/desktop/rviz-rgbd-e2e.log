@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/tmp/b601-rgbd-e2e.py", line 54, in <module>
+    assert camera_test.returncode == 0, camera_log.read_text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Traceback (most recent call last):
+  File "/work/ros2/camera_smoke.py", line 73, in <module>
+    print(json.dumps(check(node), indent=2))
+                     ^^^^^^^^^^^
+  File "/work/ros2/camera_smoke.py", line 46, in check
+    assert len(stamps) >= 4, f"missing RGB-D pairs for {name}"
+           ^^^^^^^^^^^^^^^^
+AssertionError: missing RGB-D pairs for wrist_camera
+
