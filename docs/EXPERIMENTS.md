@@ -171,3 +171,21 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 
 - Chuyển 66 tệp với tổng dung lượng 129,43 MiB vào `archive/artifacts/` và đối chiếu từng tệp bằng `rtk sha256sum --check --quiet archive/SHA256SUMS`. Bỏ tệp biên dịch LaTeX trung gian sau khi xác nhận hai PDF trùng mã băm với bản phát hành. Tệp khóa chạy rỗng và các log desktop có timestamp được bỏ qua trong Git khi phát sinh lại. [Danh sách mã băm](../archive/SHA256SUMS).
 - Chạy `b601.adaptive_report`, `b601.feedback_plot` và `b601.hac_refine_plot` khi các vết cũ chỉ có trong kho lưu trữ. Kiểm tra đủ 115 ca của adaptive report và các tệp sinh lại trùng byte với tệp ban đầu. Demo HAC DE Cartesian 5 kg đạt 1,257535 mm. Các bản ZIP LaTeX, mã băm hai video gần nhất và kết quả của số 8 và gắp–đặt đều qua đối chiếu. Bộ kiểm thử mô phỏng đạt 36 ca.
+
+## Chuẩn bị Giai đoạn A nối robot thật (B601-RS + CANable) · 2026-11-28
+
+- Mục tiêu: xây dựng lõi C++17 thời gian thực cho HAC DE + bộ quan sát tải, tách động lực học Pinocchio khỏi MuJoCo, triển khai codec RobStride CAN 2.0, SocketCAN chỉ đọc và công cụ chẩn đoán/shadow replay cho B601-RS + CANable; hoàn toàn ngoại tuyến, không phát lệnh CAN.
+- Lần biên dịch đầu giữ thay đổi trong `native/hac.cpp` làm `tests/test_hac_optimize.py` báo lệch mã băm vì `b601/tune.py` (`FROZEN_FILES`) khóa SHA-256 của `native/hac.cpp`. Đã khôi phục `native/hac.cpp` về bản khóa gốc và tách phần RT mới sang `native/hac_rt.cpp` (`artifacts/libb601_hac_rt.so`). Ngoài ra sửa lỗi vectơ 6 chiều cho `dqd` trong `tests/test_native_rt.py`.
+- `rtk g++ -std=c++17 -O3 -Wall -Wextra -Werror -fPIC -shared native/hac.cpp -o artifacts/libb601_hac.so && rtk g++ -std=c++17 -O3 -Wall -Wextra -Werror -fPIC -shared native/hac_rt.cpp -o artifacts/libb601_hac_rt.so`: biên dịch sạch 0 cảnh báo.
+- Đối chiếu parity: `NativeRefinedHac` (C++17) vs `RefinedBank` (Python) trên 1.000 mẫu đạt sai khác tối đa `0,000e+00 N·m`; `NativePayloadObserver` khớp `PayloadObserver` trong `< 1e-12` qua 45 bước có đổi tải. `PinocchioDynamics` (dùng `SIM_DAMPING`) vs `MuJoCoDynamics` trên 200 tư thế ngẫu nhiên đạt sai khác tối đa `3,000e-09 kg·m²` và `1,002e-08 N·m` ở 0 kg; `4,798e-09 kg·m²` và `2,186e-08 N·m` ở 1 kg.
+- `rtk .venv/bin/python -m pytest -q`: đạt **55/55 ca** trong 5,75 s (bao gồm `test_can_audit.py`, `test_native_rt.py`, `test_robstride_can.py`, `test_hw_safety.py`).
+- `rtk .venv/bin/python -m b601.hw_probe rt-benchmark --ticks 2000 --out artifacts/hardware/rt_benchmark.json`: 2.000 chu kỳ `ArmLoop(PinocchioDynamics, NativeRefinedHac)` trên CPU đạt `p50 = 128,91 µs`, `p95 = 170,87 µs`, `p99 = 202,65 µs`, `max = 338,44 µs`, `mean = 134,06 µs` so với chu kỳ `4.000 µs`.
+- `rtk .venv/bin/python -m b601.hw_probe check-iface`: chưa thấy `can*` hay `/dev/ttyACM*` đang cắm trên máy. Chờ Giai đoạn B với phần cứng thật để đo ma sát nhớt, tải bus CAN thực tế, dấu/zero khớp và ứng xử firmware. [Báo cáo RT](../artifacts/hardware/rt_benchmark.json), [cấu hình mặc định](../configs/b601_rs_bringup.json), [tài liệu phần cứng](HARDWARE.md).
+
+## Lớp camera thật D405 + D435i và hiệu chuẩn tay–mắt · 2026-11-28
+
+- Mục tiêu: chuẩn bị HAL đọc đồng thời D405 (cổ tay) và D435i (toàn cảnh) dùng `librealsense2` 2.56.5 của hệ thống, chiếu ngược point cloud, đồng bộ timestamp với CAN (`CLOCK_MONOTONIC`) và giải hiệu chuẩn tay–mắt qua Pinocchio FK.
+- `rtk proxy git checkout -- native/hac.cpp && rtk g++ -std=c++17 -O3 -Wall -Wextra -Werror -fPIC -shared native/hac.cpp -o artifacts/libb601_hac.so && rtk g++ -std=c++17 -O3 -Wall -Wextra -Werror -fPIC -shared native/realsense_bridge.cpp -o artifacts/libb601_realsense.so -lrealsense2`: biên dịch sạch 0 cảnh báo.
+- `rtk .venv/bin/python -m pytest -q`: đạt **60/60 ca** trong 6,88 s (bao gồm `tests/test_hac_optimize.py` và 5 ca mới trong `tests/test_hw_cameras.py`).
+- Kiểm chứng giải thuật hiệu chuẩn tay–mắt trên 14 tư thế FK Pinocchio 6 DOF: `eye_in_hand` đạt `1,87e-14 mm / 9,47e-15°` (không nhiễu) và `0,202 mm / 0,084°` (nhiễu chuẩn `0,5 mm / 0,2°`); `eye_to_hand` đạt `4,81e-13 mm / 1,40e-14°`.
+- `rtk .venv/bin/python -m b601.hw_camera_probe discover`: trả về `count = 0` do chưa cắm camera vật lý. Chưa kiểm chứng luồng RGB-D thật, bộ phát hiện vật 3D trên ảnh thật hoặc USB passthrough vào Docker ROS 2. [Cấu hình camera](../configs/b601_rs_cameras.json), [kiểm thử camera](../tests/test_hw_cameras.py).

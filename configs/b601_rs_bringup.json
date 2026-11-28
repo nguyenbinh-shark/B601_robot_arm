@@ -1,0 +1,111 @@
+{
+  "robot_model": "B601-RS",
+  "adapter": "CANable",
+  "interface": "can0",
+  "bitrate": 1000000,
+  "host_id": 253,
+  "gripper_can_id": 7,
+  "profile": "passive_only",
+  "joints": [
+    {
+      "name": "joint1",
+      "can_id": 1,
+      "motor_type": "RS06",
+      "sign": 1,
+      "zero_offset_rad": 0.0,
+      "verified": false,
+      "lower_rad": -2.8,
+      "upper_rad": 2.8
+    },
+    {
+      "name": "joint2",
+      "can_id": 2,
+      "motor_type": "RS06",
+      "sign": 1,
+      "zero_offset_rad": 0.0,
+      "verified": false,
+      "lower_rad": 0.0,
+      "upper_rad": 3.14
+    },
+    {
+      "name": "joint3",
+      "can_id": 3,
+      "motor_type": "RS06",
+      "sign": 1,
+      "zero_offset_rad": 0.0,
+      "verified": false,
+      "lower_rad": 0.0,
+      "upper_rad": 3.14
+    },
+    {
+      "name": "joint4",
+      "can_id": 4,
+      "motor_type": "RS00",
+      "sign": 1,
+      "zero_offset_rad": 0.0,
+      "verified": false,
+      "lower_rad": -1.57,
+      "upper_rad": 1.57
+    },
+    {
+      "name": "joint5",
+      "can_id": 5,
+      "motor_type": "RS00",
+      "sign": 1,
+      "zero_offset_rad": 0.0,
+      "verified": false,
+      "lower_rad": -1.57,
+      "upper_rad": 1.57
+    },
+    {
+      "name": "joint6",
+      "can_id": 6,
+      "motor_type": "RS00",
+      "sign": 1,
+      "zero_offset_rad": 0.0,
+      "verified": false,
+      "lower_rad": -3.14,
+      "upper_rad": 3.14
+    }
+  ],
+  "safety": {
+    "torque_limit_nm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "torque_rate_nm_s": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "velocity_limit_rad_s": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_temp_c": 65.0,
+    "min_bus_voltage_v": 42.0,
+    "max_bus_voltage_v": 54.0,
+    "damped_hold_kd": [
+      2.5,
+      2.5,
+      2.0,
+      0.8,
+      0.6,
+      0.4
+    ],
+    "state_timeout_s": 0.012,
+    "command_watchdog_s": 0.08,
+    "fault_policy": "damped_hold"
+  }
+}

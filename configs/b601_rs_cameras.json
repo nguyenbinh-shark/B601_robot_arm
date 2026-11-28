@@ -1,0 +1,97 @@
+{
+  "robot_model": "B601-RS",
+  "wrist": {
+    "role": "wrist_camera",
+    "model": "D405",
+    "serial": "",
+    "mount_type": "eye_in_hand",
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "depth_min_m": 0.07,
+    "depth_max_m": 0.5,
+    "intrinsics": {
+      "width": 640,
+      "height": 480,
+      "fx": 600.0,
+      "fy": 600.0,
+      "cx": 319.5,
+      "cy": 239.5,
+      "coeffs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_scale_m": 0.0001,
+      "source": "unverified_default"
+    },
+    "extrinsics": {
+      "parent_frame": "gripper_end",
+      "child_frame": "wrist_camera_optical_frame",
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "verified": false,
+      "translation_rmse_mm": null,
+      "rotation_rmse_deg": null
+    }
+  },
+  "overhead": {
+    "role": "overhead_camera",
+    "model": "D435i",
+    "serial": "",
+    "mount_type": "eye_to_hand",
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "depth_min_m": 0.25,
+    "depth_max_m": 3.0,
+    "intrinsics": {
+      "width": 640,
+      "height": 480,
+      "fx": 600.0,
+      "fy": 600.0,
+      "cx": 319.5,
+      "cy": 239.5,
+      "coeffs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_scale_m": 0.001,
+      "source": "unverified_default"
+    },
+    "extrinsics": {
+      "parent_frame": "base_link",
+      "child_frame": "overhead_camera_optical_frame",
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "verified": false,
+      "translation_rmse_mm": null,
+      "rotation_rmse_deg": null
+    }
+  },
+  "max_inter_camera_skew_s": 0.04,
+  "max_can_sync_skew_s": 0.015
+}
