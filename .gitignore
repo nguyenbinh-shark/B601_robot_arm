@@ -4,3 +4,9 @@ __pycache__/
 models/upstream/
 models/.fetch.*/
 artifacts/*.so
+/artifacts/**/.run.lock
+/artifacts/desktop/demo-[0-9]*.log
+/artifacts/desktop/demo-[0-9]*.npz
+/artifacts/desktop/ros-[0-9]*.log
+/artifacts/hac_report/build/
+/artifacts/hac_extended/build/

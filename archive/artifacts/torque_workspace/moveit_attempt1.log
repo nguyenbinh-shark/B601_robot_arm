@@ -1,0 +1,11 @@
+[WARN] [1795846204.219382110] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1795846204.219392178] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+Traceback (most recent call last):
+  File "/work/ros2/pick_place_plan.py", line 169, in <module>
+    result = execute(node, json.loads(Path(sys.argv[1]).read_text()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/ros2/pick_place_plan.py", line 155, in execute
+    planner.update(objects=[removal], attach=[attached])
+  File "/work/ros2/pick_place_plan.py", line 68, in update
+    raise ValueError("MoveIt rejected planning scene")
+ValueError: MoveIt rejected planning scene

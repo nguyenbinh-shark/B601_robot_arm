@@ -10,6 +10,7 @@ import numpy as np
 
 from .adaptive_run import digest, read
 from .adaptive_trials import TEST_CASES
+from .artifact_paths import evidence_path
 from .feedback_benchmark import LABELS, WORK_DIR
 
 COLORS = {"pid": "#b75b45", "pid_observed": "#b75b45",
@@ -20,8 +21,9 @@ MATCHED = ("pid_observed", "mamdani_observed", "hac_observed", "hac_scheduled")
 
 def main():
     report = read(WORK_DIR / "benchmark.json")
+    trace_path = evidence_path(WORK_DIR / "traces.npz")
     checks = (report["config_sha256"] == digest(read(WORK_DIR / "locked.json")),
-              report["traces_sha256"] == sha256((WORK_DIR / "traces.npz").read_bytes()).hexdigest())
+              report["traces_sha256"] == sha256(trace_path.read_bytes()).hexdigest())
     if not all(checks):
         raise ValueError("benchmark plot requires the validated configuration and traces")
     basic = ("pid", "mamdani_nominal", "hac_nominal")

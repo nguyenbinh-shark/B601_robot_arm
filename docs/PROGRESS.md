@@ -5,7 +5,7 @@
 ## Mốc 1 · Nguồn và mô hình
 
 - Đã khóa revision Seeed của bản RS, tải URDF/MJCF/mesh cùng BOM và xác nhận ánh xạ J1–J6, trục, quán tính, giới hạn và actuator trong MuJoCo. [Nguồn và mô hình](MODEL.md).
-- Đối chiếu MuJoCo–Pinocchio, truyền momen, bão hòa và ba bước tích phân đạt. Lần đầu phát hiện chồng mesh tại mặt lắp đế, đã sửa riêng cặp đế–khớp 1 và chạy lại. [Báo cáo đạt](../artifacts/model_audit.json), [lần đầu](../artifacts/model_audit_initial_contact.json).
+- Đối chiếu MuJoCo–Pinocchio, truyền momen, bão hòa và ba bước tích phân đạt. Lần đầu phát hiện chồng mesh tại mặt lắp đế, đã sửa riêng cặp đế–khớp 1 và chạy lại. [Báo cáo đạt](../artifacts/model_audit.json), [lần đầu](../archive/artifacts/model_audit_initial_contact.json).
 - Kẹp cố định tại vị trí gốc. Momen, tốc độ đổi momen và giới hạn tham chiếu theo cấu hình mô phỏng, tải là khối lượng giả định.
 
 ## Mốc 2 · Tầng trên và HAC tham chiếu
@@ -31,7 +31,7 @@
 
 - Đã triển khai bảng luật riêng từng khớp, nội suy theo tải ước lượng và bộ quan sát từ trạng thái đo cùng momen actuator đã áp dụng. Giữ chu kỳ 4 ms, giới hạn momen và miền HAC cũ. Có kiểm thử lượng hóa HA cho 7×7, 9×9 và 11×11. [Thiết kế](ADAPTIVE_HAC.md).
 - Đã khóa các ca tuning, lựa chọn và kiểm thử độc lập với seed khác nhau. Cả 45 quỹ đạo dương qua sàng lọc. Tỷ số momen tham chiếu cao nhất ở tập độc lập là 83,49% trần mô phỏng. HOME ở 5 kg cần 29,38 N·m tại J3 và 13,10 N·m tại J4, vượt trần 20 và 8 N·m. [Biên bản sàng lọc](../artifacts/adaptive/preflight.json).
-- Pilot đầu phát hiện mất bám J4 khi khởi động với 5 kg. Sau khi rút ngắn thời gian nhận dạng tải, cùng ca chạy hết với 14,98 mm RMSE TCP và vào dải ±0,5 kg sau 0,112 s. Đây là kết quả pilot trước tuning. [Kết quả pilot đầu](../artifacts/adaptive/pilot.json).
+- Pilot đầu phát hiện mất bám J4 khi khởi động với 5 kg. Sau khi rút ngắn thời gian nhận dạng tải, cùng ca chạy hết với 14,98 mm RMSE TCP và vào dải ±0,5 kg sau 0,112 s. Đây là kết quả pilot trước tuning. [Kết quả pilot đầu](../archive/artifacts/adaptive/pilot.json).
 
 ## Mốc 8 · Tuning nhãn luật và khóa cấu hình
 
@@ -41,7 +41,7 @@
 ## Mốc 9 · Benchmark độc lập và bàn giao HAC thích nghi
 
 - HAC thích nghi đạt 22/22 ca độc lập, gồm ba dạng chuyển động ở 5 kg và cả bốn chiều đổi tải khi tay đang chạy. Ước lượng vào dải ±0,5 kg trong 0,128–0,140 s sau đổi tải. TCP RMSE trung bình ca có tải là 2,303 mm, giảm 98,35% so với sáu bảng cố định. Sáu bảng cố định có bù tải cũng đạt 22/22 với 1,734 mm. [Báo cáo và cách tái lập](ADAPTIVE_HAC.md).
-- Ca HOME 5 kg bị sàng lọc và khi cố tình chạy có mất bám, tự tiếp xúc. Trong các ca dương, hai ca chạm trần J4 trong chốc lát và một số đoạn vượt momen định mức. Cả 115 vết của năm backend được kiểm tra lại từ NPZ, cùng tính đơn điệu, trung hòa, đối xứng và liên tục của các mặt luật khóa. [Kiểm chứng](../artifacts/adaptive/verification.json), [vết](../artifacts/adaptive/benchmark_traces.npz).
+- Ca HOME 5 kg bị sàng lọc và khi cố tình chạy có mất bám, tự tiếp xúc. Trong các ca dương, hai ca chạm trần J4 trong chốc lát và một số đoạn vượt momen định mức. Cả 115 vết của năm backend được kiểm tra lại từ NPZ, cùng tính đơn điệu, trung hòa, đối xứng và liên tục của các mặt luật khóa. [Kiểm chứng](../artifacts/adaptive/verification.json), [vết](../archive/artifacts/adaptive/benchmark_traces.npz).
 - Có lệnh demo thích nghi qua giao diện dùng chung, kết quả Cartesian 5 kg và các hình mặt luật J1–J6. Bộ kiểm thử mô phỏng đạt 29 ca. [Demo](../artifacts/adaptive/demo_cartesian_5kg.json), [bảng luật](../artifacts/adaptive/rules.md), [đồ thị đổi tải](../artifacts/adaptive/load_changes.png), [log kiểm thử](../artifacts/adaptive/simulation_tests.log).
 
 ## Thăm dò mô phỏng VLA · 2026-11-27
@@ -68,7 +68,7 @@
 ## So sánh HAC, PID và Mamdani trong MuJoCo · 2026-11-28
 
 - Đã triển khai PID mômen có tích phân và chống windup, cùng fuzzy Mamdani sáu bảng tam giác với giải mờ trọng tâm. Tính trọng tâm được đối chiếu bằng tích phân số. Bộ kiểm thử mô phỏng đạt 32 ca trong phạm vi không chạy CAN. [Log](../artifacts/feedback_compare/tests.log).
-- Đã khóa bốn nhánh PID và Mamdani sau 96 ứng viên mỗi nhánh. Lần tiếp tục đọc lại toàn bộ checkpoint để khép lượt chọn còn thiếu của Mamdani có bù tải. [Log tuning](../artifacts/feedback_compare/tuning.log), [cấu hình khóa](../artifacts/feedback_compare/locked.json).
+- Đã khóa bốn nhánh PID và Mamdani sau 96 ứng viên mỗi nhánh. Lần tiếp tục đọc lại toàn bộ checkpoint để khép lượt chọn còn thiếu của Mamdani có bù tải. [Log tuning](../archive/artifacts/feedback_compare/tuning.log), [cấu hình khóa](../artifacts/feedback_compare/locked.json).
 - Đã hoàn tất benchmark cùng 22 ca đánh giá và ca âm HOME 5 kg. PID có bù tải đạt TCP RMSE thấp nhất ở các ca có tải, 1,207 mm. HAC sáu bảng có bù tải đạt 1,734 mm với tốc độ đổi mômen RMS thấp hơn PID có bù tải, 25,61 so với 31,91 N·m/s. Mamdani có bù tải đạt 1,811 mm. PID thuần đạt 22/22 với 4,104 mm. Xác minh RMSE từ đủ 161 vết. [Đồ thị](../artifacts/feedback_compare/comparison.png), [benchmark](../artifacts/feedback_compare/benchmark.json).
 - Phép thử chẩn đoán trên ba ca 5 kg và bốn ca chuyển tải cho thấy chênh lệch độ bám phần lớn đi theo độ dốc phản hồi quanh trung hòa của cấu hình đã khóa. Đặt Ki = 0 với PID giữ nguyên P/D đạt 1,855 mm. Dùng độ dốc P/D từ HAC đạt 2,710 mm, gần HAC gốc 2,864 mm. [Kết quả chẩn đoán](../artifacts/feedback_compare/diagnostic.json).
 
@@ -76,8 +76,8 @@
 
 - Triển khai HAC sáu bảng 7×7 với lượng hóa trục vào riêng cho từng khớp. Giữ nguyên miền vật lý, lượng hóa đầu ra, bù tải và actuator. Đối chiếu bản tái tạo cấu hình cũ, suy luận chính xác tại nút luật, phản đối xứng và độ dốc quanh điểm trung hòa. [Kiểm thử](../artifacts/hac_refine/focused_tests.log).
 - Đã sàng lọc tập độc lập mới seed 671450–671471. Cả 22 ca dương đạt qua sàng lọc, tỷ số momen tham chiếu cao nhất 83,63% trần. HOME 5 kg vẫn bị loại. Đang tuning và khóa cấu hình trước khi chạy các ca này. [Sàng lọc](../artifacts/hac_refine/preflight.json).
-- Lượt pilot tìm được cấu hình bám sát hơn nhưng đưa phần lớn shortlist vượt ngân sách tốc độ đổi mômen. Dừng sau khi lưu 80 ứng viên và đưa chi phí vượt ngân sách vào ngay khi xếp hạng ứng viên trên tập tuning. Chưa chạy dữ liệu độc lập ở mốc này. [Checkpoint pilot](../artifacts/hac_refine/pilot_checkpoint.json).
-- Đã hoàn tất 96 ứng viên và kiểm thử mô phỏng 34 ca. Trên tập lựa chọn, các ứng viên mới giảm TCP RMSE từ 1,746 xuống 1,058–1,153 mm nhưng đều vượt ngưỡng tốc độ đổi mômen trung bình 31,98 N·m/s. Ứng viên gần nhất đạt 32,07 N·m/s. Dừng lần chạy kế tiếp trước khi có kết quả độc lập và tìm thêm quanh các ứng viên sát biên. [Lựa chọn ban đầu](../artifacts/hac_refine/selection_initial.json), [kiểm thử](../artifacts/hac_refine/tests.log).
+- Lượt pilot tìm được cấu hình bám sát hơn nhưng đưa phần lớn shortlist vượt ngân sách tốc độ đổi mômen. Dừng sau khi lưu 80 ứng viên và đưa chi phí vượt ngân sách vào ngay khi xếp hạng ứng viên trên tập tuning. Chưa chạy dữ liệu độc lập ở mốc này. [Checkpoint pilot](../archive/artifacts/hac_refine/pilot_checkpoint.json).
+- Đã hoàn tất 96 ứng viên và kiểm thử mô phỏng 34 ca. Trên tập lựa chọn, các ứng viên mới giảm TCP RMSE từ 1,746 xuống 1,058–1,153 mm nhưng đều vượt ngưỡng tốc độ đổi mômen trung bình 31,98 N·m/s. Ứng viên gần nhất đạt 32,07 N·m/s. Dừng lần chạy kế tiếp trước khi có kết quả độc lập và tìm thêm quanh các ứng viên sát biên. [Lựa chọn ban đầu](../archive/artifacts/hac_refine/selection_initial.json), [kiểm thử](../artifacts/hac_refine/tests.log).
 - Đã thử thêm 22 biến thể cục bộ. Cấu hình khóa đạt 16/16 trên tập chọn, RMSE 1,099 mm, RMS tốc độ đổi mômen 31,81 N·m/s. [Cấu hình khóa](../artifacts/hac_refine/locked.json).
 - Benchmark 22 ca độc lập mới đạt 22/22. HAC mới giảm RMSE TCP các ca có tải 32,0% so với HAC cũ (1,192 so với 1,752 mm), đồng thời thấp hơn PID có bù tải trên tập này (1,297 mm). PID bám tốt hơn ở ba ca tải cố định 5 kg. Đã đối chiếu hash và RMSE của 69 vết, chạy demo 5 kg bằng cấu hình khóa. [Benchmark](../artifacts/hac_refine/benchmark.json), [đồ thị](../artifacts/hac_refine/comparison.png), [demo](../artifacts/hac_refine/demo_cartesian_5kg.json).
 
@@ -96,3 +96,20 @@
 
 - Ba ca mới với cấu hình DE đã khóa. Số 8 không gian đạt tầm ngang TCP 0,699 m. Ca quét 7 đoạn có đường TCP thực 5,584 m và cách cận J1 gần nhất 0,120 rad. Ca đổi tải 2,5 lên 5 kg chạm 88,4% trần tại J4 và ước lượng vào dải ±0,5 kg trong 0,136 s. Ba ca hoàn thành, 0 tick tự tiếp xúc và không vượt trần actuator hoặc slew. Thời gian vượt định mức ghi theo khớp. [Benchmark](../artifacts/hac_extended/benchmark.json), [đồ thị](../artifacts/hac_extended/boundaries.png).
 - Video mới gồm 1.346 khung ở 24 fps, tổng 56,083 s, phát đúng tốc độ mô phỏng. Hai ca quét rộng có góc nhìn từ trên xuống. Báo cáo LaTeX bản 14 trang bổ sung quỹ đạo, kết quả, đồ thị và giới hạn. Bộ kiểm thử mô phỏng đạt 36 ca. [Video](../artifacts/hac_extended/video/HAC_B601_RS_extended.mp4), [PDF](../artifacts/hac_extended/HAC_B601_RS_extended.pdf), [nguồn LaTeX](../artifacts/hac_extended/HAC_B601_RS_extended_LaTeX.zip).
+
+## Bản đồ tải–tầm với và số 8 trong ngân sách mômen · 2026-11-28
+
+- Giữ HAC DE đã khóa. Đường số 8 tải 0,75 kg giữ 18 s chuyển động, đạt tầm ngang TCP 0,533 m, RMSE 2,102 mm và đỉnh 98,0% mômen định mức, với 0 tick tự tiếp xúc. [Benchmark](../artifacts/torque_workspace/benchmark.json), [đồ thị](../artifacts/torque_workspace/figure_eight.png), [video](../artifacts/torque_workspace/so_8_trong_ngan_sach_momen.mp4).
+- Sàng lọc 49.152 tư thế, giữ 33.194 tư thế. Tầm ngang xa nhất quan sát được khi chỉ xét trọng lực lần lượt là 0,555 / 0,498 / 0,355 / 0,275 m ở tải 0,75 / 1,25 / 2,5 / 5 kg. Bản đồ là kết quả lấy mẫu trong MuJoCo, với hướng dụng cụ thay đổi và J1 cố định khi lấy mẫu. [Bản đồ](../artifacts/torque_workspace/workspace.png), [tư thế kiểm chứng](../artifacts/torque_workspace/workspace.json).
+- Kiểm tra lại bằng mô hình tải riêng tại bốn tư thế xa nhất, sai khác mômen giữ tĩnh tối đa dưới 1,1 × 10⁻¹⁴ N·m. Cả ba đường dài cũ có đoạn riêng trọng lực đã vượt ngưỡng. Đường quét 1,25 kg và đường đổi lên 5 kg cần chỉnh hình học nếu áp cùng ngân sách. [Đối chiếu](../artifacts/torque_workspace/verification.json).
+
+## Gắp–đặt MoveIt/MuJoCo với servo góc và HAC DE · 2026-11-28
+
+- MoveIt lập hai đoạn tiếp cận và chuyển khối 50 g khi bàn và ba vật có hình học va chạm. Đoạn chuyển kiểm tra khối gắn vào kẹp trong scene lập kế hoạch. Thử chèn hộp tại TCP làm tư thế ban đầu chuyển từ hợp lệ sang va chạm. MuJoCo thực thi đoạn hạ, kẹp, nâng, chuyển, nhả và rút, vật di chuyển bằng tiếp xúc hai ngón. [Kế hoạch](../artifacts/torque_workspace/moveit_plans.json), [log MoveIt](../artifacts/torque_workspace/moveit_server.log).
+- Cả hai lượt cùng tham chiếu hoàn tất trong 14,728 s, khối nằm trọn trong vùng đích. Sai lệch tâm khối servo góc/HAC DE là 1,93/0,51 mm, đỉnh mômen 69,3%/69,0% định mức. Ghi hai góc mỗi nhánh, phát đúng tốc độ mô phỏng. Đối chiếu dữ liệu gốc, giải mã đủ 354 khung video gắp–đặt và 463 khung video số 8, 36 kiểm thử mô phỏng đạt. [Video gắp–đặt](../artifacts/torque_workspace/gap_dat_servo_va_hac.mp4), [đồ thị](../artifacts/torque_workspace/pick_place.png), [kết quả](../artifacts/torque_workspace/pick_place.json), [kiểm thử](../artifacts/torque_workspace/tests.log).
+- Kết quả gắp–đặt gồm một kịch bản vật 50 g với tọa độ biết trước trong MuJoCo. Phạm vi 5 kg tại mốc này là lấy mẫu giữ tĩnh. Còn cần kiểm tra độ lặp khi vị trí, ma sát, tải và quỹ đạo thay đổi.
+
+## Dọn dữ liệu thí nghiệm trong repo · 2026-11-28
+
+- Đưa 66 tệp thí nghiệm cũ vào kho lưu trữ, gồm ba vết benchmark, log và bản ghi desktop. `artifacts/` giảm từ 242,51 xuống 111,66 MiB. Mã điều khiển, mô hình, cấu hình khóa, dữ liệu HAC DE và các video chính vẫn ở đường dẫn hiện tại. Các kết quả chính có liên kết trong README. [Kho lưu trữ](../archive/README.md), [kết quả chính](../README.md#kết-quả-chính).
+- Đối chiếu SHA-256 toàn bộ tệp đã chuyển. Chạy lại ba lệnh đọc benchmark đã lưu trữ, so khớp toàn bộ tệp xuất. 36 kiểm thử mô phỏng đạt và demo HAC DE tải 5 kg tái hiện sai số TCP RMS 1,258 mm. [Danh sách mã băm](../archive/SHA256SUMS).

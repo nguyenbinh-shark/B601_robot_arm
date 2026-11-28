@@ -47,7 +47,7 @@ Tập độc lập gồm 18 ca tải cố định (sáu mức tải × ba dạng
 | HAC sáu bảng cố định có bù tải ước lượng | 22/22 | 1,513 | 1,734 |
 | HAC 18 bảng nội suy theo tải ước lượng | 22/22 | 2,004 | 2,303 |
 
-Bản 18 bảng giảm 98,35% so với sáu bảng cố định trên 19 ca có tải, bao gồm các ca sáu bảng cố định mất bám. Trong 13 ca có tải cả hai cùng đạt, RMSE trung bình là 1,447 mm và 13,626 mm, giảm 89,38%. Sáu bảng có bù tải đạt RMSE thấp nhất trong ngân sách đã dùng. Kết quả xác nhận lợi ích của bù tải trong mô hình này, còn tác dụng cải thiện RMSE của việc nội suy bảng chưa được chứng minh. [Vết theo từng bộ điều khiển](../artifacts/adaptive/benchmark_traces.npz).
+Bản 18 bảng giảm 98,35% so với sáu bảng cố định trên 19 ca có tải, bao gồm các ca sáu bảng cố định mất bám. Trong 13 ca có tải cả hai cùng đạt, RMSE trung bình là 1,447 mm và 13,626 mm, giảm 89,38%. Sáu bảng có bù tải đạt RMSE thấp nhất trong ngân sách đã dùng. Kết quả xác nhận lợi ích của bù tải trong mô hình này, còn tác dụng cải thiện RMSE của việc nội suy bảng chưa được chứng minh. [Vết theo từng bộ điều khiển](../archive/artifacts/adaptive/benchmark_traces.npz).
 
 | Ca 5 kg | TCP RMSE (mm) | Vào dải ±0,5 kg từ khởi động (s) | Thời gian J2/J4 vượt định mức (s) |
 |---|---:|---:|---:|

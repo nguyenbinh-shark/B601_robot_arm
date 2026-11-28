@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from .adaptive_run import digest, read
+from .artifact_paths import evidence_path
 from .hac_refine import RefinedBank, TEST, WORK_DIR, first_candidates, freeze
 
 METHODS = {
@@ -22,7 +23,7 @@ def main():
     frozen, original, pid = freeze()
     locked = read(WORK_DIR / "locked.json")
     report = read(WORK_DIR / "benchmark.json")
-    trace_path = WORK_DIR / "traces.npz"
+    trace_path = evidence_path(WORK_DIR / "traces.npz")
     if (locked["run_sha256"] != frozen or digest(locked) != report["lock_sha256"]
             or sha256(trace_path.read_bytes()).hexdigest() != report["traces_sha256"]):
         raise ValueError("plot inputs do not match the benchmark")

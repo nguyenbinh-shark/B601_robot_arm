@@ -2,6 +2,17 @@
 
 Bộ mô phỏng sáu khớp dùng mô hình Seeed đã khóa revision, với servo vị trí và HAC momen chạy qua chung giao diện quỹ đạo. [Mô hình](docs/MODEL.md), [bảng luật và tuning](docs/HAC.md), [kết quả benchmark](docs/BENCHMARK.md), [HAL](docs/HARDWARE.md), [checkpoint](docs/PROGRESS.md).
 
+## Kết quả chính
+
+| Nội dung | Tệp xem ngay |
+| --- | --- |
+| HAC Differential Evolution | [Sáu bảng luật và tham số đã khóa](artifacts/hac_optimize/locked.json) · [Đồ thị so sánh](artifacts/hac_optimize/comparison.png) |
+| Báo cáo HAC và quỹ đạo dài | [PDF](artifacts/hac_extended/HAC_B601_RS_extended.pdf) · [Nguồn LaTeX](artifacts/hac_extended/HAC_B601_RS_extended_LaTeX.zip) · [Video](artifacts/hac_extended/video/HAC_B601_RS_extended.mp4) |
+| Tải và tầm với trong MuJoCo | [Bản đồ 0,75–5 kg](artifacts/torque_workspace/workspace.png) · [Đồ thị số 8](artifacts/torque_workspace/figure_eight.png) · [Video số 8](artifacts/torque_workspace/so_8_trong_ngan_sach_momen.mp4) |
+| Gắp–đặt với MoveIt | [Video servo góc và HAC](artifacts/torque_workspace/gap_dat_servo_va_hac.mp4) · [Đồ thị](artifacts/torque_workspace/pick_place.png) |
+
+Bằng chứng từ các lượt thử trước nằm trong [kho lưu trữ](archive/README.md). Các kết quả trên được đo trong MuJoCo.
+
 ## Bảng điều khiển desktop
 
 Trên máy này, mở **B601-RS MuJoCo** trong menu ứng dụng. App có nút chạy, tạm dừng, đặt lại, chọn camera và gửi điểm đặt cho sáu khớp và kẹp. Góc đặt dùng độ, hành trình kẹp hiển thị theo mm mỗi ngón. Nút **Chạy demo** gọi `b601.demo` và lưu nhật ký cùng vết NPZ trong `artifacts/desktop/`.

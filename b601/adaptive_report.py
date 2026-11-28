@@ -14,6 +14,7 @@ from .adaptive_run import (ALL_FAMILIES, FAMILIES, WORK_DIR, checked_screen, dig
                            fingerprint, read, save)
 from .adaptive_trials import (DT, NEGATIVE_CASE, SELECT_CASES, TEST_CASES, TUNE_CASES,
                               estimator_metrics)
+from .artifact_paths import evidence_path
 from .hac import POSITION_DOMAIN, TORQUE_DOMAIN, VELOCITY_DOMAIN
 from .interface import TORQUE_LIMIT, TORQUE_RATE
 from .model import RATED
@@ -194,7 +195,7 @@ def steps(report, traces):
 def main():
     locked = read(WORK_DIR / "locked.json")
     report = read(WORK_DIR / "benchmark.json")
-    trace_path = WORK_DIR / "benchmark_traces.npz"
+    trace_path = evidence_path(WORK_DIR / "benchmark_traces.npz")
     with np.load(trace_path) as traces:
         audit(locked, report, traces, trace_path)
         steps(report, traces)

@@ -1,0 +1,73 @@
+{
+  "controller_lock": "9dc337337512121924e21b89dba885e7d2a4e68ba8599f1d4117b9196589f494",
+  "goal_xy": [
+    0.49,
+    0.0
+  ],
+  "metrics": {
+    "hac": {
+      "bilateral_contact_ticks": 1863,
+      "block_in_zone": true,
+      "duration_s": 14.727999999997277,
+      "final_block_xyz_m": [
+        0.4894913083212906,
+        -9.647574783432025e-07,
+        0.1189809973883538
+      ],
+      "max_lift_m": 0.09018636497030919,
+      "min_transport_height_m": 0.07966905624421533,
+      "peak_rated_fraction": 0.6896509290477477,
+      "placement_error_mm": 0.5086925935623114,
+      "rated_budget_pass": true,
+      "rated_seconds_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "slew_pass": true,
+      "start_z_m": 0.119,
+      "statuses": [
+        "tracking"
+      ],
+      "success": true,
+      "unexpected_contacts": [],
+      "unladen_static_budget_fraction": 0.6586368581100619
+    },
+    "position": {
+      "bilateral_contact_ticks": 1863,
+      "block_in_zone": true,
+      "duration_s": 14.727999999997277,
+      "final_block_xyz_m": [
+        0.4880743355736064,
+        -3.995855496005908e-06,
+        0.11898099738835378
+      ],
+      "max_lift_m": 0.08683085982610286,
+      "min_transport_height_m": 0.07661909471267661,
+      "peak_rated_fraction": 0.6926282462763995,
+      "placement_error_mm": 1.9256685721948268,
+      "rated_budget_pass": true,
+      "rated_seconds_each": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "slew_pass": true,
+      "start_z_m": 0.119,
+      "statuses": [
+        "tracking"
+      ],
+      "success": true,
+      "unexpected_contacts": [],
+      "unladen_static_budget_fraction": 0.6586368581100619
+    }
+  },
+  "plan_sha256": "f48f3bd8d32b30471e9ad1bc8edbaa3611792d45a05343e823d527472f44b1c1",
+  "traces_sha256": "dfa355d03d20378b2e6cf67db6ecd0b772f4cbd136e056555cef37f600018f1b"
+}

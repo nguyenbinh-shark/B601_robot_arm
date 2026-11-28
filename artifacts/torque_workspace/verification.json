@@ -1,0 +1,75 @@
+{
+  "original_static_audit": {
+    "joint_limit_sweep": {
+      "absolute_nm": 13.053515805384073,
+      "payload_kg": 1.25,
+      "peak_static_fraction": 1.1866832550349158,
+      "seconds_static_above_budget": 18.436,
+      "worst_joint": "J2"
+    },
+    "spatial_eight_far": {
+      "absolute_nm": 16.65092876056154,
+      "payload_kg": 0.75,
+      "peak_static_fraction": 1.5137207964146855,
+      "seconds_static_above_budget": 19.236,
+      "worst_joint": "J2"
+    },
+    "torque_margin_switch": {
+      "absolute_nm": 6.542177042934647,
+      "payload_kg": 5.0,
+      "peak_static_fraction": 1.3084354085869294,
+      "seconds_static_above_budget": 11.684000000000001,
+      "worst_joint": "J4"
+    }
+  },
+  "pick_place": {
+    "hac": {
+      "final_in_zone": true,
+      "placement_mm": 0.5086925935623114,
+      "ticks": 3682,
+      "torque_peak": 0.6896509290477477
+    },
+    "position": {
+      "final_in_zone": true,
+      "placement_mm": 1.9256685721948268,
+      "ticks": 3682,
+      "torque_peak": 0.6926282462763995
+    }
+  },
+  "static_witnesses": [
+    {
+      "contacts": 0,
+      "delta_nm": 1.7763568394002505e-15,
+      "kg": 0.75
+    },
+    {
+      "contacts": 0,
+      "delta_nm": 1.7763568394002505e-15,
+      "kg": 1.25
+    },
+    {
+      "contacts": 0,
+      "delta_nm": 3.552713678800501e-15,
+      "kg": 2.5
+    },
+    {
+      "contacts": 0,
+      "delta_nm": 1.0658141036401503e-14,
+      "kg": 5.0
+    }
+  ],
+  "videos": [
+    {
+      "decoded_frames": 463,
+      "duration_s": 19.291666666666668,
+      "file": "so_8_trong_ngan_sach_momen.mp4",
+      "fps": 24
+    },
+    {
+      "decoded_frames": 354,
+      "duration_s": 14.75,
+      "file": "gap_dat_servo_va_hac.mp4",
+      "fps": 24
+    }
+  ]
+}
