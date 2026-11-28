@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hust/Desktop/B601_robot_arm/b601/hw_probe.py", line 477, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/hw_probe.py", line 455, in main
+    with SocketCanBus(args.iface, read_only=True) as bus:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hust/Desktop/B601_robot_arm/b601/can_transport.py", line 102, in __init__
+    self._sock.bind((self.interface,))
+OSError: [Errno 19] No such device

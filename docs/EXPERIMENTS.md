@@ -189,3 +189,10 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 - `rtk .venv/bin/python -m pytest -q`: đạt **60/60 ca** trong 6,88 s (bao gồm `tests/test_hac_optimize.py` và 5 ca mới trong `tests/test_hw_cameras.py`).
 - Kiểm chứng giải thuật hiệu chuẩn tay–mắt trên 14 tư thế FK Pinocchio 6 DOF: `eye_in_hand` đạt `1,87e-14 mm / 9,47e-15°` (không nhiễu) và `0,202 mm / 0,084°` (nhiễu chuẩn `0,5 mm / 0,2°`); `eye_to_hand` đạt `4,81e-13 mm / 1,40e-14°`.
 - `rtk .venv/bin/python -m b601.hw_camera_probe discover`: trả về `count = 0` do chưa cắm camera vật lý. Chưa kiểm chứng luồng RGB-D thật, bộ phát hiện vật 3D trên ảnh thật hoặc USB passthrough vào Docker ROS 2. [Cấu hình camera](../configs/b601_rs_cameras.json), [kiểm thử camera](../tests/test_hw_cameras.py).
+
+## Kiểm chứng ứng dụng B601-RS Control Studio · 2026-11-28
+
+- Mục tiêu: hợp nhất điều khiển & debug Mô phỏng MuJoCo, Giả lập CAN Loopback và Robot thật CANable + D405/D435i vào một ứng dụng Desktop mô-đun không cần dùng Terminal.
+- Nâng cấp `b601/grasp_sim.py` hỗ trợ chuyển trực tiếp `PositionServo` ↔ `HAC DE C++17`, bổ sung `b601/gripper_hw.py` (ánh xạ kẹp thanh răng–bánh răng ID 7 bán kính vòng chia 8 mm), `b601/app_session.py`, `b601/desktop_panels.py` và nâng cấp `b601/desktop.py` + menu entry `B601-RS Control Studio`.
+- `rtk .venv/bin/python -m pytest -q`: đạt **66/66 ca** trong 14,91 s (gồm 6 ca mới trong `tests/test_control_studio.py` kiểm chứng đổi nóng bộ điều khiển, ánh xạ & khóa an toàn kẹp ID 7, chế độ `HW_LOOPBACK` + `REAL_HARDWARE` mặc định `passive_only`, dừng giảm chấn `damped_hold`, render bản đồ màu Depth, và dựng thực cửa sổ Tkinter chuyển 3 chế độ cùng chế độ xem ghép 2×2).
+- Giới hạn: các thao tác trên robot thật và camera thật chưa được thực thi trên thiết bị vật lý; khi mở chế độ `Robot Thật` luôn khóa ở `passive_only` cho đến khi đủ phản hồi CAN, xác minh dấu/zero và người vận hành xác nhận an toàn. [Kiểm thử Control Studio](../tests/test_control_studio.py).

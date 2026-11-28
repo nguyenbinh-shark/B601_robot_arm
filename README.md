@@ -13,9 +13,13 @@ Bộ mô phỏng sáu khớp dùng mô hình Seeed đã khóa revision, với se
 
 Bằng chứng từ các lượt thử trước nằm trong [kho lưu trữ](archive/README.md). Các kết quả trên được đo trong MuJoCo.
 
-## Bảng điều khiển desktop
+## Bảng điều khiển desktop (B601-RS Control Studio)
 
-Trên máy này, mở **B601-RS MuJoCo** trong menu ứng dụng. App có nút chạy, tạm dừng, đặt lại, chọn camera và gửi điểm đặt cho sáu khớp và kẹp. Góc đặt dùng độ, hành trình kẹp hiển thị theo mm mỗi ngón. Nút **Chạy demo** gọi `b601.demo` và lưu nhật ký cùng vết NPZ trong `artifacts/desktop/`.
+Trên máy này, mở **B601-RS Control Studio** trong menu ứng dụng (hoặc chạy `rtk .venv/bin/python -m b601.desktop`). App cho phép chuyển đổi trực tiếp giữa 3 chế độ ngay trên thanh công cụ trên cùng mà không cần gõ lệnh Terminal:
+
+- **Mô phỏng MuJoCo:** chọn trực tiếp bộ điều khiển `Servo vị trí` hoặc `HAC DE C++17`, xem đơn hoặc **Xem ghép 2×2** (`Toàn cảnh 3D`, `Cổ tay D405`, `Trên cao D435i`, `Depth`), điều khiển thanh trượt & nhích từng độ (`±1°`), chạy đủ 5 backend demo và đồng bộ 2 chiều với `MoveIt 2 + RViz`.
+- **Giả lập Phần cứng (Loopback CAN):** chạy qua đúng lớp codec RobStride CAN 2.0 + `Pinocchio` + `HAC DE C++17` trên plant ảo để thử mọi chức năng debug và khóa an toàn trước khi cắm cáp.
+- **Robot Thật (CANable + RealSense):** luôn khởi động an toàn ở chế độ **`Chỉ đọc (Passive Only)`** (khóa TX, hiển thị mômen Shadow, bảng sức khỏe 7 khớp/nhiệt độ/cờ lỗi, 3D Digital Twin và luồng ảnh thật D405/D435i). Có nút **`DỪNG GIẢM CHẤN`** (`damped_hold`), công cụ 1 chạm cho `Quét CAN/USB`, `Thu log thụ động`, `Kiểm tra dấu`, `Shadow Replay`, `Benchmark RT`, `Quét D405/D435i`, `Chụp RGB-D` và `Hiệu chuẩn Tay–Mắt`.
 
 Ảnh camera và đồ thị co giãn theo cửa sổ. Dùng **Ghi CSV** để chọn tệp và ghi phiên MuJoCo đang xem ở 50 Hz theo thời gian mô phỏng. **Dừng và lưu CSV**, đặt lại hoặc đóng cửa sổ sẽ hoàn tất bản ghi. CSV có thời gian, góc đo và góc tham chiếu (rad), vận tốc (rad/s), mômen actuator (N·m), hành trình và lực dẫn động kẹp. Thẻ **Đồ thị** xem một khớp hoặc cả sáu khớp, với 15 giây mô phỏng gần nhất. Khi demo kết thúc, thẻ này hiển thị toàn bộ vết demo, kèm nút **CSV demo** để xuất ở nhịp mẫu gốc.
 

@@ -7,7 +7,7 @@ import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
-LIVE = "MuJoCo trực tiếp"
+LIVE = "Phiên trực tiếp"
 DEMO = "Demo gần nhất"
 ALL = "Tất cả khớp"
 JOINT_LABELS = tuple(f"J{i}" for i in range(1, 7))
@@ -68,7 +68,7 @@ class JointPlots(ttk.Frame):
         choice = self.joint.get()
         selected = None if choice == ALL else JOINT_LABELS.index(choice)
         self.export_button.configure(state="normal" if source == DEMO else "disabled")
-        self.note.set("Toàn bộ lượt demo" if source == DEMO else "15 giây mô phỏng gần nhất")
+        self.note.set("Toàn bộ lượt demo" if source == DEMO else "15 giây gần nhất (Phiên đang chọn)")
         times = np.array([sample.time for sample in samples])
         values = (
             np.rad2deg([sample.q for sample in samples]),
