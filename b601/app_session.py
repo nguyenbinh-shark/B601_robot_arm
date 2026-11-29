@@ -14,9 +14,9 @@ import mujoco as mj
 import numpy as np
 
 from .camera_config import DEFAULT_CAMERA_CONFIG_PATH, DualCameraConfig, load_camera_config
-from .can_transport import CanFrame, MockCanBus, SocketCanBus
+from .can_transport import CanFrame, SocketCanBus
 from .grasp_sim import GraspSimulation
-from .gripper_hw import GripperHardwareConfig, motor_to_opening_m
+from .gripper_hw import GripperHardwareConfig, motor_to_opening_m, opening_to_motor_command
 from .hw_camera import NativeRealSense, RealSenseCamera, apply_depth_range
 from .hw_config import (
     DEFAULT_CONFIG_PATH,
@@ -36,12 +36,15 @@ from .robstride_can import (
     MotorMode,
     decode_extended_id,
     decode_feedback,
+    encode_enable,
     encode_extended_id,
+    encode_stop,
     motor_to_urdf,
     urdf_to_motor_command,
 )
 from .runtime import ArmLoop, PositionServo
 from .telemetry import SAMPLE_STEPS, Sample
+from .virtual_can_plant import VirtualCanBus, VirtualCanPlant
 
 
 class SessionMode(StrEnum):
@@ -333,7 +336,7 @@ class HardwareSession:
             profile=BringupProfile.PASSIVE_ONLY,
             safety=profile_limits(BringupProfile.PASSIVE_ONLY),
         )
-        self.gripper_cfg = GripperHardwareConfig(can_id=self.hw_config.gripper_can_id)
+        self.gripper_cfg = GripperHardwareConfig.from_bringup(self.hw_config.gripper)
 
         # Digital Twin (read-only MuJoCo mirror) + Loopback plant when in HW_LOOPBACK mode.
         self._twin = GraspSimulation(controller_mode="position")
@@ -358,14 +361,19 @@ class HardwareSession:
         self._stop_event = threading.Event()
         self._bus = None
         self._bus_error: str | None = None
+        self.virtual_plant: VirtualCanPlant | None = None
         self._running = True
         self._soft_stopped = False
+        self._fault_reason: str | None = None
+        self._last_error: str | None = None
         self._start_t = time.monotonic()
         self._last_time = 0.0
 
         self._q = HOME.copy()
         self._dq = np.zeros(6, dtype=np.float64)
         self._q_ref = HOME.copy()
+        self._dq_ref = np.zeros(6, dtype=np.float64)
+        self._last_ref_t: float | None = None
         self._target = np.r_[HOME, 0.0]
         self._tau_measured = np.zeros(6, dtype=np.float64)
         self._tau_shadow = np.zeros(6, dtype=np.float64)
@@ -378,6 +386,7 @@ class HardwareSession:
         self._faults: list[tuple[str, ...]] = [() for _ in range(7)]
         self._online = [False] * 7
         self._last_rx_ts: list[float | None] = [None] * 7
+        self._last_rx_host_ts: list[float | None] = [None] * 7
         self._max_gap_ms = np.zeros(7, dtype=np.float64)
         self._lat_window: deque[float] = deque(maxlen=250)
         self._sample_queue: deque[Sample] = deque(maxlen=200)
@@ -400,7 +409,8 @@ class HardwareSession:
 
     def _open_transport(self) -> None:
         if self.mode == SessionMode.HW_LOOPBACK:
-            self._bus = MockCanBus(read_only=True)
+            self.virtual_plant = VirtualCanPlant(self.hw_config, self.gripper_cfg, twin=self._twin)
+            self._bus = VirtualCanBus(self.virtual_plant, read_only=True)
             self._bus_error = None
             return
         try:
@@ -456,7 +466,40 @@ class HardwareSession:
                 profile=BringupProfile.PASSIVE_ONLY,
                 safety=profile_limits(BringupProfile.PASSIVE_ONLY),
             )
-            self.gripper_cfg = GripperHardwareConfig(can_id=self.hw_config.gripper_can_id)
+            self.gripper_cfg = GripperHardwareConfig.from_bringup(self.hw_config.gripper)
+            if self.virtual_plant is not None:
+                self.virtual_plant.update_config(self.hw_config, self.gripper_cfg)
+
+    def _effective_tx_configs(self) -> tuple[HardwareConfig, GripperHardwareConfig]:
+        if self.mode == SessionMode.HW_LOOPBACK:
+            # In loopback simulation only, allow TX frame encoding even when disk config is unverified.
+            verified_joints = tuple(replace(j, verified=True) for j in self.hw_config.joints)
+            g_cfg = replace(self.gripper_cfg, verified=True)
+            hw_cfg = replace(self.hw_config, joints=verified_joints, gripper=replace(self.hw_config.gripper, verified=True))
+            return hw_cfg, g_cfg
+        return self.hw_config, self.gripper_cfg
+
+    def _send_enable_frames(self) -> None:
+        if self._bus is None or self._bus.read_only:
+            return
+        t_rel = time.monotonic() - self._start_t
+        for j in self.hw_config.joints:
+            arb_id, payload = encode_enable(j.can_id, self.hw_config.host_id)
+            self._bus.send(CanFrame(timestamp=t_rel, arbitration_id=arb_id, data=payload, is_extended=True))
+        if self.hw_config.gripper_enabled and (self.gripper_cfg.verified or self.mode == SessionMode.HW_LOOPBACK):
+            arb_id, payload = encode_enable(self.gripper_cfg.can_id, self.hw_config.host_id)
+            self._bus.send(CanFrame(timestamp=t_rel, arbitration_id=arb_id, data=payload, is_extended=True))
+
+    def _send_stop_frames(self) -> None:
+        if self._bus is None or self._bus.read_only:
+            return
+        t_rel = time.monotonic() - self._start_t
+        for j in self.hw_config.joints:
+            arb_id, payload = encode_stop(j.can_id, self.hw_config.host_id)
+            self._bus.send(CanFrame(timestamp=t_rel, arbitration_id=arb_id, data=payload, is_extended=True))
+        if self.hw_config.gripper_enabled and (self.gripper_cfg.verified or self.mode == SessionMode.HW_LOOPBACK):
+            arb_id, payload = encode_stop(self.gripper_cfg.can_id, self.hw_config.host_id)
+            self._bus.send(CanFrame(timestamp=t_rel, arbitration_id=arb_id, data=payload, is_extended=True))
 
     def can_unlock_profile(self, target_profile: BringupProfile) -> tuple[bool, str]:
         if target_profile == BringupProfile.PASSIVE_ONLY:
@@ -481,11 +524,13 @@ class HardwareSession:
     def set_safety_profile(self, target_profile: BringupProfile, *, operator_confirmed: bool = False) -> tuple[bool, str]:
         if target_profile == BringupProfile.PASSIVE_ONLY:
             with self._lock:
+                self._send_stop_frames()
                 self.hw_config = replace(
                     self.hw_config,
                     profile=BringupProfile.PASSIVE_ONLY,
                     safety=profile_limits(BringupProfile.PASSIVE_ONLY),
                 )
+                self._fault_reason = None
                 if self._bus is not None:
                     self._bus.read_only = True
             return True, "Đã chuyển về chế độ Chỉ đọc (Passive Only)"
@@ -496,17 +541,24 @@ class HardwareSession:
         if not ok:
             return False, reason
         with self._lock:
+            limits = profile_limits(target_profile)
             self.hw_config = replace(
                 self.hw_config,
                 profile=target_profile,
-                safety=profile_limits(target_profile),
+                safety=limits,
             )
-            # Sync target to current measured position so enabling causes zero jump!
+            # Sync target to current measured position and seed previous torque with static gravity.
             self._target[:6] = self._q.copy()
             self._q_ref[:] = self._q.copy()
+            self._dq_ref[:] = 0.0
+            self._last_ref_t = None
+            hold_cap = np.asarray(limits.damped_hold_torque_limit_nm, dtype=np.float64)
+            self._tau_prev_cmd = np.clip(self._nominal.gravity(self._q), -hold_cap, hold_cap)
             self._soft_stopped = False
+            self._fault_reason = None
             if self._bus is not None:
                 self._bus.read_only = False
+                self._send_enable_frames()
         return True, f"Đã mở khóa profile {target_profile.value} (đã đồng bộ điểm đặt = góc đo)"
 
     def set_controller(self, mode: str) -> None:
@@ -536,6 +588,7 @@ class HardwareSession:
             self._target[:6] = self._q.copy()
             self._target[6] = self._gripper_m
             self._q_ref[:] = self._q.copy()
+            self._dq_ref[:] = 0.0
             return self._target.copy()
 
     def soft_stop(self) -> None:
@@ -544,10 +597,14 @@ class HardwareSession:
             self._soft_stopped = True
             self._target[:6] = self._q.copy()
             self._q_ref[:] = self._q.copy()
+            self._dq_ref[:] = 0.0
 
     def reset(self) -> None:
         with self._lock:
             self._soft_stopped = False
+            self._fault_reason = None
+            self._dq_ref[:] = 0.0
+            self._last_ref_t = None
             if self.mode == SessionMode.HW_LOOPBACK:
                 self._twin.reset(HOME)
                 self._q[:] = HOME
@@ -556,6 +613,11 @@ class HardwareSession:
                 self._q_ref[:] = HOME
                 self._tau_measured[:] = self._nominal.gravity(HOME)
                 self._tau_prev_cmd[:] = self._tau_measured
+                self._last_rx_ts = [None] * 7
+                self._last_rx_host_ts = [None] * 7
+                if self.virtual_plant is not None:
+                    self.virtual_plant._delay_queue.clear()
+                    self.virtual_plant._cmd_torque_urdf[:] = 0.0
                 if self._hac_backend.observer is not None:
                     self._hac_backend.observer.reset()
             else:
@@ -566,14 +628,13 @@ class HardwareSession:
         grav = self._nominal.gravity(q)
         kd = np.asarray(self.hw_config.safety.damped_hold_kd, dtype=np.float64)
         tau = grav - kd * dq
-        cap = np.asarray(self.hw_config.safety.torque_limit_nm, dtype=np.float64)
+        cap = np.asarray(self.hw_config.safety.damped_hold_torque_limit_nm, dtype=np.float64)
         if np.all(cap == 0.0):
             return grav - kd * dq
         return np.clip(tau, -cap, cap)
 
     def _control_thread(self) -> None:
         next_tick = time.monotonic()
-        id_to_idx = {j.can_id: idx for idx, j in enumerate(self.hw_config.joints)}
         while not self._stop_event.is_set():
             now = time.monotonic()
             if now < next_tick:
@@ -584,107 +645,38 @@ class HardwareSession:
                 next_tick = now + CONTROL_PERIOD
 
             t_rel = now - self._start_t
-            if self.mode == SessionMode.HW_LOOPBACK:
-                self._step_loopback(t_rel)
-            else:
-                self._step_real_hardware(t_rel, id_to_idx)
+            with self._lock:
+                id_to_idx = {j.can_id: idx for idx, j in enumerate(self.hw_config.joints)}
+            try:
+                if self.mode == SessionMode.HW_LOOPBACK:
+                    self._step_loopback(t_rel)
+                else:
+                    self._step_real_hardware(t_rel, id_to_idx)
+            except Exception as exc:
+                with self._lock:
+                    self._last_error = f"{type(exc).__name__}: {exc}"
+                    self._fault_reason = "control_exception"
+                    self._soft_stopped = True
 
     def _step_loopback(self, t_rel: float) -> None:
+        if self.virtual_plant is None or self._bus is None:
+            return
         with self._lock:
-            t0 = time.perf_counter_ns()
-            p, v = self._twin.positions, self._twin.velocities
-            # Simulate quantized RobStride Type 2 feedback frames from the virtual plant.
-            sim_q = self._twin.data.qpos[p[:6]].copy()
-            sim_dq = self._twin.data.qvel[v[:6]].copy()
-            sim_tau = self._twin.data.qfrc_actuator[v[:6]].copy()
-            frames = [
-                _encode_loopback_feedback(
-                    j.can_id, j.motor_type, float(sim_q[i]), float(sim_dq[i]), float(sim_tau[i]),
-                    32.0 + 0.3 * abs(float(sim_tau[i])), t_rel,
-                )
-                for i, j in enumerate(self.hw_config.joints)
-            ]
-            if self.hw_config.gripper_enabled:
-                g_pos = float(self._twin.data.qpos[p[6]]) / self.gripper_cfg.pitch_radius_m
-                frames.append(_encode_loopback_feedback(7, "RS00", g_pos, 0.0, 0.0, 31.0, t_rel))
-
-            for frame in frames:
-                comm, data2, _target = decode_extended_id(frame.arbitration_id)
-                if comm != CommType.FEEDBACK:
-                    continue
-                mid = data2 & 0xFF
-                if mid <= 6:
-                    idx = mid - 1
-                    jcfg = self.hw_config.joints[idx]
-                    fb = decode_feedback(frame.arbitration_id, frame.data, jcfg.motor_type, frame.timestamp)
-                    qu, dqu, tauu = motor_to_urdf(fb.q_motor_rad, fb.dq_motor_rad_s, fb.torque_motor_nm, jcfg)
-                    self._q[idx], self._dq[idx], self._tau_measured[idx] = qu, dqu, tauu
-                    self._temps[idx] = fb.temp_c
-                    self._modes[idx] = fb.mode.name
-                    self._faults[idx] = fb.faults
-                    self._online[idx] = True
-                    self._max_gap_ms[idx] = 4.0
-                elif mid == self.hw_config.gripper_can_id:
-                    fb = decode_feedback(frame.arbitration_id, frame.data, "RS00", frame.timestamp)
-                    self._gripper_m, self._gripper_dq, self._gripper_tau = motor_to_opening_m(
-                        fb.q_motor_rad, fb.dq_motor_rad_s, fb.torque_motor_nm, self.gripper_cfg,
-                    )
-                    self._temps[6] = fb.temp_c
-                    self._modes[6] = fb.mode.name
-                    self._faults[6] = fb.faults
-                    self._online[6] = True
-                    self._max_gap_ms[6] = 4.0
-
-            # Smooth reference ramp within safety velocity cap.
-            vel_cap = np.asarray(self.hw_config.safety.velocity_limit_rad_s, dtype=np.float64)
-            step_lim = np.where(vel_cap > 0.0, vel_cap, 0.5) * CONTROL_PERIOD
-            if self._soft_stopped or self.hw_config.profile == BringupProfile.PASSIVE_ONLY:
-                delta = np.zeros(6)
-            else:
-                delta = np.clip(self._target[:6] - self._q_ref, -step_lim, step_lim)
-                self._q_ref += delta
-            ref = Reference(t_rel, self._q_ref.copy(), delta / CONTROL_PERIOD, np.zeros(6))
-
-            if self._soft_stopped:
-                shadow_tau = self._compute_damped_hold(self._q, self._dq)
-            else:
-                ctrl_fb = self._loop.update(t_rel, self._q, self._dq, ref, state_timestamp=t_rel)
-                shadow_tau = ctrl_fb.torque
-                if self.controller_mode == "hac_de" and self._hac_backend.observer is not None:
-                    self._hac_backend.observer.record_applied(shadow_tau)
-            self._tau_shadow = shadow_tau.copy()
-
-            # Apply torque to virtual plant ONLY if profile unlocked (non-passive), else hold gravity in virtual plant.
-            if self.hw_config.profile == BringupProfile.PASSIVE_ONLY:
-                applied = self._nominal.gravity(sim_q) - np.array([2.0, 2.0, 1.5, 0.6, 0.4, 0.3]) * sim_dq
-                self._bus_load_pct = 24.0
-            else:
-                cap = np.asarray(self.hw_config.safety.torque_limit_nm, dtype=np.float64)
-                applied = np.clip(shadow_tau, -cap, cap)
-                self._bus_load_pct = 44.0
-
-            self._twin.data.ctrl[self._twin.motors[:6]] = applied
-            g_err = self._target[6] - self._twin.data.qpos[p[6]]
-            self._twin.data.ctrl[self._twin.motors[6]] = np.clip(500.0 * g_err - 4.0 * self._twin.data.qvel[v[6]], -8.0, 8.0)
-            if self._running:
-                mj.mj_step(self._twin.model, self._twin.data, nstep=self._twin.substeps)
-
-            self._last_time = t_rel
-            self._lat_window.append((time.perf_counter_ns() - t0) * 1e-3)
-            self._steps_since_sample += 1
-            if self._steps_since_sample >= SAMPLE_STEPS:
-                self._steps_since_sample = 0
-                self._sample_queue.append(Sample(
-                    t_rel, self._q.copy(), self._q_ref.copy(), self._dq.copy(),
-                    self._tau_shadow.copy(), (self._gripper_m, float(self._target[6]), self._gripper_dq, self._gripper_tau),
-                ))
+            id_to_idx = {j.can_id: idx for idx, j in enumerate(self.hw_config.joints)}
+            rx_frames = self.virtual_plant.step_and_produce_rx(
+                t_rel,
+                running=self._running,
+                passive_gravity_support=(self.hw_config.profile == BringupProfile.PASSIVE_ONLY),
+            )
+            self._bus.push_rx(rx_frames)
+        self._step_real_hardware(t_rel, id_to_idx)
 
     def _step_real_hardware(self, t_rel: float, id_to_idx: dict[int, int]) -> None:
         if self._bus is None:
             return
-        # Drain all available SocketCAN frames non-blockingly.
+        # Drain all available SocketCAN / VirtualCanBus frames non-blockingly.
         rx_count = 0
-        while rx_count < 32:
+        while rx_count < 64:
             frame = self._bus.recv(timeout=0.0)
             if frame is None:
                 break
@@ -703,10 +695,13 @@ class HardwareSession:
                         fb = decode_feedback(frame.arbitration_id, frame.data, jcfg.motor_type, frame.timestamp)
                     except ValueError:
                         continue
+                    if self._last_rx_ts[idx] is not None and fb.timestamp < self._last_rx_ts[idx] - 1e-6:
+                        continue
                     qu, dqu, tauu = motor_to_urdf(fb.q_motor_rad, fb.dq_motor_rad_s, fb.torque_motor_nm, jcfg)
                     if self._last_rx_ts[idx] is not None:
                         self._max_gap_ms[idx] = max(self._max_gap_ms[idx], (fb.timestamp - self._last_rx_ts[idx]) * 1000.0)
                     self._last_rx_ts[idx] = fb.timestamp
+                    self._last_rx_host_ts[idx] = t_rel
                     self._q[idx], self._dq[idx], self._tau_measured[idx] = qu, dqu, tauu
                     self._temps[idx] = fb.temp_c
                     self._modes[idx] = fb.mode.name
@@ -723,50 +718,126 @@ class HardwareSession:
                     self._temps[6] = fb.temp_c
                     self._modes[6] = fb.mode.name
                     self._faults[6] = fb.faults
+                    self._last_rx_ts[6] = fb.timestamp
+                    self._last_rx_host_ts[6] = t_rel
                     self._online[6] = True
 
         with self._lock:
+            timeout_s = float(self.hw_config.safety.state_timeout_s)
+            stale_joints = []
+            for idx in range(6):
+                last_h = self._last_rx_host_ts[idx]
+                if last_h is None or (t_rel - last_h) > timeout_s + 1e-9:
+                    if self._online[idx]:
+                        self._online[idx] = False
+                    if last_h is not None:
+                        stale_joints.append(self.hw_config.joints[idx].name)
+                        if "can_timeout" not in self._faults[idx]:
+                            self._faults[idx] = (*self._faults[idx], "can_timeout")
+            if self.hw_config.gripper_enabled and self._last_rx_host_ts[6] is not None:
+                if (t_rel - self._last_rx_host_ts[6]) > max(timeout_s * 2.0, 0.030):
+                    self._online[6] = False
+
+            if stale_joints and self.hw_config.profile != BringupProfile.PASSIVE_ONLY:
+                self._soft_stopped = True
+                self._fault_reason = f"CAN timeout ({', '.join(stale_joints)})"
+
             self._frames_in_window += rx_count
-            self._bus_load_pct = min(100.0, (rx_count / CONTROL_PERIOD) * 145.0 / self.hw_config.bitrate * 100.0)
-            if not all(self._online[:6]):
+            if not all(ts is not None for ts in self._last_rx_host_ts[:6]):
+                self._bus_load_pct = min(100.0, (rx_count / CONTROL_PERIOD) * 145.0 / self.hw_config.bitrate * 100.0)
                 return
+
             t0 = time.perf_counter_ns()
+            tx_count = 0
+            oldest_rx = min(float(ts) for ts in self._last_rx_host_ts[:6])
+            watchdog_tripped = (t_rel - oldest_rx) > timeout_s + 1e-9
+
             if self.hw_config.profile == BringupProfile.PASSIVE_ONLY:
                 self._q_ref[:] = self._q
+                self._dq_ref[:] = 0.0
                 self._target[:6] = self._q
-                ref = Reference(t_rel, self._q.copy(), np.zeros(6), np.zeros(6))
-                ctrl_fb = self._loop.update(t_rel, self._q, self._dq, ref, state_timestamp=t_rel)
-                self._tau_shadow = ctrl_fb.torque.copy()
-                if self.controller_mode == "hac_de" and self._hac_backend.observer is not None:
-                    self._hac_backend.observer.record_applied(self._tau_measured)
+                self._last_ref_t = t_rel
+                if not watchdog_tripped:
+                    stamp = oldest_rx
+                    if self._loop.last_sample is not None and stamp <= self._loop.last_sample:
+                        stamp = min(t_rel, self._loop.last_sample + 1e-6)
+                    ref = Reference(t_rel, self._q.copy(), np.zeros(6), np.zeros(6))
+                    ctrl_fb = self._loop.update(t_rel, self._q, self._dq, ref, state_timestamp=stamp)
+                    self._tau_shadow = ctrl_fb.torque.copy()
+                    if self.controller_mode == "hac_de" and self._hac_backend.observer is not None:
+                        self._hac_backend.observer.record_applied(self._tau_measured)
             else:
-                # Active hardware bring-up profile (TX gated & fault-protected).
-                if any(self._faults[:6]) or np.any(self._temps[:6] >= self.hw_config.safety.max_temp_c):
+                # Active hardware / HIL bring-up profile (TX gated & fault-protected).
+                if any(self._faults[i] for i in range(6)) or np.any(self._temps[:6] >= self.hw_config.safety.max_temp_c):
                     self._soft_stopped = True
-                if self._soft_stopped:
-                    cmd_tau = self._compute_damped_hold(self._q, self._dq)
+                    if self._fault_reason is None:
+                        self._fault_reason = "motor_fault_or_overtemp"
+
+                if self._soft_stopped or watchdog_tripped or not all(self._online[:6]):
+                    self._soft_stopped = True
+                    self._dq_ref[:] = 0.0
+                    self._last_ref_t = t_rel
+                    raw_hold = self._compute_damped_hold(self._q, self._dq)
+                    hold_slew = np.maximum(
+                        np.asarray(self.hw_config.safety.torque_rate_nm_s, dtype=np.float64),
+                        np.array([150.0, 150.0, 150.0, 75.0, 75.0, 75.0]),
+                    ) * CONTROL_PERIOD
+                    cmd_tau = np.clip(raw_hold, self._tau_prev_cmd - hold_slew, self._tau_prev_cmd + hold_slew)
+                    is_hold = True
                 else:
                     vel_cap = np.asarray(self.hw_config.safety.velocity_limit_rad_s, dtype=np.float64)
-                    delta = np.clip(self._target[:6] - self._q_ref, -vel_cap * CONTROL_PERIOD, vel_cap * CONTROL_PERIOD)
-                    self._q_ref += delta
-                    ref = Reference(t_rel, self._q_ref.copy(), delta / CONTROL_PERIOD, np.zeros(6))
-                    ctrl_fb = self._loop.update(t_rel, self._q, self._dq, ref, state_timestamp=t_rel)
+                    dt_ref = CONTROL_PERIOD if self._last_ref_t is None else max(1e-4, t_rel - self._last_ref_t)
+                    prev_cmd_ts = self._loop.guard.command.timestamp if self._loop.guard.command is not None else self._last_ref_t
+                    dt_cmd = dt_ref if prev_cmd_ts is None else max(1e-4, t_rel - prev_cmd_ts)
+                    acc_cap = 8.0
+                    err = self._target[:6] - self._q_ref
+                    v_stop = np.sign(err) * np.sqrt(2.0 * acc_cap * np.abs(err))
+                    v_goal = np.clip(v_stop, -vel_cap, vel_cap)
+                    dv_max = acc_cap * min(dt_ref, dt_cmd)
+                    dq_old = self._dq_ref.copy()
+                    self._dq_ref = np.clip(v_goal, dq_old - dv_max, dq_old + dv_max)
+                    step_q = 0.5 * (dq_old + self._dq_ref) * min(dt_ref, dt_cmd)
+                    # Prevent overshoot past target.
+                    step_q = np.where(np.abs(step_q) > np.abs(err), err, step_q)
+                    self._q_ref = np.clip(self._q_ref + step_q, *self.limits[:6].T)
+                    if np.max(np.abs(self._target[:6] - self._q_ref)) < 1e-4 and np.max(np.abs(self._dq_ref)) <= dv_max:
+                        self._dq_ref[:] = 0.0
+                    ddq_ref = (self._dq_ref - dq_old) / max(dt_ref, 1e-4)
+                    self._last_ref_t = t_rel
+                    ref = Reference(t_rel, self._q_ref.copy(), self._dq_ref.copy(), np.clip(ddq_ref, -9.5, 9.5))
+                    stamp = oldest_rx
+                    if self._loop.last_sample is not None and stamp <= self._loop.last_sample:
+                        stamp = min(t_rel, self._loop.last_sample + 1e-6)
+                    ctrl_fb = self._loop.update(t_rel, self._q, self._dq, ref, state_timestamp=stamp)
                     cap = np.asarray(self.hw_config.safety.torque_limit_nm, dtype=np.float64)
                     slew = np.asarray(self.hw_config.safety.torque_rate_nm_s, dtype=np.float64) * CONTROL_PERIOD
                     cmd_tau = np.clip(np.clip(ctrl_fb.torque, -cap, cap),
                                       self._tau_prev_cmd - slew, self._tau_prev_cmd + slew)
+                    is_hold = False
+
                 self._tau_shadow = cmd_tau.copy()
                 self._tau_prev_cmd = cmd_tau.copy()
+                tx_hw_cfg, tx_gripper_cfg = self._effective_tx_configs()
                 for idx in range(6):
-                    arb_id, payload = urdf_to_motor_command(idx, self.hw_config, float(cmd_tau[idx]))
+                    arb_id, payload = urdf_to_motor_command(
+                        idx, tx_hw_cfg, float(cmd_tau[idx]), is_damped_hold=is_hold,
+                    )
                     self._bus.send(CanFrame(timestamp=t_rel, arbitration_id=arb_id, data=payload, is_extended=True))
+                    tx_count += 1
+                if self.hw_config.gripper_enabled and tx_gripper_cfg.verified:
+                    g_arb, g_pay = opening_to_motor_command(float(self._target[6]), tx_hw_cfg, tx_gripper_cfg)
+                    self._bus.send(CanFrame(timestamp=t_rel, arbitration_id=g_arb, data=g_pay, is_extended=True))
+                    tx_count += 1
                 if self.controller_mode == "hac_de" and self._hac_backend.observer is not None:
                     self._hac_backend.observer.record_applied(cmd_tau)
 
-            # Mirror measured real joint angles onto the read-only 3D Digital Twin.
-            self._twin.data.qpos[self._twin.positions[:6]] = self._q
-            self._twin.data.qpos[self._twin.positions[6]] = self._gripper_m
-            mj.mj_forward(self._twin.model, self._twin.data)
+            self._bus_load_pct = min(100.0, ((rx_count + tx_count) / CONTROL_PERIOD) * 145.0 / self.hw_config.bitrate * 100.0)
+
+            # Mirror measured joint angles onto the 3D Digital Twin (in REAL_HARDWARE mode).
+            if self.mode == SessionMode.REAL_HARDWARE:
+                self._twin.data.qpos[self._twin.positions[:6]] = self._q
+                self._twin.data.qpos[self._twin.positions[6]] = self._gripper_m
+                mj.mj_forward(self._twin.model, self._twin.data)
             self._last_time = t_rel
             self._lat_window.append((time.perf_counter_ns() - t0) * 1e-3)
             self._steps_since_sample += 1
@@ -886,6 +957,14 @@ class HardwareSession:
             self._worker.join(timeout=1.0)
         if self._cam_thread is not None and self._cam_thread.is_alive():
             self._cam_thread.join(timeout=1.0)
+        with self._lock:
+            if self.hw_config.profile != BringupProfile.PASSIVE_ONLY:
+                try:
+                    self._send_stop_frames()
+                except Exception:
+                    pass
+                if self._bus is not None:
+                    self._bus.read_only = True
         for cam in self._rs_cams.values():
             cam.close()
         self._rs_cams.clear()

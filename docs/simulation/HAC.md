@@ -39,4 +39,4 @@ Seed 6711027. Có ba ca tuning, ba ca chọn và chín ca đánh giá độc l�
 | PD momen | .378778 |
 | Servo vị trí | .580432 |
 
-Chọn HAC kết hợp để tích hợp theo ưu tiên điều chỉnh trực tiếp luật. So với bảng gốc, tám ô đổi nhãn và α lần lượt là [0,3784, 0,5625, 0,4184] cho e, ė, đầu ra. [tuning.json](../artifacts/tuning.json) lưu bảng chữ, ô đổi, tất cả ứng viên, điểm từng ca, seed, miền cố định và mã băm. Cả PD và servo chọn hệ số vị trí ở biên trên tìm kiếm 2,15. Kết quả so sánh áp dụng trong ngân sách và hộp tìm kiếm đã công bố.
+Chọn HAC kết hợp để tích hợp theo ưu tiên điều chỉnh trực tiếp luật. So với bảng gốc, tám ô đổi nhãn và α lần lượt là [0,3784, 0,5625, 0,4184] cho e, ė, đầu ra. [tuning.json](../../artifacts/tuning.json) lưu bảng chữ, ô đổi, tất cả ứng viên, điểm từng ca, seed, miền cố định và mã băm. Cả PD và servo chọn hệ số vị trí ở biên trên tìm kiếm 2,15. Kết quả so sánh áp dụng trong ngân sách và hộp tìm kiếm đã công bố.

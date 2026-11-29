@@ -6,6 +6,7 @@ from pathlib import Path
 
 import mujoco as mj
 import numpy as np
+from scipy.interpolate import CubicHermiteSpline
 import rclpy
 from control_msgs.action import FollowJointTrajectory, GripperCommand
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
@@ -26,7 +27,10 @@ from .telemetry import SAMPLE_STEPS
 class SimulationNode(Node):
     def __init__(self):
         super().__init__("b601_mujoco", namespace="rebotarm")
-        self.sim = GraspSimulation()
+        ctrl_mode = os.environ.get("B601_ROS_CONTROLLER", "position")
+        if ctrl_mode not in ("position", "hac_de"):
+            ctrl_mode = "position"
+        self.sim = GraspSimulation(controller_mode=ctrl_mode)
         low, high = self.sim.limits[:6].T
         # Keep manual setpoints just inside the bounds used by MoveIt.
         self.manual_low, self.manual_high = low + .002, high - .002
@@ -159,7 +163,13 @@ class SimulationNode(Node):
             return FollowJointTrajectory.Result(error_code=FollowJointTrajectory.Result.INVALID_GOAL,
                                                 error_string=str(error))
         future = Future(executor=self.executor)
-        self.arm = goal, future, self.sim.data.time, times, points, speeds
+        spline = None
+        if len(times) >= 2:
+            slopes = np.gradient(points, times, axis=0)
+            slopes[0] = 0.0
+            slopes[-1] = 0.0
+            spline = CubicHermiteSpline(times, points, slopes)
+        self.arm = goal, future, self.sim.data.time, times, points, speeds, spline
         self.running = True
         return await future
 
@@ -179,22 +189,26 @@ class SimulationNode(Node):
 
     def arm_velocity(self):
         if self.arm is None:
-            return None
-        _, _, start, times, points, speeds = self.arm
+            return None, None
+        _, _, start, times, points, speeds, spline = self.arm
         elapsed = self.sim.data.time - start
         if elapsed >= times[-1]:
             self.sim.target[:6] = points[-1]
-            return np.zeros(6)
+            return np.zeros(6), np.zeros(6)
+        if spline is not None:
+            self.sim.target[:6] = spline(elapsed)
+            return spline(elapsed, 1), spline(elapsed, 2)
         segment = max(0, np.searchsorted(times, elapsed, side="right") - 1)
         self.sim.target[:6] = points[segment] + (elapsed - times[segment]) * speeds[segment]
-        return speeds[segment]
+        return speeds[segment], np.zeros(6)
 
     def step(self):
         if self.link is not None:
             self.desktop_commands()
         sample = False
         if self.running:
-            self.sim.step(self.arm_velocity())
+            vel, acc = self.arm_velocity()
+            self.sim.step(vel, acc)
             self.sample_phase = (self.sample_phase + 1) % SAMPLE_STEPS
             sample = self.sample_phase == 0
         if self.arm is not None:
@@ -217,7 +231,7 @@ class SimulationNode(Node):
             self.scene_markers.publish(Header(stamp=self.get_clock().now().to_msg(), frame_id="base_link"))
 
     def finish_arm(self):
-        goal, future, start, times, points, _ = self.arm
+        goal, future, start, times, points, _, _ = self.arm
         elapsed = self.sim.data.time - start
         q = self.sim.data.qpos[self.sim.positions[:6]]
         error = float(np.max(np.abs(q - points[-1])))

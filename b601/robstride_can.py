@@ -168,7 +168,8 @@ def motor_to_urdf(q_motor: float, dq_motor: float, tau_motor: float,
 
 def urdf_to_motor_command(joint_index: int, config: HardwareConfig, torque_urdf: float,
                           q_urdf: float = 0.0, dq_urdf: float = 0.0,
-                          kp: float = 0.0, kd: float = 0.0) -> tuple[int, bytes]:
+                          kp: float = 0.0, kd: float = 0.0,
+                          *, is_damped_hold: bool = False) -> tuple[int, bytes]:
     """Convert URDF torque/setpoint to an encoded MIT frame after safety gate checks."""
     if config.profile == BringupProfile.PASSIVE_ONLY:
         raise PermissionError("transmission blocked: hardware profile is passive_only")
@@ -179,7 +180,10 @@ def urdf_to_motor_command(joint_index: int, config: HardwareConfig, torque_urdf:
         if not math.isfinite(val):
             raise ValueError(f"non-finite command field {name}={val}")
 
-    tau_cap = config.safety.torque_limit_nm[joint_index]
+    tau_cap = (
+        config.safety.damped_hold_torque_limit_nm[joint_index]
+        if is_damped_hold else config.safety.torque_limit_nm[joint_index]
+    )
     vel_cap = config.safety.velocity_limit_rad_s[joint_index]
     if abs(torque_urdf) > tau_cap + 1e-12:
         raise ValueError(f"{joint_cfg.name} torque {torque_urdf} exceeds bring-up cap {tau_cap}")

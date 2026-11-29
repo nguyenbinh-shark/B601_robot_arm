@@ -22,7 +22,7 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 
 ## M01 · Đối chiếu mô hình và bước tích phân · 2026-11-27
 
-- Nguồn, môi trường và giả định trong [MODEL.md](MODEL.md). Lần cài bằng `python3 -m venv` mặc định thất bại vì thiếu `ensurepip`, launcher `virtualenv` cũng thiếu module. Phục hồi bằng `python3 -m venv --without-pip .venv` và `python3 -m pip --python .venv/bin/python install -r requirements.txt`.
+- Nguồn, môi trường và giả định trong [MODEL.md](simulation/MODEL.md). Lần cài bằng `python3 -m venv` mặc định thất bại vì thiếu `ensurepip`, launcher `virtualenv` cũng thiếu module. Phục hồi bằng `python3 -m venv --without-pip .venv` và `python3 -m pip --python .venv/bin/python install -r requirements.txt`.
 - `rtk .venv/bin/python -m b601.audit`, seed 601, 200 cấu hình tĩnh. Thử truyền và bão hòa momen riêng. Thử tích phân qua quỹ đạo servo kiểm tra 2 s ở bước 0,5/1/2 ms, không tải. Không tuning.
 - [Lần đầu](../archive/artifacts/model_audit_initial_contact.json) không đạt do 4 điểm tiếp xúc đế–khớp 1, mặc dù các chỉ số động học và tích phân đạt. Kiểm tra tiếp xúc tại HOME cho thấy chồng khoảng 10,4 mm ở mặt lắp cơ khí. Sau khi thêm loại trừ đúng cặp, [báo cáo](../artifacts/model_audit.json) đạt mọi ngưỡng và không có tiếp xúc ở cả ba bước. Chênh trọng lực tối đa 7,44×10⁻⁹ N·m, chênh quỹ đạo 1 ms so với 0,5 ms là 0,596 mrad.
 - Kiểm tra IK thăm dò cho thấy đường từ `HOME + [0,-.15,.15,-.05,0,0]` với tịnh tiến `[0,.05,-.035]` m bị tự va chạm tại 0,931 s. Các đường benchmark được sàng lọc trước khi mô phỏng.
@@ -40,15 +40,15 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 
 ## M03 · Tìm kiếm ngoại tuyến · 2026-11-27
 
-- Cấu hình và giới hạn chốt ở [HAC.md](HAC.md). `rtk .venv/bin/python -m b601.tune`. Seed 6711027, 36 ứng viên mỗi nhánh tuning, shortlist 5, cùng ca và giới hạn đối chứng. [Log](../archive/artifacts/tuning_run.log) và [lịch sử ứng viên](../artifacts/tuning.json).
+- Cấu hình và giới hạn chốt ở [HAC.md](simulation/HAC.md). `rtk .venv/bin/python -m b601.tune`. Seed 6711027, 36 ứng viên mỗi nhánh tuning, shortlist 5, cùng ca và giới hạn đối chứng. [Log](../archive/artifacts/tuning_run.log) và [lịch sử ứng viên](../artifacts/tuning.json).
 - Điểm tập lựa chọn HAC gốc 0,656067, chỉ luật 0,491818, chỉ ngữ nghĩa 0,452682, kết hợp 0,432460. PD momen 0,378778 và servo vị trí 0,580432. Không dùng tập benchmark trong tìm kiếm. Hai hệ số Kp đối chứng đạt cận trên hộp tìm kiếm, nên kết luận giới hạn trong ngân sách này.
 
 ## M04 · Benchmark độc lập · 2026-11-27
 
 - `rtk .venv/bin/python -m b601.benchmark`, seed 60401–60409. Quỹ đạo khớp, Cartesian, bước mượt, nhiễu đo, tải giả định, trễ 24 ms, xung momen và tổ hợp. Chu kỳ 4 ms, bước 1 ms, giữ cuối khoảng 750 ms. Giữ nguyên cấu hình và mã băm từ tập chọn.
 - HAC kết hợp đạt 8/8 ca trong miền, RMSE khớp 0,005346 rad, TCP 7,573 mm trung bình theo ca. PD momen đạt 0,004553 rad và 6,296 mm. HAC kết hợp có RMS tốc độ đổi momen trung bình 22,82 N·m/s, riêng nhiễu đo 93,97 N·m/s. Ca tải 0,8 kg có 26,80% mẫu J3 vượt momen định mức.
-- Ca quá tải 6 kg thất bại với TCP RMSE 626 mm, 21 tick có tiếp xúc, 150 tick vượt tốc độ. Quan sát 369 tick từ chối nối lại và 12,39% mẫu momen khớp chạm trần. [Báo cáo](BENCHMARK.md), [log](../archive/artifacts/benchmark_run.log), [vết](../artifacts/benchmark_traces.npz), [đồ thị](../artifacts/benchmark.png).
-- Hai lần chạy `b601.demo --trajectory cartesian` chọn backend servo gốc rồi HAC kết hợp qua cùng giao diện. RMSE TCP 0,421 mm và 0,004 mm ở đúng đường danh nghĩa này. [Servo](../artifacts/demo_position.json), [HAC](../artifacts/demo_hac.json).
+- Ca quá tải 6 kg thất bại với TCP RMSE 626 mm, 21 tick có tiếp xúc, 150 tick vượt tốc độ. Quan sát 369 tick từ chối nối lại và 12,39% mẫu momen khớp chạm trần. [Báo cáo](simulation/BENCHMARK.md), [log](../archive/artifacts/benchmark_run.log), [vết](../artifacts/benchmark_traces.npz), [đồ thị](../artifacts/benchmark.png).
+- Hai lần chạy `b601.demo --trajectory cartesian` chọn backend servo gốc rồi HAC kết hợp qua cùng giao diện. RMSE TCP 0,421 mm và 0,004 mm ở đúng đường danh nghĩa này. [Servo](../artifacts/baseline_demo/demo_position.json), [HAC](../artifacts/baseline_demo/demo_hac.json).
 
 ## M05 · Replay HAL và CAN ngoại tuyến · 2026-11-27
 
@@ -66,7 +66,7 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 - Sàng lọc các mốc và quỹ đạo đã định bằng IK, giới hạn q/dq/ddq, tự tiếp xúc, momen động lực học nghịch tại cả hai mức tải của từng ca chuyển tải. Bước điều khiển 4 ms, tích phân 1 ms, momen và miền HAC từ pha trước. Lần đầu, ca tuning đổi 2,5→5 kg vọt lên 86,5% trần và đường Cartesian 5 kg tập độc lập lên 87,7%. Thu ngắn biên độ ca tuning xuống 72%. Dời điểm đầu đường Cartesian độc lập −0,06 rad ở J2 và +0,04 rad ở J3 theo momen tĩnh rồi chạy lại sàng lọc. Chưa chạy bộ điều khiển trên tập độc lập ở mốc này.
 - `rtk .venv/bin/python -m b601.adaptive_run preflight`: 7 ca tuning, 16 ca chọn và 22 ca độc lập qua ngưỡng 85% trần; mức cao nhất lần lượt 84,09%, 81,90% và 83,49%. Ca HOME ở 5 kg bị loại, J3 cần 29,38 N·m và J4 cần 13,10 N·m. [Báo cáo sàng lọc](../artifacts/adaptive/preflight.json).
 - [Pilot đầu](../archive/artifacts/adaptive/pilot.json) dùng bảng HAC gốc và bộ quan sát xung lượng 32 tick. Ca Cartesian 5 kg đạt 367,16 mm RMSE TCP, xuất hiện tiếp xúc sau khi mất bám J4. Độ nhạy theo tải khi bắt đầu thấp vì thành phần quán tính và trọng lực theo tải gần triệt tiêu trong chuyển động rơi ban đầu. Bỏ nhiễu hoặc trễ lệnh trong tái hiện vẫn mất bám.
-- Giảm ngưỡng hồi quy chuẩn hóa từ 0,08 xuống 0,025, số mẫu tối thiểu từ 8 xuống 4, hằng số lọc từ 60 xuống 32 ms và nâng tốc độ đổi ước lượng tối đa từ 30 lên 80 kg/s. Cùng ca 5 kg về 14,98 mm, không có tiếp xúc, vào dải ±0,5 kg trong 0,112 s. Pilot mới đạt 23/23 ca tuning và chọn. Bốn ca đổi tải trên tập chọn đạt dải sau 0,128–0,140 s. [Thiết kế bộ quan sát](ADAPTIVE_HAC.md), [kết quả pilot đã sửa](../archive/artifacts/adaptive/pilot_revised.json).
+- Giảm ngưỡng hồi quy chuẩn hóa từ 0,08 xuống 0,025, số mẫu tối thiểu từ 8 xuống 4, hằng số lọc từ 60 xuống 32 ms và nâng tốc độ đổi ước lượng tối đa từ 30 lên 80 kg/s. Cùng ca 5 kg về 14,98 mm, không có tiếp xúc, vào dải ±0,5 kg trong 0,112 s. Pilot mới đạt 23/23 ca tuning và chọn. Bốn ca đổi tải trên tập chọn đạt dải sau 0,128–0,140 s. [Thiết kế bộ quan sát](simulation/ADAPTIVE_HAC.md), [kết quả pilot đã sửa](../archive/artifacts/adaptive/pilot_revised.json).
 
 ## M08 · Tuning trực tiếp nhãn luật thích nghi · 2026-11-27
 
@@ -83,8 +83,8 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 
 ## M07 · Kiểm tra scene gắp cho VLA · 2026-11-27
 
-- Nạp `rs_grasp_scene.xml` trực tiếp với MuJoCo 4.0.1, render qua EGL ở tư thế reset. Cả hai camera trả ảnh RGB 320 × 240 và depth hữu hạn, dương, có biến thiên. Phân đoạn của trình mô phỏng xác nhận khối xanh xuất hiện ở cả hai góc. Góc cổ tay có pixel depth xa tới 30,99 m, cần mặt nạ nền và giới hạn tầm đo khi xuất quan sát RGB-D. [Kết quả và mã băm nguồn](../artifacts/vla_scene_smoke.json).
-- Xuất ảnh kiểm tra trực quan ở cùng tư thế reset qua EGL, với khung 640 × 480 cho mỗi góc nhìn. Bản đồ depth cổ tay dùng thang màu 0,08–0,60 m và tô xám điểm ngoài khoảng. [Ảnh kiểm tra](../artifacts/vla_scene_preview.png).
+- Nạp `rs_grasp_scene.xml` trực tiếp với MuJoCo 4.0.1, render qua EGL ở tư thế reset. Cả hai camera trả ảnh RGB 320 × 240 và depth hữu hạn, dương, có biến thiên. Phân đoạn của trình mô phỏng xác nhận khối xanh xuất hiện ở cả hai góc. Góc cổ tay có pixel depth xa tới 30,99 m, cần mặt nạ nền và giới hạn tầm đo khi xuất quan sát RGB-D. [Kết quả và mã băm nguồn](../artifacts/scene_preview/vla_scene_smoke.json).
+- Xuất ảnh kiểm tra trực quan ở cùng tư thế reset qua EGL, với khung 640 × 480 cho mỗi góc nhìn. Bản đồ depth cổ tay dùng thang màu 0,08–0,60 m và tô xám điểm ngoài khoảng. [Ảnh kiểm tra](../artifacts/scene_preview/vla_scene_preview.png).
 - Từ trạng thái reset, giữ sáu khớp bằng bù bias và PD tạm thời với Kp = 120, Kd = 6, dùng trần momen trong `b601.interface`. Kẹp nhận mục tiêu 25 rồi 3 mm mỗi ngón, mỗi pha 1 s ở bước mô phỏng 1 ms. PD kẹp dùng Kp = 500 N/m, Kd = 4 N·s/m và giới hạn lệnh ±8 N thử nghiệm. Hành trình cuối của khớp dẫn động lần lượt 24,98 và 3,02 mm, độ lệch tức thời lớn nhất giữa khớp dẫn động và hai ngón là 0,131 mm. Kẹp không tải, thử tại một tư thế.
 - `rtk .venv/bin/python -m pytest -q tests/test_upper_layer.py` đạt 14 ca trên mô hình kiểm thử tầng trên hiện có. Chưa kiểm tra khả năng giữ và thả vật, replay rollout hoặc huấn luyện policy trong scene gắp.
 
@@ -196,3 +196,61 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 - Nâng cấp `b601/grasp_sim.py` hỗ trợ chuyển trực tiếp `PositionServo` ↔ `HAC DE C++17`, bổ sung `b601/gripper_hw.py` (ánh xạ kẹp thanh răng–bánh răng ID 7 bán kính vòng chia 8 mm), `b601/app_session.py`, `b601/desktop_panels.py` và nâng cấp `b601/desktop.py` + menu entry `B601-RS Control Studio`.
 - `rtk .venv/bin/python -m pytest -q`: đạt **66/66 ca** trong 14,91 s (gồm 6 ca mới trong `tests/test_control_studio.py` kiểm chứng đổi nóng bộ điều khiển, ánh xạ & khóa an toàn kẹp ID 7, chế độ `HW_LOOPBACK` + `REAL_HARDWARE` mặc định `passive_only`, dừng giảm chấn `damped_hold`, render bản đồ màu Depth, và dựng thực cửa sổ Tkinter chuyển 3 chế độ cùng chế độ xem ghép 2×2).
 - Giới hạn: các thao tác trên robot thật và camera thật chưa được thực thi trên thiết bị vật lý; khi mở chế độ `Robot Thật` luôn khóa ở `passive_only` cho đến khi đủ phản hồi CAN, xác minh dấu/zero và người vận hành xác nhận an toàn. [Kiểm thử Control Studio](../tests/test_control_studio.py).
+
+## M10 · Kiểm toán lỗ hổng gốc trước khi vá · 2026-11-29
+
+- Mục tiêu: tái hiện thực nghiệm và định lượng các lỗ hổng an toàn CAN, kẹp ID 7, vòng lặp 250 Hz, loopback, hành trình kẹp và bộ quan sát tải trước khi sửa mã.
+- Lệnh: `rtk .venv/bin/python -m pytest -q` (66/66 đạt, 13,96 s) và `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl .venv/bin/python -m b601.fault_audit --out artifacts/real_tasks/baseline_vulnerabilities.json`.
+- Kết quả đo: tái hiện **5/5 ca P0** và **2/2 ca P1** (`P0-1`: 150 khung TX vẫn phát trong 60 ms đứt J3; `P0-2`: 0 khung TX cho ID 7; `P0-3`: 0 `ENABLE`/0 `STOP`, `_tau_prev_cmd = 0` so với `7,685 N·m`, luồng 250 Hz sập khi có ngoại lệ; `P0-4`: thiếu hụt `1,481 N·m` giữ trọng lực tại J3 ở `LOW_ENERGY_HAC`; `P0-5`: sai lệch `1,950 rad` với `sign=-1`/`zero_offset!=0` và 0 khung TX trên bus; `P1-1`: cắt 8,00 mm hành trình kẹp; `P1-2`: tải giả `0,819 kg` khi có ngoại lực tiếp xúc 8 N).
+- Bằng chứng: [Mã kiểm toán](../b601/fault_audit.py), [kết quả gốc](../artifacts/real_tasks/baseline_vulnerabilities.json). Bước tiếp theo: M11 vá triệt để P0-1..P0-5, P1-1, P1-3 và dựng `VirtualCanPlant`.
+
+## M11 · Vá an toàn CAN, kẹp ID 7, Virtual CAN HIL và xác minh sau vá · 2026-11-29
+
+- Mục tiêu: khắc phục toàn bộ lỗ hổng P0-1..P0-5, P1-1, P1-3 và nối `SessionMode.HW_LOOPBACK` qua bus CAN 29-bit ảo 7 motor.
+- Lưu ý trong lần chạy `pytest` đầu tiên sau vá: `test_grasp_simulation_with_arm_loop_and_ddq` và `test_virtual_can_plant_sign_zero_and_modes` phát hiện thêm việc `HardwareSession` tạo `dq_d` nhảy bậc tức thời làm `CommandGuard` (`ACCELERATION = 10 rad/s²`) từ chối chuyển động; đã sửa bằng bộ tạo ramp giới hạn gia tốc `8,0 rad/s²`. Ngoài ra một lần chạy không giới hạn luồng BLAS gặp spike CPU tại `test_rt_loop_latency_under_budget` (`p99 = 11 ms`); chạy với `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` đạt **74/74 ca** (45,93 s).
+- `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl .venv/bin/python -m b601.fault_audit --out artifacts/real_tasks/post_fix_vulnerabilities.json`: **0 lỗ hổng P0** còn tái hiện (`P0-1`: phát hiện sau `16,0 ms`; `P0-2`: 3 khung TX ID 7; `P0-3`: đủ `ENABLE`/`STOP` 1–7, `_tau_prev_cmd = 7,685 N·m`, thread sống sau ngoại lệ; `P0-4`: hụt trọng lực `0,0 N·m`; `P0-5`: sai lệch loopback có `sign`/`zero_offset` chỉ `0,286 mrad` với 147 khung TX).
+- Bằng chứng: [post_fix_vulnerabilities.json](../artifacts/real_tasks/post_fix_vulnerabilities.json), [virtual_can_plant.py](../b601/virtual_can_plant.py), [test_fault_hardening.py](../tests/test_fault_hardening.py), [test_virtual_can_plant.py](../tests/test_virtual_can_plant.py). Bước tiếp theo: M12 mở rộng `hac_rt.cpp` và `plant_perturbations.py`.
+
+## M12 · Nâng cấp C++17 Observer (dt biến thiên + contact_freeze) & Nhiễu Sim-to-Real · 2026-11-29
+
+- Mục tiêu: khắc phục P1-2 (`PayloadObserver` vọt tải giả khi có ngoại lực tiếp xúc 8 N hoặc jitter chu kỳ) mà không phá vỡ ABI mô phỏng/phần cứng cũ.
+- Lệnh: `rtk g++ -std=c++17 -O3 -Wall -Wextra -Werror -fPIC -shared native/hac_rt.cpp -o artifacts/libb601_hac_rt.so`, `rtk env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.plant_perturbations --out artifacts/real_tasks` và `rtk env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q`.
+- Kết quả: 0 cảnh báo biên dịch; **75/75 ca kiểm thử** đạt (24,48 s). Khi giữ `dt = 0,004` và `freeze = False`, `b601_observer_update_dt` khớp `b601_observer_update` trong `< 1e-12`. Trên benchmark lực tiếp xúc 8 N tại TCP trên tay 0 kg, tải giả giảm từ `0,818 kg` (không gating) xuống `0,023 kg` (bật `contact_freeze` + jitter `3,2–5,2 ms`) và `0,089 kg` (khi cộng thêm ma sát Coulomb `0,35 N·m`).
+- Bằng chứng: [hac_rt.cpp](../native/hac_rt.cpp), [plant_perturbations.py](../b601/plant_perturbations.py), [observer_contact_jitter.json](../artifacts/real_tasks/observer_contact_jitter.json), [contact_observer.png](../artifacts/real_tasks/contact_observer.png). Bước tiếp theo: M13 khép vòng RGB-D D435i + D405 và kiểm chứng Hand-Eye.
+
+## M13 · Khép vòng RGB-D D435i + D405, Hand-Eye & Nhận thức 3D · 2026-11-29
+
+- Mục tiêu: loại bỏ đọc tọa độ ground-truth MuJoCo (`xpos`), định vị 3D đa vật chỉ từ `RgbdFrame` + `CameraExtrinsics` + Pinocchio FK, và kiểm chứng bộ giải Hand-Eye trên tư thế MuJoCo.
+- Lệnh: `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q` → **77/77 ca đạt** (24,08 s).
+- Phát hiện thực tế trong quá trình thử: (1) ở `HOME`, liên kết tay máy tự che `blue_block` khỏi `overhead_rgb`, cần tư thế quan sát tránh vùng làm việc (`J1 = 2,5 rad`); (2) `red_cube` tại `y = −0,30 m` trong scene gốc chạm đúng mép VFOV 48° của `overhead_rgb` (`±0,303 m`), bị cắt nửa hình (`20,41 mm`); (3) với ánh sáng đặc biệt của MuJoCo, đỉnh phản chiếu màu xanh dương có Hue `0,522`, đã mở rộng dải Hue sang `0,49–0,73`; (4) khi chụp cận cảnh D405 cần mở ngón kẹp (`30 mm`) và lọc chiều cao vật (`≤ 9 cm` trên mặt bàn) để tránh ngón tay che/nhiễu đám mây điểm.
+- Kết quả đo: D435i sạch đạt `0,145 mm` (`blue`) và `1,108 mm` (`yellow`); có nhiễu D435i + D405 đạt `1,204 mm` (`overhead`) và `1,606 mm` (`wrist`). Hand-Eye 14 tư thế có nhiễu (`0,5 mm / 0,2°`) đạt `0,929 mm / 0,224°` (`eye_in_hand`) và `0,793 mm / 0,065°` (`eye_to_hand`).
+- Bằng chứng: [sim_cameras.py](../b601/sim_cameras.py), [perception.py](../b601/perception.py), [perception_audit.json](../artifacts/real_tasks/perception_audit.json), [hand_eye_sim_check.json](../artifacts/real_tasks/hand_eye_sim_check.json). Bước tiếp theo: M14 xây dựng bộ 7 kịch bản tác vụ thực tế T1–T7.
+
+## M14 · Bộ 7 kịch bản thực tế T1–T7 (MuJoCo + Virtual CAN HIL) · 2026-11-29
+
+- Mục tiêu: kiểm chứng tích hợp Perception + IK/RRT-Connect + `ArmLoop` + `HAC DE C++17` + `contact_freeze` + `VirtualCanPlant` qua 7 tác vụ giống thật và đối chứng với `PositionServo`.
+- Lệnh: `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.task_runner --scenarios t1,t2,t3,t4,t5,t6,t7 --controllers position,hac_de --out artifacts/real_tasks` và `rtk env ... .venv/bin/python -m pytest -q`.
+- Lưu ý kỹ thuật phát hiện trong quá trình xây dựng: (1) PD kẹp gốc `kp = 500 N/m` tại `target = 2 mm` chỉ tạo tối đa `7 N` trên khối 32 mm bất kể trần lực, cần `kp_grip = max(500, 50*cap)` và `target = 0 mm` mới tận dụng được lực kẹp RS00 (giả định `60 N` ≈ 40% lực lý thuyết `150 N` ở `1,2 N·m` trên bán kính 8 mm); (2) `RRT-Connect` ban đầu đảo chiều đường đi ở vòng lặp lẻ khi hoán đổi cây, đã sửa bằng biến `swapped`; (3) chuyển tiếp từ `Q_OBSERVE` cần `_safe_move_duration` và `_safe_spline_duration` để không vượt giới hạn `CommandGuard` (`2,0 rad/s`, `10,0 rad/s²`).
+- Kết quả: `tests/test_real_scenarios.py` đạt **7/7**, toàn bộ `pytest -q` đạt **84/84** (49,70 s). Trên benchmark đối chứng có nhiễu (`realistic_default_profile`, 19 lượt), **13/19 lượt đạt**: `HAC DE` vượt trội ở T2 (`0,171` vs `2,886 mm`), T3 `1,5 kg` (đạt `0,91 mm` trong khi `PositionServo` rơi vật) và giảm RMSE khớp 5× ở T1/T4/T6; 6 lượt âm giải thích rõ giới hạn vật lý (`T3 2,5 kg` chạm trần `20 N·m`, `T3 1,5 kg` @ `8 N` trượt rơi, `T3 1,5 kg PositionServo` võng rơi, và `T5` có ma sát Coulomb không bù chỉ phủ `83,54%`/`61,34%` < `85%`).
+- Bằng chứng: [real_scenes.py](../b601/real_scenes.py), [real_scenarios.py](../b601/real_scenarios.py), [scenarios_t1_t7.json](../artifacts/real_tasks/scenarios_t1_t7.json), [fault_recovery.png](../artifacts/real_tasks/fault_recovery.png). Bước tiếp theo: M15 chạy ma trận Domain Randomization T8.
+
+## M15 · Ma trận Sim-to-Real Domain Randomization T8 · 2026-11-29
+
+- Mục tiêu: đo biên chịu đựng đồng thời của T1 (thị giác RGB-D) và T3 (tải 1,0 kg) dưới ma sát Coulomb khớp, sai lệch damping/mass, sai số ngoại tham số camera, ma sát vật `μ`, lệch tâm COM và jitter chu kỳ.
+- Lệnh: `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.task_runner --scenarios t8 --t8-cases 20 --out artifacts/real_tasks`.
+- Kết quả: T1 đạt **20/20** (sai số đặt `0,83–11,65 mm`); T3 `1,0 kg` đạt **16/20** (`0,11–1,93 mm` ở toàn bộ 10 ca quét biên đơn trục và 6/10 ca Monte Carlo). 4 ca thất bại (`mc_03/04/05/09`, stress `0,9–1,1`) phơi bày giới hạn vật lý thực: khi `payload_com_offset_m` ngẫu nhiên lớn hơn `~20 mm`, mômen xoắn lệch tâm làm vật lật trượt khỏi má kẹp song song hẹp dù lực kẹp 60 N đủ giữ tịnh tiến.
+- Bằng chứng: [domain_randomization.json](../artifacts/real_tasks/domain_randomization.json), [domain_randomization.png](../artifacts/real_tasks/domain_randomization.png). Bước tiếp theo: M16 tích hợp Control Studio, video showcase và hoàn tất kiểm toán cuối.
+
+
+## M16 · Control Studio, Video Đa Góc Nhìn & Kiểm Toán Cuối · 2026-11-29
+
+- Mục tiêu: tích hợp tab T1–T8 vào Control Studio, tạo video showcase kiểm chứng bằng giải mã khung hình, rà soát SHA-256 `FROZEN_FILES`, cấu hình an toàn mặc định và chạy lại toàn bộ `pytest -q`.
+- Lệnh & kết quả:
+  - Render video: `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl .venv/bin/python -m b601.render_real_tasks --out artifacts/real_tasks` -> [real_tasks_showcase.mp4](../artifacts/real_tasks/real_tasks_showcase.mp4) (`432/432` khung hình giải mã hợp lệ, `1280×560` @ 24 fps) và [video_verification.json](../artifacts/real_tasks/video_verification.json).
+  - Kiểm thử toàn bộ: `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q` -> **84 passed in 44.23s** (gồm 66 ca gốc + các ca hardening/virtual CAN/native observer/perception/real scenarios/UI mới).
+  - Xác nhận cấu hình an toàn mặc định (`profile="passive_only"`, mọi `verified=false`) và `FROZEN_FILES`/`locked.json`/`VLA/`/`models/upstream/` không bị chỉnh sửa qua `git status -s` và kiểm tra băm SHA-256.
+- Cập nhật hồ sơ kỹ thuật trong [HARDWARE.md](HARDWARE.md) và [PROGRESS.md](PROGRESS.md). Kết quả mô phỏng/Virtual CAN HIL chỉ dùng đánh giá trước khi lên bàn thử, không thay thế kiểm chứng phần cứng thật.
+
+## Kiểm tra bố cục phát hành · 2026-11-29
+
+Tạo bản sao tạm từ các tệp Git theo dõi và các tệp mới ngoài quy tắc ignore. Dùng môi trường Python đã cài và mô hình Seeed đã tải đúng revision. Biên dịch lại hai thư viện HAC từ C++ trong bản sao. Chạy `tests/test_upper_layer.py` và `tests/test_hac_optimize.py` đạt 16 ca. Demo Cartesian HAC DE tải 5 kg tái hiện TCP RMSE 1,257535 mm trong MuJoCo. Đối chiếu đích của các liên kết tới tệp và thư mục trên trang chính, mục lục và tài liệu. [Lệnh tái lập](guides/simulation.md).

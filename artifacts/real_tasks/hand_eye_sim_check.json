@@ -1,0 +1,34 @@
+{
+  "clean": {
+    "eye_in_hand_wrist": {
+      "num_samples": 14,
+      "fit_translation_rmse_mm": 4.438540176587082e-07,
+      "fit_rotation_rmse_deg": 8.640316134460916e-08,
+      "vs_true_translation_err_mm": 9.214812795075318e-07,
+      "vs_true_rotation_err_deg": 2.1939794444859508e-07
+    },
+    "eye_to_hand_overhead": {
+      "num_samples": 14,
+      "fit_translation_rmse_mm": 4.3739909096182515e-07,
+      "fit_rotation_rmse_deg": 8.642809764382194e-08,
+      "vs_true_translation_err_mm": 4.340300450267149e-05,
+      "vs_true_rotation_err_deg": 1.819256330367211e-07
+    }
+  },
+  "noisy": {
+    "eye_in_hand_wrist": {
+      "num_samples": 14,
+      "fit_translation_rmse_mm": 1.1830931213285139,
+      "fit_rotation_rmse_deg": 0.36057455275807787,
+      "vs_true_translation_err_mm": 0.9285574105536047,
+      "vs_true_rotation_err_deg": 0.2238604267977512
+    },
+    "eye_to_hand_overhead": {
+      "num_samples": 14,
+      "fit_translation_rmse_mm": 0.8672881975674106,
+      "fit_rotation_rmse_deg": 0.28292267976574964,
+      "vs_true_translation_err_mm": 0.7933299162168088,
+      "vs_true_rotation_err_deg": 0.06451966874065732
+    }
+  }
+}

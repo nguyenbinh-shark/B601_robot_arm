@@ -1,0 +1,9 @@
+{
+  "clean_overhead_errors_mm": {
+    "blue": 0.14452057972315763,
+    "yellow": 1.1076046583912713,
+    "red_fov_edge_mm": 20.414699349789167
+  },
+  "noisy_blue_overhead_err_mm": 1.2039439567804524,
+  "noisy_blue_wrist_refined_err_mm": 1.6059718014771034
+}

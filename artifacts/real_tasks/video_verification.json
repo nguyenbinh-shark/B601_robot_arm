@@ -1,0 +1,43 @@
+{
+  "video_path": "artifacts/real_tasks/real_tasks_showcase.mp4",
+  "width": 1280,
+  "height": 560,
+  "fps": 24,
+  "expected_frames": 432,
+  "decoded_frames": 432,
+  "frame_match": true,
+  "size_bytes": 1739317,
+  "sha256": "cfdb37d147edc54211f3e0915c363232b5d5246b63cf505a9f770bfba2d01f76",
+  "clips": [
+    {
+      "title": "T1 \u00b7 Vision-Guided Multi-Object Sorting (D435i + D405)",
+      "success": true,
+      "frames": 72
+    },
+    {
+      "title": "T2 \u00b7 Precision Stacking (Blue Block onto Red Cube)",
+      "success": true,
+      "frames": 72
+    },
+    {
+      "title": "T3 \u00b7 Heavy Payload 1.5 kg + Off-Center COM + Mass Observer",
+      "success": true,
+      "frames": 72
+    },
+    {
+      "title": "T4 \u00b7 Contact-Rich Peg-in-Hole (3 mm Clearance + contact_freeze)",
+      "success": true,
+      "frames": 72
+    },
+    {
+      "title": "T5 \u00b7 Tabletop Figure-8 Wiping (contact_freeze)",
+      "success": false,
+      "frames": 72
+    },
+    {
+      "title": "T6 \u00b7 Obstacle Avoidance (18 cm Wall, RRT-Connect)",
+      "success": true,
+      "frames": 72
+    }
+  ]
+}

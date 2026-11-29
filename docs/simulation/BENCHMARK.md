@@ -28,6 +28,6 @@ HAC kết hợp giảm 38,3% RMSE TCP trung bình so với HAC gốc. PD momen c
 
 HAC kết hợp mất 91/103/170 µs tại p50/p95/p99 trên máy chạy, gồm xác thực gói, động lực học danh nghĩa, suy luận và giới hạn momen. Thời gian này không gồm bước vật lý, truyền thông hoặc lịch hệ điều hành ngoài hàm điều khiển. HAC gốc có một cực đại 20,7 ms trong lần đo. Chưa đo deadline hoặc worst-case execution time trên đích nhúng.
 
-- [Báo cáo từng ca, gồm RMS theo khớp, trạng thái, bão hòa và thời gian tính](../artifacts/benchmark.json)
-- [Vết mô phỏng NPZ cho mọi ca và phương án](../artifacts/benchmark_traces.npz)
-- [Đồ thị theo thời gian](../artifacts/benchmark.png)
+- [Báo cáo từng ca, gồm RMS theo khớp, trạng thái, bão hòa và thời gian tính](../../artifacts/benchmark.json)
+- [Vết mô phỏng NPZ cho mọi ca và phương án](../../artifacts/benchmark_traces.npz)
+- [Đồ thị theo thời gian](../../artifacts/benchmark.png)

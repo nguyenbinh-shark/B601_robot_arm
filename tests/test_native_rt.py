@@ -136,3 +136,60 @@ def test_rt_loop_latency_under_budget():
 
     p99 = float(np.percentile(lat_us, 99))
     assert p99 < 2000.0
+
+
+def test_native_observer_variable_dt_and_contact_freeze():
+    damping = SIM_DAMPING
+    obs_ref = NativePayloadObserver(damping)
+    obs_var = NativePayloadObserver(damping)
+    nominal, unit = make_pinocchio_pair(damping=damping)
+
+    q = np.array([0.0, 1.05, 1.05, 0.0, 0.1, 0.0])
+    rng = np.random.default_rng(60112)
+    # 1) Exact parity when dt=0.004 and freeze=False.
+    for step in range(40):
+        true_payload = 0.0 if step < 12 else 2.2
+        q = q + 0.002 * np.sin(0.2 * step + np.arange(6))
+        dq = 0.4 * np.cos(0.15 * step + np.arange(6))
+        des_dq = dq + 0.01
+        m0, b0 = nominal.terms(q, dq, des_dq)
+        m1, b1 = unit.terms(q, dq, des_dq)
+        inc_m, inc_b = m1 - m0, b1 - b0
+        est_b = b0 - damping * des_dq
+        m_ref = obs_ref.update(dq, m0, est_b, inc_m, inc_b)
+        m_var = obs_var.update(dq, m0, est_b, inc_m, inc_b, dt=CONTROL_PERIOD, freeze=False)
+        assert abs(m_ref - m_var) < 1e-12
+        ddq_sim = 0.7 * np.sin(0.3 * step + np.arange(6))
+        applied = (b0 + true_payload * inc_b) + (m0 + true_payload * inc_m) @ ddq_sim
+        obs_ref.record_applied(applied)
+        obs_var.record_applied(applied)
+
+    # 2) Contact-freeze prevents 8 N external force from corrupting payload estimate (< 0.05 kg drift).
+    obs_frozen = NativePayloadObserver(damping)
+    obs_unfrozen = NativePayloadObserver(damping)
+    prev_dq = np.zeros(6)
+    max_frozen = 0.0
+    max_unfrozen = 0.0
+    for step in range(50):
+        in_contact = 15 <= step < 40
+        freeze_tick = 15 <= step <= 40
+        dt = float(rng.uniform(0.0032, 0.0052))
+        q = q + 0.0015 * np.cos(0.2 * step + np.arange(6))
+        dq = 0.25 * np.sin(0.2 * step + np.arange(6))
+        ddq = (dq - prev_dq) / dt if step > 0 else np.zeros(6)
+        prev_dq = dq.copy()
+        m0, b0 = nominal.terms(q, dq, dq)
+        m1, b1 = unit.terms(q, dq, dq)
+        inc_m, inc_b = m1 - m0, b1 - b0
+        est_b = b0 - damping * dq
+        obs_frozen.update(dq, m0, est_b, inc_m, inc_b, dt=dt, freeze=freeze_tick)
+        obs_unfrozen.update(dq, m0, est_b, inc_m, inc_b, dt=dt, freeze=False)
+        max_frozen = max(max_frozen, abs(obs_frozen.mass_kg))
+        max_unfrozen = max(max_unfrozen, obs_unfrozen.mass_kg)
+        contact_tau = (0.8 * inc_b) if in_contact else np.zeros(6)
+        applied = b0 + m0 @ ddq + contact_tau
+        obs_frozen.record_applied(applied)
+        obs_unfrozen.record_applied(applied)
+
+    assert max_frozen < 0.05
+    assert max_unfrozen > 0.30

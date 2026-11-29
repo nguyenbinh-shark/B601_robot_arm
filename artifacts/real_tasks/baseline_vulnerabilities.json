@@ -1,0 +1,126 @@
+{
+  "timestamp_utc": "2026-11-28T23:50:13Z",
+  "summary": {
+    "total_checks": 7,
+    "p0_vulnerable_count": 5,
+    "p1_vulnerable_count": 2,
+    "p0_vulnerable_ids": [
+      "P0-1_can_watchdog_bypass",
+      "P0-2_gripper_tx_missing",
+      "P0-3_enable_stop_and_thread_guard",
+      "P0-4_low_energy_damped_hold_drop",
+      "P0-5_loopback_sign_zero_and_tx_bypass"
+    ],
+    "p1_vulnerable_ids": [
+      "P1-1_gripper_stroke_and_friction",
+      "P1-2_observer_contact_and_friction"
+    ]
+  },
+  "checks": [
+    {
+      "id": "P0-1_can_watchdog_bypass",
+      "severity": "P0",
+      "reproduced_vulnerable": true,
+      "metrics": {
+        "j3_online_after_60ms_drop": true,
+        "soft_stopped_triggered": false,
+        "detect_latency_ms": null,
+        "tx_frames_emitted_during_outage": 150
+      },
+      "details": "CAN feedback drop on J3 for 60 ms should clear online flag and latch damped_hold within 20 ms."
+    },
+    {
+      "id": "P0-2_gripper_tx_missing",
+      "severity": "P0",
+      "reproduced_vulnerable": true,
+      "metrics": {
+        "gripper_mit_tx_frames": 0,
+        "total_tx_frames": 18,
+        "gripper_config_persisted_in_json": false
+      },
+      "details": "Motor ID 7 gripper must receive MIT frames when active+verified and persist config in b601_rs_bringup.json."
+    },
+    {
+      "id": "P0-3_enable_stop_and_thread_guard",
+      "severity": "P0",
+      "reproduced_vulnerable": true,
+      "metrics": {
+        "unlock_ok": true,
+        "enable_frames_sent_ids": [],
+        "stop_frames_sent_ids": [],
+        "tau_prev_cmd_norm_at_unlock": 0.0,
+        "expected_gravity_norm_nm": 7.6850264503990315,
+        "control_thread_survived_exception": false
+      },
+      "details": "Profile unlock/lock must emit ENABLE/STOP, initialize _tau_prev_cmd at gravity, and survive exceptions."
+    },
+    {
+      "id": "P0-4_low_energy_damped_hold_drop",
+      "severity": "P0",
+      "reproduced_vulnerable": true,
+      "metrics": {
+        "pose_rad": [
+          0.0,
+          0.25,
+          0.25,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.8708,
+          6.9806,
+          1.8773,
+          -0.0,
+          -0.0252
+        ],
+        "damped_hold_nm": [
+          0.0,
+          0.8708,
+          5.5,
+          1.8773,
+          -0.0,
+          -0.0252
+        ],
+        "max_gravity_shortfall_nm": 1.480621977692854
+      },
+      "details": "Under LOW_ENERGY_HAC, damped_hold must support static gravity without dropping the arm."
+    },
+    {
+      "id": "P0-5_loopback_sign_zero_and_tx_bypass",
+      "severity": "P0",
+      "reproduced_vulnerable": true,
+      "metrics": {
+        "max_q_error_with_sign_offset_rad": 1.9498341209066363,
+        "tx_frames_logged_on_bus": 0,
+        "has_virtual_can_plant": false,
+        "unlock_ok": true
+      },
+      "details": "HW_LOOPBACK must enforce sign/zero_offset_rad on both motor TX and RX and log real CAN frames."
+    },
+    {
+      "id": "P1-1_gripper_stroke_and_friction",
+      "severity": "P1",
+      "reproduced_vulnerable": true,
+      "metrics": {
+        "pick_place_open_mm": 33.0,
+        "hw_commanded_open_mm": 24.999666364807993,
+        "stroke_clipped_mm": 8.000333635192009,
+        "0_5kg_mu_0_35_8N_lift_mm": 80.58849650437608,
+        "slipped_under_8N_cap": false
+      },
+      "details": "Demonstrates 25 vs 33 mm gripper cap mismatch and 0.5 kg slip under realistic mu=0.35 with 8 N cap."
+    },
+    {
+      "id": "P1-2_observer_contact_and_friction",
+      "severity": "P1",
+      "reproduced_vulnerable": true,
+      "metrics": {
+        "phantom_mass_under_8N_contact_kg": 0.8194140805180394,
+        "phantom_mass_under_0_35Nm_coulomb_kg": 0.01138277591826188
+      },
+      "details": "Ungated PayloadObserver mistakes external contact force and unmodeled Coulomb friction for payload mass."
+    }
+  ]
+}

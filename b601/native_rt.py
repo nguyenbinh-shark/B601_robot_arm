@@ -33,6 +33,8 @@ class B601ObserverState(ctypes.Structure):
         ("has_applied", ctypes.c_int),
         ("head", ctypes.c_int),
         ("count", ctypes.c_int),
+        ("history_dt", ctypes.c_double * 32),
+        ("total_dt", ctypes.c_double),
     ]
 
 
@@ -66,6 +68,13 @@ class NativeRtCore:
         self._observer_update = self.library.b601_observer_update
         self._observer_update.argtypes = (state_ptr, f64_1d, f64_1d, f64_1d, f64_1d, f64_1d, dbl_ptr, dbl_ptr)
         self._observer_update.restype = ctypes.c_double
+
+        self._observer_update_dt = self.library.b601_observer_update_dt
+        self._observer_update_dt.argtypes = (
+            state_ptr, f64_1d, f64_1d, f64_1d, f64_1d, f64_1d,
+            ctypes.c_double, ctypes.c_int, dbl_ptr, dbl_ptr,
+        )
+        self._observer_update_dt.restype = ctypes.c_double
 
         self._clamp_torque = self.library.b601_clamp_torque
         self._clamp_torque.argtypes = (
@@ -136,16 +145,30 @@ class NativePayloadObserver:
             raise ValueError("expected 6-element applied torque")
         self.core._observer_record_applied(ctypes.byref(self._state), arr)
 
-    def update(self, dq, mass, bias, increment_mass, increment_bias):
+    def update(self, dq, mass, bias, increment_mass, increment_bias, *, dt=None, freeze=False):
         raw = ctypes.c_double()
         norm = ctypes.c_double()
-        return float(self.core._observer_update(
+        if dt is None and not freeze:
+            return float(self.core._observer_update(
+                ctypes.byref(self._state),
+                np.ascontiguousarray(dq, dtype=np.float64),
+                np.ascontiguousarray(mass, dtype=np.float64),
+                np.ascontiguousarray(bias, dtype=np.float64),
+                np.ascontiguousarray(increment_mass, dtype=np.float64),
+                np.ascontiguousarray(increment_bias, dtype=np.float64),
+                ctypes.byref(raw),
+                ctypes.byref(norm),
+            ))
+        dt_val = 0.004 if dt is None else float(dt)
+        return float(self.core._observer_update_dt(
             ctypes.byref(self._state),
             np.ascontiguousarray(dq, dtype=np.float64),
             np.ascontiguousarray(mass, dtype=np.float64),
             np.ascontiguousarray(bias, dtype=np.float64),
             np.ascontiguousarray(increment_mass, dtype=np.float64),
             np.ascontiguousarray(increment_bias, dtype=np.float64),
+            dt_val,
+            1 if freeze else 0,
             ctypes.byref(raw),
             ctypes.byref(norm),
         ))
@@ -171,12 +194,20 @@ class NativeRefinedHac:
         self._tau_dom = np.ascontiguousarray(TORQUE_DOMAIN, dtype=np.float64)
 
         self.unit = unit_dynamics
+        self.contact_freeze = False
+        self.observer_dt_s = None
         if self.unit is None:
             self.observer = None
         else:
             if damping is None:
                 damping = getattr(self.unit, "damping", np.zeros(6, dtype=np.float64))
             self.observer = NativePayloadObserver(damping, core=self.core)
+
+    def set_contact_freeze(self, enabled: bool) -> None:
+        self.contact_freeze = bool(enabled)
+
+    def set_dt(self, dt_s: float | None) -> None:
+        self.observer_dt_s = None if dt_s is None else float(dt_s)
 
     def correction(self, error, rate):
         return self.core.hac_de_infer(
@@ -190,7 +221,10 @@ class NativeRefinedHac:
             unit_mass, unit_bias = self.unit.terms(q, dq, ref.dq_d)
             increment_mass, increment_bias = unit_mass - mass, unit_bias - bias
             estimator_bias = bias - self.observer.damping * ref.dq_d
-            estimated = self.observer.update(dq, mass, estimator_bias, increment_mass, increment_bias)
+            estimated = self.observer.update(
+                dq, mass, estimator_bias, increment_mass, increment_bias,
+                dt=self.observer_dt_s, freeze=self.contact_freeze,
+            )
             feedforward = feedforward + estimated * (increment_bias + increment_mass @ ref.ddq_d)
         return feedforward + self.correction(ref.q_d - q, ref.dq_d - dq)
 

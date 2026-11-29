@@ -27,6 +27,7 @@ from .desktop_panels import (
     HardwareDiagnosticsTab,
     LogDrawer,
     MultiCameraView,
+    RealTasksTab,
     TopModeBar,
 )
 from .desktop_plots import DEMO, LIVE, JointPlots
@@ -170,6 +171,13 @@ class Desktop:
             on_log=self.log_event,
         )
         self.tabs.add(self.cam_cal, text="Camera & Tay–Mắt")
+
+        self.real_tasks = RealTasksTab(
+            self.tabs,
+            on_run=self.run_real_task,
+            on_log=self.log_event,
+        )
+        self.tabs.add(self.real_tasks, text="Kịch bản Thực tế")
         self.tabs.bind("<<NotebookTabChanged>>", self.view_changed)
 
         # Right control dock
@@ -682,6 +690,17 @@ class Desktop:
                 pass
         self.start("demo", cmd, f"Đang chạy demo [{backend}] ({trajectory})")
 
+    def run_real_task(self, scenarios: str, controllers: str, perturb: bool) -> None:
+        cmd = [
+            sys.executable, "-m", "b601.task_runner",
+            "--scenarios", scenarios,
+            "--controllers", controllers,
+            "--out", str(ROOT / "artifacts" / "real_tasks"),
+        ]
+        if not perturb:
+            cmd.append("--no-perturb")
+        self.start("real-tasks", cmd, f"Đang chạy kịch bản [{scenarios}] ({controllers})")
+
     def open_ros(self) -> None:
         if not isinstance(self.active_session, MuJoCoSimSession):
             self.switch_mode(SessionMode.MUJOCO_SIM)
@@ -731,6 +750,8 @@ class Desktop:
                 self.plots.select_demo()
                 self.tabs.select(self.plots)
                 self.plots.draw()
+        if kind == "real-tasks" and not stopped:
+            self.real_tasks.refresh_summary()
         if self.log_path is not None and self.log_path.is_file() and kind not in ("ros", "docker-build"):
             tail = self.log_path.read_text(encoding="utf-8", errors="replace")[-1200:].strip()
             if tail:

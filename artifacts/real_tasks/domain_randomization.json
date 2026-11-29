@@ -1,0 +1,1049 @@
+{
+  "timestamp_utc": "2026-11-29T00:21:26Z",
+  "total_configs": 20,
+  "t1_pass_count": 20,
+  "t3_pass_count": 16,
+  "plot": "artifacts/real_tasks/domain_randomization.png",
+  "rows": [
+    {
+      "case": "nominal_clean",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 800,
+        "coulomb_friction_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.65,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 3.2645457769462642,
+      "t1_peak_rated": 0.836443238275002,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.5464733845246704,
+      "t3_observer_carry_kg": 1.1271675363216362,
+      "t3_peak_rated": 1.3082224938771096
+    },
+    {
+      "case": "coulomb_0.15",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 801,
+        "coulomb_friction_nm": [
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.15
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.6,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 3.2696956637996855,
+      "t1_peak_rated": 0.8504689988998446,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.26743784831289735,
+      "t3_observer_carry_kg": 1.1184984195162984,
+      "t3_peak_rated": 1.3281790505299595
+    },
+    {
+      "case": "coulomb_0.30",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 802,
+        "coulomb_friction_nm": [
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.6,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 0.8312659088810493,
+      "t1_peak_rated": 0.8635604452961197,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.10658501489206752,
+      "t3_observer_carry_kg": 1.1032518636802837,
+      "t3_peak_rated": 1.346612264036493
+    },
+    {
+      "case": "coulomb_0.45",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 803,
+        "coulomb_friction_nm": [
+          0.45,
+          0.45,
+          0.45,
+          0.45,
+          0.45,
+          0.45
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.6,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 4.575918557131932,
+      "t1_peak_rated": 0.8758242285311123,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 1.1729423041344345,
+      "t3_observer_carry_kg": 1.0920543364769195,
+      "t3_peak_rated": 1.3568237561643188
+    },
+    {
+      "case": "mu_low_0.35",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 804,
+        "coulomb_friction_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.35,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 6.118299334903941,
+      "t1_peak_rated": 0.8364382933294121,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.18696953809338043,
+      "t3_observer_carry_kg": 1.1260672617651613,
+      "t3_peak_rated": 1.2889043995981782
+    },
+    {
+      "case": "mu_med_0.50",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 805,
+        "coulomb_friction_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.5,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 2.918639239987272,
+      "t1_peak_rated": 0.8364448109430902,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.4698743889534198,
+      "t3_observer_carry_kg": 1.1266439972539095,
+      "t3_peak_rated": 1.30341655431696
+    },
+    {
+      "case": "cam_err_2mm_0.5deg",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 806,
+        "coulomb_friction_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.6,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.002,
+        "camera_extrinsic_rot_err_deg": 0.5,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 4.052079241297263,
+      "t1_peak_rated": 0.8364938944989337,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.39974770383188973,
+      "t3_observer_carry_kg": 1.1265029294594637,
+      "t3_peak_rated": 1.3090449635542147
+    },
+    {
+      "case": "cam_err_4mm_1.0deg",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 807,
+        "coulomb_friction_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.6,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.004,
+        "camera_extrinsic_rot_err_deg": 1.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 10.899000027369764,
+      "t1_peak_rated": 0.8364848469050195,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.39974770383188973,
+      "t3_observer_carry_kg": 1.1265029294594637,
+      "t3_peak_rated": 1.3090449635542147
+    },
+    {
+      "case": "jitter_1.5ms",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 808,
+        "coulomb_friction_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "damping_scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.0,
+        "object_friction": 0.6,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 1.5,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 3.6298080190365587,
+      "t1_peak_rated": 0.8363015318175461,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.34980235236958473,
+      "t3_observer_carry_kg": 1.1269927702320075,
+      "t3_peak_rated": 1.3189072201120757
+    },
+    {
+      "case": "damping_mass_mismatch",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 809,
+        "coulomb_friction_nm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "damping_scale": [
+          0.65,
+          0.65,
+          0.65,
+          0.65,
+          0.65,
+          0.65
+        ],
+        "rotor_armature": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "link_mass_scale": 1.1,
+        "object_friction": 0.6,
+        "payload_com_offset_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sensor_q_noise_rad": 0.0,
+        "sensor_dq_noise_rad_s": 0.0,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.0,
+        "camera_extrinsic_pos_err_m": 0.0,
+        "camera_extrinsic_rot_err_deg": 0.0,
+        "depth_noise_scale": 1.0
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 7.568857081104286,
+      "t1_peak_rated": 0.9143534314597357,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.4438737961676476,
+      "t3_observer_carry_kg": 1.2379946081668094,
+      "t3_peak_rated": 1.3815904236273493
+    },
+    {
+      "case": "mc_00_s0.6",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 810,
+        "coulomb_friction_nm": [
+          0.08665012840820666,
+          0.07251314090935643,
+          0.11223957812599386,
+          0.033116158846855426,
+          0.11898407536830044,
+          0.07349121914534693
+        ],
+        "damping_scale": [
+          0.8752545639310619,
+          0.8204673523236053,
+          0.8757719590241897,
+          0.9513821145192909,
+          0.9631422286303433,
+          0.7961865920817657
+        ],
+        "rotor_armature": [
+          0.0070694873085843405,
+          0.006408924584990228,
+          0.006595544702512935,
+          0.0010533101567677615,
+          0.0024340612858071856,
+          0.0021917766001710213
+        ],
+        "link_mass_scale": 1.0036150417514542,
+        "object_friction": 0.6035293619566614,
+        "payload_com_offset_m": [
+          0.00467803493318656,
+          -0.009717272448438837,
+          -0.007757195506023349
+        ],
+        "sensor_q_noise_rad": 0.00031590761821195996,
+        "sensor_dq_noise_rad_s": 0.010762032355106728,
+        "can_delay_ticks": 1,
+        "loop_jitter_ms": 0.757281212877716,
+        "camera_extrinsic_pos_err_m": 0.0013413103504730176,
+        "camera_extrinsic_rot_err_deg": 0.28586262276786395,
+        "depth_noise_scale": 0.8191438301987088
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 2.993354492498079,
+      "t1_peak_rated": 0.8469659138920616,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 1.0316085900701024,
+      "t3_observer_carry_kg": 1.149347192374233,
+      "t3_peak_rated": 1.3489528086940323
+    },
+    {
+      "case": "mc_01_s0.7",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 811,
+        "coulomb_friction_nm": [
+          0.17137074491576892,
+          0.13863644523117852,
+          0.0601827315182473,
+          0.2063099345732431,
+          0.1292155837381586,
+          0.028643527878547476
+        ],
+        "damping_scale": [
+          0.7974552762674466,
+          1.0210806897510434,
+          0.9813506118888576,
+          1.1080553293159807,
+          0.9896161124778633,
+          0.9055797816875988
+        ],
+        "rotor_armature": [
+          0.007404347817198058,
+          0.005662114498559018,
+          0.008245192309630691,
+          0.00288241243626679,
+          0.0019507086277684373,
+          0.0034587903894696156
+        ],
+        "link_mass_scale": 0.9462630048537378,
+        "object_friction": 0.8368323230084107,
+        "payload_com_offset_m": [
+          -0.003573174654847683,
+          0.008417079755112758,
+          0.01062621925358027
+        ],
+        "sensor_q_noise_rad": 0.00039563758864587267,
+        "sensor_dq_noise_rad_s": 0.010452976396329076,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.7501313173295445,
+        "camera_extrinsic_pos_err_m": 0.0012183475618779012,
+        "camera_extrinsic_rot_err_deg": 0.13910193478936506,
+        "depth_noise_scale": 0.5791944844093918
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 3.225502557797148,
+      "t1_peak_rated": 0.8129946297956785,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.37236020827483624,
+      "t3_observer_carry_kg": 1.0437128451456736,
+      "t3_peak_rated": 1.2679983321073467
+    },
+    {
+      "case": "mc_02_s0.8",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 812,
+        "coulomb_friction_nm": [
+          0.15287399142152452,
+          0.10429119543838625,
+          0.16789556127209276,
+          0.18376643746311158,
+          0.11822774903570693,
+          0.06223302999049252
+        ],
+        "damping_scale": [
+          1.196413655679807,
+          0.8211965869714014,
+          1.1350582264421798,
+          0.7857350536767737,
+          1.243524648276028,
+          1.1415221854203856
+        ],
+        "rotor_armature": [
+          0.007703910234224848,
+          0.009274112553448264,
+          0.0066401992583594825,
+          0.0012519283306943918,
+          0.0038086831410724686,
+          0.003564904609492092
+        ],
+        "link_mass_scale": 0.9834088095936896,
+        "object_friction": 0.5275519737370682,
+        "payload_com_offset_m": [
+          0.006816441197108333,
+          -0.0026281990363799697,
+          -0.01233874045004223
+        ],
+        "sensor_q_noise_rad": 0.0002498915588845643,
+        "sensor_dq_noise_rad_s": 0.00916556063175963,
+        "can_delay_ticks": 2,
+        "loop_jitter_ms": 0.8073996606714264,
+        "camera_extrinsic_pos_err_m": 0.001335167657192465,
+        "camera_extrinsic_rot_err_deg": 0.18448255813229789,
+        "depth_noise_scale": 0.6555513309301106
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 7.856773482765964,
+      "t1_peak_rated": 0.8374689959989051,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 0.4328335596755703,
+      "t3_observer_carry_kg": 1.128619766397705,
+      "t3_peak_rated": 1.3386258706256933
+    },
+    {
+      "case": "mc_03_s0.9",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 813,
+        "coulomb_friction_nm": [
+          0.10043490418419959,
+          0.15565086436788508,
+          0.05702365476167423,
+          0.11134514066415487,
+          0.242196833295663,
+          0.059589586324833355
+        ],
+        "damping_scale": [
+          1.2691523689566369,
+          1.0582759035269211,
+          1.0326971263536575,
+          0.7715353613977427,
+          0.9969585618884516,
+          1.0501358262111191
+        ],
+        "rotor_armature": [
+          0.009571793330821792,
+          0.009861010239375446,
+          0.0045570109307485895,
+          0.0032113107959031353,
+          0.0018088780323929376,
+          0.004152905792344709
+        ],
+        "link_mass_scale": 0.9691115677596157,
+        "object_friction": 0.5655051415527375,
+        "payload_com_offset_m": [
+          -0.010743520218791321,
+          -0.020079576093057928,
+          0.0020926134861690357
+        ],
+        "sensor_q_noise_rad": 0.0007766190185848685,
+        "sensor_dq_noise_rad_s": 0.013246498987980613,
+        "can_delay_ticks": 2,
+        "loop_jitter_ms": 1.0796486173434763,
+        "camera_extrinsic_pos_err_m": 0.001774256285520693,
+        "camera_extrinsic_rot_err_deg": 0.37727000141436495,
+        "depth_noise_scale": 1.040499075418845
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 11.647719704709573,
+      "t1_peak_rated": 0.8324463803129869,
+      "t3_1kg_success": false,
+      "t3_place_err_mm": 136.79474383635886,
+      "t3_observer_carry_kg": 0.0,
+      "t3_peak_rated": 0.7259736682972993
+    },
+    {
+      "case": "mc_04_s1.0",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 814,
+        "coulomb_friction_nm": [
+          0.17371063530966888,
+          0.06739473342448828,
+          0.19106409388067278,
+          0.12523924176518375,
+          0.07930783328950945,
+          0.284571348921843
+        ],
+        "damping_scale": [
+          0.7738146110063051,
+          0.8654161317886069,
+          0.7684469719228932,
+          0.902083130731401,
+          1.306005829482686,
+          0.9917290367106649
+        ],
+        "rotor_armature": [
+          0.003839202479580612,
+          0.0030766271662589547,
+          0.006774042552028006,
+          0.0012782097421989106,
+          0.004319120706746124,
+          0.0022256452842715595
+        ],
+        "link_mass_scale": 1.030308486753703,
+        "object_friction": 0.5890998004539156,
+        "payload_com_offset_m": [
+          0.0015653113393707015,
+          0.017813344660216474,
+          0.0017882249995285933
+        ],
+        "sensor_q_noise_rad": 0.0005039006126791431,
+        "sensor_dq_noise_rad_s": 0.009013049324236456,
+        "can_delay_ticks": 2,
+        "loop_jitter_ms": 0.9995319203750523,
+        "camera_extrinsic_pos_err_m": 0.0013783524244639332,
+        "camera_extrinsic_rot_err_deg": 0.1742324802175987,
+        "depth_noise_scale": 0.7921068343255051
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 4.377631842736293,
+      "t1_peak_rated": 0.8647869614766958,
+      "t3_1kg_success": false,
+      "t3_place_err_mm": 205.50638154029272,
+      "t3_observer_carry_kg": 0.03621172621340932,
+      "t3_peak_rated": 0.7711963414490345
+    },
+    {
+      "case": "mc_05_s1.1",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 815,
+        "coulomb_friction_nm": [
+          0.22697498165063484,
+          0.3243424907346217,
+          0.2629128192485391,
+          0.28789959855853586,
+          0.2910759911240656,
+          0.2084330316663005
+        ],
+        "damping_scale": [
+          0.6598751962974626,
+          0.8964573230060338,
+          1.346650582697159,
+          1.371140380806382,
+          1.3525107690444909,
+          0.9801412460624628
+        ],
+        "rotor_armature": [
+          0.008367658735199124,
+          0.010972948115281222,
+          0.012833696980226402,
+          0.004215195023144292,
+          0.004928034655592853,
+          0.0017538097107540212
+        ],
+        "link_mass_scale": 1.0625720993368546,
+        "object_friction": 0.4647118446377367,
+        "payload_com_offset_m": [
+          0.02578677618883104,
+          -0.0028043112198491496,
+          0.008670528949906497
+        ],
+        "sensor_q_noise_rad": 0.00034529253494304047,
+        "sensor_dq_noise_rad_s": 0.008406397788275356,
+        "can_delay_ticks": 2,
+        "loop_jitter_ms": 0.9725901483659778,
+        "camera_extrinsic_pos_err_m": 0.0006264751321295003,
+        "camera_extrinsic_rot_err_deg": 0.5605422098810845,
+        "depth_noise_scale": 1.380238425975125
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 11.382231026651805,
+      "t1_peak_rated": 0.9119831115174446,
+      "t3_1kg_success": false,
+      "t3_place_err_mm": 46.009173251560654,
+      "t3_observer_carry_kg": 1.2790655579551689,
+      "t3_peak_rated": 1.4256105872400249
+    },
+    {
+      "case": "mc_06_s0.6",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 816,
+        "coulomb_friction_nm": [
+          0.13489265977943374,
+          0.10401298788595273,
+          0.09088121151384271,
+          0.10288206421052842,
+          0.11413942643850547,
+          0.05789780096313313
+        ],
+        "damping_scale": [
+          0.8210001485711843,
+          0.8135737178045664,
+          1.0209757928731304,
+          0.8125781090688206,
+          1.0412179611458638,
+          0.856781025342097
+        ],
+        "rotor_armature": [
+          0.004263397952195346,
+          0.005704311390403896,
+          0.004431794208726979,
+          0.002939802873345523,
+          0.0014401632871398728,
+          0.0010267051845745953
+        ],
+        "link_mass_scale": 0.9578979314399794,
+        "object_friction": 0.6301235221391029,
+        "payload_com_offset_m": [
+          -0.0003011288096374104,
+          -0.011108301838092891,
+          0.002032146927417839
+        ],
+        "sensor_q_noise_rad": 0.0004122156392154362,
+        "sensor_dq_noise_rad_s": 0.010209676017914258,
+        "can_delay_ticks": 1,
+        "loop_jitter_ms": 0.5263093301992716,
+        "camera_extrinsic_pos_err_m": 0.0007818402647208878,
+        "camera_extrinsic_rot_err_deg": 0.20214835670558165,
+        "depth_noise_scale": 0.774758387997847
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 1.8334899339513435,
+      "t1_peak_rated": 0.8184440039194069,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 1.3548749083446403,
+      "t3_observer_carry_kg": 1.0717578269237977,
+      "t3_peak_rated": 1.299637640071504
+    },
+    {
+      "case": "mc_07_s0.7",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 817,
+        "coulomb_friction_nm": [
+          0.03762826098942182,
+          0.1672571832998056,
+          0.14060543603624776,
+          0.05904739074375703,
+          0.14556612432546112,
+          0.1643197492845458
+        ],
+        "damping_scale": [
+          1.1222140907232299,
+          0.9868434522010204,
+          0.9810101435898289,
+          1.1768449008832613,
+          0.9622497859536736,
+          0.9553520942658078
+        ],
+        "rotor_armature": [
+          0.005028644915853772,
+          0.004824049907801452,
+          0.006378399497126262,
+          0.002801799632573733,
+          0.0018232109670386514,
+          0.0017931132118272496
+        ],
+        "link_mass_scale": 0.9490454570626966,
+        "object_friction": 0.7638983714580216,
+        "payload_com_offset_m": [
+          -0.01154820361897196,
+          -8.171666644433279e-05,
+          -0.01636587005533226
+        ],
+        "sensor_q_noise_rad": 0.000344777257838829,
+        "sensor_dq_noise_rad_s": 0.010280375540067504,
+        "can_delay_ticks": 1,
+        "loop_jitter_ms": 0.3013910247330916,
+        "camera_extrinsic_pos_err_m": 0.0011138712450343602,
+        "camera_extrinsic_rot_err_deg": 0.2274470876284355,
+        "depth_noise_scale": 0.6609653488201668
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 1.7934668410929817,
+      "t1_peak_rated": 0.8184664430280605,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 1.932723346760616,
+      "t3_observer_carry_kg": 1.0275625601072278,
+      "t3_peak_rated": 1.2899967665784766
+    },
+    {
+      "case": "mc_08_s0.8",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 818,
+        "coulomb_friction_nm": [
+          0.03813997631289519,
+          0.06391417253419662,
+          0.07606574839790814,
+          0.21006328910206307,
+          0.14907449323905306,
+          0.20111004450340603
+        ],
+        "damping_scale": [
+          1.0880300950439041,
+          0.8812269654799771,
+          0.9497000531249187,
+          1.1752040907299635,
+          0.7539681861081928,
+          1.122841692250749
+        ],
+        "rotor_armature": [
+          0.007930319924787921,
+          0.003498056680784285,
+          0.007364541922084899,
+          0.003805256365494455,
+          0.002495055865494385,
+          0.0034682528211802946
+        ],
+        "link_mass_scale": 0.9864528718274256,
+        "object_friction": 0.6461455422556313,
+        "payload_com_offset_m": [
+          0.019647607422975624,
+          -0.007555202255405598,
+          -0.009409201681483738
+        ],
+        "sensor_q_noise_rad": 0.0007068301950424126,
+        "sensor_dq_noise_rad_s": 0.009874311990363694,
+        "can_delay_ticks": 1,
+        "loop_jitter_ms": 0.6686521180765969,
+        "camera_extrinsic_pos_err_m": 0.0005718076379575993,
+        "camera_extrinsic_rot_err_deg": 0.2736739670498706,
+        "depth_noise_scale": 0.5080193393210747
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 7.739674692600388,
+      "t1_peak_rated": 0.8363858129192717,
+      "t3_1kg_success": true,
+      "t3_place_err_mm": 1.4893437672037986,
+      "t3_observer_carry_kg": 1.1745307128426585,
+      "t3_peak_rated": 1.3401046855918153
+    },
+    {
+      "case": "mc_09_s0.9",
+      "controller": "hac_de",
+      "profile": {
+        "seed": 819,
+        "coulomb_friction_nm": [
+          0.10020706235938108,
+          0.1875741869648116,
+          0.14452487508045186,
+          0.2279408702287693,
+          0.22424345649491914,
+          0.054062814350140834
+        ],
+        "damping_scale": [
+          1.0772335800769781,
+          0.942004085995909,
+          1.197165993682807,
+          0.9706652553016637,
+          0.931816183404684,
+          1.2929146299909062
+        ],
+        "rotor_armature": [
+          0.004065053562074681,
+          0.008986938644657695,
+          0.009137283480961374,
+          0.003418732346452943,
+          0.001962087841035282,
+          0.0026592522183927214
+        ],
+        "link_mass_scale": 1.0049010508383025,
+        "object_friction": 0.8370872297063388,
+        "payload_com_offset_m": [
+          0.0002514059561908692,
+          0.017340512398540408,
+          0.01778342728467301
+        ],
+        "sensor_q_noise_rad": 0.00041208769941995945,
+        "sensor_dq_noise_rad_s": 0.008091536232480219,
+        "can_delay_ticks": 0,
+        "loop_jitter_ms": 0.7384677060199203,
+        "camera_extrinsic_pos_err_m": 0.0006429366957009773,
+        "camera_extrinsic_rot_err_deg": 0.4182471647530662,
+        "depth_noise_scale": 0.7622480615510216
+      },
+      "t1_success": true,
+      "t1_place_max_mm": 3.590556445640426,
+      "t1_peak_rated": 0.8568151128447267,
+      "t3_1kg_success": false,
+      "t3_place_err_mm": 207.51180975285948,
+      "t3_observer_carry_kg": 0.0009444876572825885,
+      "t3_peak_rated": 0.755999274266086
+    }
+  ]
+}

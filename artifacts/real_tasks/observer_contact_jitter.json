@@ -1,0 +1,6 @@
+{
+  "ungated_max_phantom_kg": 0.8181201258846766,
+  "gated_jitter_max_phantom_kg": 0.02327445944763542,
+  "gated_coulomb_jitter_max_phantom_kg": 0.08948139032245948,
+  "plot": "artifacts/real_tasks/contact_observer.png"
+}

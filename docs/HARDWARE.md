@@ -60,7 +60,7 @@ Lần kiểm tra trong phiên này không thấy giao diện SocketCAN kiểu CA
    ```
    Kiểm tra đủ ID 1–6 (và ID 7 nếu nối kẹp), không có error frame, không có bit lỗi motor, tải bus thực tế và khoảng trễ giữa các khung cùng khớp.
 3. **Kiểm tra chiều dấu & gốc (`sign-check`):**
-   Trong lúc chưa cấp lực, xoay tay từng khớp theo chiều dương URDF (xem [MODEL.md](MODEL.md)), ghi capture và đối chiếu:
+   Trong lúc chưa cấp lực, xoay tay từng khớp theo chiều dương URDF (xem [MODEL.md](simulation/MODEL.md)), ghi capture và đối chiếu:
    ```sh
    rtk .venv/bin/python -m b601.hw_probe sign-check --capture artifacts/hardware/passive_capture.jsonl
    ```
@@ -93,3 +93,19 @@ Chỉ chuyển khỏi `passive_only` khi đạt đủ toàn bộ điều kiện 
   rtk .venv/bin/python -m b601.hw_camera_probe calibrate-hand-eye --samples <samples.json> --role wrist_camera --write
   ```
 - **Phần còn chờ khi cắm phần cứng:** truyền thiết bị USB và `ros-jazzy-realsense2-camera` vào [Dockerfile](../ros2/Dockerfile) nếu cần stream trực tiếp hai camera thật vào RViz/MoveIt, cùng log ảnh và mẫu hiệu chuẩn tay–mắt trên tay máy thật.
+
+## Cập nhật kiểm toán an toàn HIL & Biên vận hành Sim-to-Real (M10–M16)
+
+Các cơ chế an toàn sau đã được vá và xác minh qua `VirtualCanPlant` HIL ([virtual_can_plant.py](../b601/virtual_can_plant.py), [post_fix_vulnerabilities.json](../artifacts/real_tasks/post_fix_vulnerabilities.json)), nhưng **chỉ chứng minh phần mềm trong mô phỏng/HIL** và không thay thế bước kiểm tra trên phần cứng thật:
+
+- **Watchdog CAN từng khớp (`12 ms`):** `HardwareSession` kiểm tra tuổi khung RX thật của từng ID 1–6; mất gói trên bất kỳ khớp nào > 12 ms sẽ hạ cờ `online`, ghi `can_timeout` và khóa `damped_hold` (phát hiện `12,5–16,0 ms` trong HIL).
+- **Vòng đời `ENABLE` / `STOP` & giữ trọng lực khi `damped_hold`:** Mở khóa profile gửi Type 3 `ENABLE` tới đủ ID 1–6 (và ID 7 nếu `gripper.verified=true`); quay về `passive_only` gửi Type 4 `STOP`. Nhánh `damped_hold` dùng riêng `damped_hold_torque_limit_nm` (= định mức `11/5 N·m`) có giới hạn slew, tránh sụt tay khi kích hoạt từ `low_energy_hac`.
+- **Xác minh kẹp ID 7 trước khi gắp thật:** Đo thước kẹp hành trình tối đa mỗi ngón thật (cấu hình mặc định khóa an toàn `max_opening_per_finger_m = 0,025 m`, `verified = false` trong [b601_rs_bringup.json](../configs/b601_rs_bringup.json)), kiểm tra `sign`/`zero_offset_rad` của ID 7 bằng tay trước khi đặt `gripper.verified = true`.
+- **Cổng `contact_freeze` cho `PayloadObserver`:** Bật `set_contact_freeze(True)` trong mọi pha tiếp xúc môi trường (lắp chốt, chạm bàn) để tránh ngoại lực gây vọt khối lượng ước lượng sai.
+
+| Tham số nhiễu | Biên đã thử trong MuJoCo T8 | Kết quả quan sát (mô phỏng) | Khuyến nghị ra robot thật |
+|---|---|---|---|
+| Ma sát Coulomb khớp | `0,00–0,45 N·m` | T1 `20/20`, T3 `1 kg` đạt ở mọi mức đơn trục; T5 lau bàn giảm độ phủ còn `83,5%` ở `0,15 N·m` | Nhận dạng ma sát thực từng khớp từ log Giai đoạn B trước khi dùng cho tác vụ giữ lực |
+| Sai số ngoại tham số camera | Tới `±4 mm / ±1,0°` | T1 đạt (sai số đặt tăng từ `3,26` lên `10,90 mm`) | Giữ RMSE hiệu chuẩn tay–mắt `< 2 mm / 0,5°` và luôn tinh chỉnh cận cảnh bằng D405 |
+| Ma sát vật `μ` | `0,35–0,85` | T1 (`50 g`) đạt từ `μ ≥ 0,35`; tải `1,5 kg` trượt rơi nếu trần lực kẹp chỉ `8 N` | Xác minh lực kẹp thật của motor ID 7 và không kẹp vật lệch tâm COM `> 20 mm` trên má song song hẹp |
+| Tải tối đa khả thi | `0,5 / 1,0 / 1,5 / 2,5 kg` | `0,5–1,5 kg` đạt gần gốc (`0,30–0,36 m`); `2,5 kg` chạm trần `20 N·m` & trượt rơi | Không vượt `1,5 kg` ở vùng làm việc ngoài `0,35 m` và theo dõi `rated_exceed_seconds` |

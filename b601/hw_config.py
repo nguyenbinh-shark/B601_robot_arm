@@ -46,6 +46,18 @@ class JointHardwareConfig:
 
 
 @dataclass(frozen=True)
+class GripperBringupConfig:
+    can_id: int = 7
+    motor_type: str = "RS00"
+    sign: int = 1
+    zero_offset_rad: float = 0.0
+    pitch_radius_m: float = 0.008
+    max_opening_per_finger_m: float = 0.025
+    max_torque_nm: float = 1.2
+    verified: bool = False
+
+
+@dataclass(frozen=True)
 class SafetyLimits:
     torque_limit_nm: tuple[float, ...]
     torque_rate_nm_s: tuple[float, ...]
@@ -57,6 +69,7 @@ class SafetyLimits:
     state_timeout_s: float
     command_watchdog_s: float
     fault_policy: FaultPolicy
+    damped_hold_torque_limit_nm: tuple[float, ...] = tuple(float(v) for v in RATED)
 
 
 @dataclass(frozen=True)
@@ -71,6 +84,7 @@ class HardwareConfig:
     joints: tuple[JointHardwareConfig, ...]
     safety: SafetyLimits
     gripper_enabled: bool = True
+    gripper: GripperBringupConfig = GripperBringupConfig()
 
 
 def profile_limits(profile: BringupProfile) -> SafetyLimits:
@@ -106,6 +120,7 @@ def profile_limits(profile: BringupProfile) -> SafetyLimits:
         state_timeout_s=0.012,
         command_watchdog_s=0.080,
         fault_policy=FaultPolicy.DAMPED_HOLD,
+        damped_hold_torque_limit_nm=tuple(float(v) for v in rated),
     )
 
 
@@ -161,13 +176,26 @@ def validate_hw_config(config: HardwareConfig) -> None:
         if not np.isfinite(joint.zero_offset_rad) or not joint.lower_rad < joint.upper_rad:
             raise ValueError(f"invalid limits or zero_offset for {joint.name}")
     s = config.safety
-    for seq in (s.torque_limit_nm, s.torque_rate_nm_s, s.velocity_limit_rad_s, s.damped_hold_kd):
+    for seq in (
+        s.torque_limit_nm,
+        s.torque_rate_nm_s,
+        s.velocity_limit_rad_s,
+        s.damped_hold_kd,
+        s.damped_hold_torque_limit_nm,
+    ):
         if len(seq) != 6 or any((not np.isfinite(v)) or v < 0.0 for v in seq):
             raise ValueError("safety vector limits must be 6 non-negative finite floats")
     if s.max_temp_c <= 20.0 or not (0.0 < s.min_bus_voltage_v < s.max_bus_voltage_v):
         raise ValueError("invalid thermal or voltage limits")
     if s.state_timeout_s <= 0.0 or s.command_watchdog_s <= 0.0:
         raise ValueError("timeouts must be positive")
+    g = config.gripper
+    if g.can_id != config.gripper_can_id or not 1 <= g.can_id <= 127:
+        raise ValueError("gripper.can_id must match gripper_can_id in 1..127")
+    if g.sign not in (-1, 1):
+        raise ValueError(f"gripper sign must be +1 or -1, got {g.sign}")
+    if not np.isfinite(g.zero_offset_rad) or g.pitch_radius_m <= 0.0 or g.max_opening_per_finger_m <= 0.0 or g.max_torque_nm < 0.0:
+        raise ValueError("invalid gripper parameters")
 
 
 def save_hw_config(config: HardwareConfig, path: Path = DEFAULT_CONFIG_PATH) -> Path:
@@ -188,17 +216,23 @@ def load_hw_config(path: Path = DEFAULT_CONFIG_PATH) -> HardwareConfig:
     safety_raw["fault_policy"] = FaultPolicy(safety_raw["fault_policy"])
     for key in ("torque_limit_nm", "torque_rate_nm_s", "velocity_limit_rad_s", "damped_hold_kd"):
         safety_raw[key] = tuple(float(v) for v in safety_raw[key])
+    if "damped_hold_torque_limit_nm" in safety_raw:
+        safety_raw["damped_hold_torque_limit_nm"] = tuple(float(v) for v in safety_raw["damped_hold_torque_limit_nm"])
+    gripper_can_id = int(raw["gripper_can_id"])
+    gripper_raw = dict(raw["gripper"]) if "gripper" in raw else {"can_id": gripper_can_id}
+    gripper = GripperBringupConfig(**gripper_raw)
     cfg = HardwareConfig(
         robot_model=raw["robot_model"],
         adapter=raw["adapter"],
         interface=raw["interface"],
         bitrate=int(raw["bitrate"]),
         host_id=int(raw["host_id"]),
-        gripper_can_id=int(raw["gripper_can_id"]),
+        gripper_can_id=gripper_can_id,
         profile=BringupProfile(raw["profile"]),
         joints=joints,
         safety=SafetyLimits(**safety_raw),
         gripper_enabled=bool(raw.get("gripper_enabled", True)),
+        gripper=gripper,
     )
     validate_hw_config(cfg)
     return cfg

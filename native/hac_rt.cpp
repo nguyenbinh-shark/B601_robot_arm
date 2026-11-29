@@ -45,6 +45,8 @@ struct B601ObserverState {
     int has_applied;
     int head;
     int count;
+    double history_dt[observer_window];
+    double total_dt;
 };
 
 extern "C" void b601_hac_de_infer(const double* error, const double* rate_error,
@@ -83,6 +85,7 @@ extern "C" void b601_observer_reset(B601ObserverState* state, const double* damp
         state->prev_inc_mass[idx] = 0.0;
     }
     for (std::size_t w = 0; w < observer_window; ++w) {
+        state->history_dt[w] = 0.0;
         for (std::size_t ch = 0; ch < 2; ++ch) {
             for (std::size_t j = 0; j < joints; ++j) {
                 state->history[w][ch][j] = 0.0;
@@ -96,6 +99,7 @@ extern "C" void b601_observer_reset(B601ObserverState* state, const double* damp
     state->has_applied = 0;
     state->head = 0;
     state->count = 0;
+    state->total_dt = 0.0;
 }
 
 extern "C" void b601_observer_record_applied(B601ObserverState* state, const double* applied_torque) {
@@ -207,6 +211,130 @@ extern "C" double b601_observer_update(B601ObserverState* state, const double* d
         const double target = std::clamp(state->raw_kg, min_payload_kg, max_payload_kg);
         const double gain = -std::expm1(-control_period / observer_time_constant);
         const double max_delta = control_period * observer_max_rate_kg_s;
+        state->mass_kg += std::clamp(gain * (target - state->mass_kg), -max_delta, max_delta);
+    } else {
+        state->raw_kg = std::numeric_limits<double>::quiet_NaN();
+    }
+
+    if (raw_kg_out != nullptr) {
+        *raw_kg_out = state->raw_kg;
+    }
+    if (regressor_norm_out != nullptr) {
+        *regressor_norm_out = state->regressor_norm;
+    }
+    return state->mass_kg;
+}
+
+extern "C" double b601_observer_update_dt(B601ObserverState* state, const double* dq,
+                                          const double* mass, const double* bias,
+                                          const double* inc_mass, const double* inc_bias,
+                                          double dt, int freeze_update,
+                                          double* raw_kg_out, double* regressor_norm_out) {
+    const double dt_eff = (std::isfinite(dt) && dt > 0.0)
+        ? std::clamp(dt, 0.0005, 0.020)
+        : control_period;
+
+    double cur_forces[2][joints];
+    for (std::size_t j = 0; j < joints; ++j) {
+        cur_forces[0][j] = bias[j] + state->damping[j] * dq[j];
+        cur_forces[1][j] = inc_bias[j];
+    }
+
+    if (!state->has_previous || !state->has_applied || freeze_update != 0) {
+        for (std::size_t j = 0; j < joints; ++j) {
+            state->prev_dq[j] = dq[j];
+            state->prev_forces[0][j] = cur_forces[0][j];
+            state->prev_forces[1][j] = cur_forces[1][j];
+        }
+        for (std::size_t idx = 0; idx < joints * joints; ++idx) {
+            state->prev_mass[idx] = mass[idx];
+            state->prev_inc_mass[idx] = inc_mass[idx];
+        }
+        state->has_previous = 1;
+        if (freeze_update != 0) {
+            state->has_applied = 0;
+        }
+        if (raw_kg_out != nullptr) {
+            *raw_kg_out = state->raw_kg;
+        }
+        if (regressor_norm_out != nullptr) {
+            *regressor_norm_out = state->regressor_norm;
+        }
+        return state->mass_kg;
+    }
+
+    double delta_dq[joints];
+    for (std::size_t j = 0; j < joints; ++j) {
+        delta_dq[j] = dq[j] - state->prev_dq[j];
+    }
+
+    double sample[2][joints];
+    for (std::size_t r = 0; r < joints; ++r) {
+        double m_term = 0.0;
+        double im_term = 0.0;
+        const std::size_t row_off = r * joints;
+        for (std::size_t c = 0; c < joints; ++c) {
+            m_term += 0.5 * (state->prev_mass[row_off + c] + mass[row_off + c]) * delta_dq[c];
+            im_term += 0.5 * (state->prev_inc_mass[row_off + c] + inc_mass[row_off + c]) * delta_dq[c];
+        }
+        const double imp0 = m_term + 0.5 * dt_eff * (state->prev_forces[0][r] + cur_forces[0][r]);
+        const double imp1 = im_term + 0.5 * dt_eff * (state->prev_forces[1][r] + cur_forces[1][r]);
+        sample[0][r] = dt_eff * state->applied[r] - imp0;
+        sample[1][r] = imp1;
+    }
+
+    for (std::size_t j = 0; j < joints; ++j) {
+        state->prev_dq[j] = dq[j];
+        state->prev_forces[0][j] = cur_forces[0][j];
+        state->prev_forces[1][j] = cur_forces[1][j];
+    }
+    for (std::size_t idx = 0; idx < joints * joints; ++idx) {
+        state->prev_mass[idx] = mass[idx];
+        state->prev_inc_mass[idx] = inc_mass[idx];
+    }
+    state->has_applied = 0;
+
+    std::size_t slot = 0;
+    if (state->count == static_cast<int>(observer_window)) {
+        slot = static_cast<std::size_t>(state->head);
+        state->total_dt -= state->history_dt[slot];
+        for (std::size_t ch = 0; ch < 2; ++ch) {
+            for (std::size_t j = 0; j < joints; ++j) {
+                state->sums[ch][j] -= state->history[slot][ch][j];
+            }
+        }
+        state->head = (state->head + 1) % static_cast<int>(observer_window);
+    } else {
+        slot = static_cast<std::size_t>((state->head + state->count) % static_cast<int>(observer_window));
+        state->count += 1;
+    }
+
+    state->history_dt[slot] = dt_eff;
+    state->total_dt += dt_eff;
+    for (std::size_t ch = 0; ch < 2; ++ch) {
+        for (std::size_t j = 0; j < joints; ++j) {
+            state->history[slot][ch][j] = sample[ch][j];
+            state->sums[ch][j] += sample[ch][j];
+        }
+    }
+
+    double feat_sq = 0.0;
+    double feat_dot_res = 0.0;
+    const double win_dt = std::max(state->total_dt, 1e-6);
+    for (std::size_t j = 0; j < joints; ++j) {
+        const double denom = torque_caps[j] * win_dt;
+        const double res = state->sums[0][j] / denom;
+        const double feat = state->sums[1][j] / denom;
+        feat_sq += feat * feat;
+        feat_dot_res += feat * res;
+    }
+    state->regressor_norm = std::sqrt(feat_sq);
+
+    if (state->count >= observer_min_ticks && state->regressor_norm >= observer_min_regressor) {
+        state->raw_kg = feat_dot_res / feat_sq;
+        const double target = std::clamp(state->raw_kg, min_payload_kg, max_payload_kg);
+        const double gain = -std::expm1(-dt_eff / observer_time_constant);
+        const double max_delta = dt_eff * observer_max_rate_kg_s;
         state->mass_kg += std::clamp(gain * (target - state->mass_kg), -max_delta, max_delta);
     } else {
         state->raw_kg = std::numeric_limits<double>::quiet_NaN();

@@ -156,6 +156,8 @@ def test_desktop_studio_gui_mode_switch_and_views():
 
         app.run_diagnostic_action("check_iface")
         app.run_diagnostic_action("discover_cameras")
+        app.real_tasks.refresh_summary()
+        assert app.real_tasks.winfo_exists()
         app.toggle_log_drawer(False)
         app.toggle_log_drawer(True)
 
