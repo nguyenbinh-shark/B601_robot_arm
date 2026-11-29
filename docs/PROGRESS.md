@@ -198,3 +198,60 @@
 ## Bố cục repo cho GitHub · 2026-11-29
 
 Trang chính có ảnh mô phỏng, lệnh demo và liên kết trực tiếp tới báo cáo, video và T1–T8. Hướng dẫn thao tác ở `docs/guides/`, tài liệu mô hình và HAC ở `docs/simulation/`. Hai demo cơ sở và ảnh kiểm tra scene có thư mục riêng. [Trang chính](../README.md), [mục lục kết quả](../artifacts/README.md).
+
+## Hồ sơ báo cáo B601-RS · 2026-11-29
+
+- Đã gom các kết quả mô phỏng và Virtual CAN vào `~/Desktop/B601_Ket_qua_bao_cao_2026-11-29`. Mở `MO_DAU.html` để xem bảng T1–T8, báo cáo HAC 14 trang, năm video, đồ thị và số liệu đối chiếu. Các bản sao có bảng tệp nguồn và SHA-256.
+- Khi đóng gói từ commit `dc3f884`, kiểm thử toàn bộ dừng ở bước nạp Control Studio vì thiếu `RealTasksTab` trong `b601/desktop_panels.py`. Kiểm thử ngoài Control Studio đạt 78/78 ca. Hai log đi cùng hồ sơ. Năm video đã giải mã đủ khung hình để trình chiếu.
+
+## Hồ sơ trình chiếu HAC DE với quỹ đạo mở rộng · 2026-11-29
+
+- Chạy lại bảy lượt bố trí gốc và bảy lượt mở rộng, cùng cấu hình HAC DE, nhiễu mô phỏng seed 601. Sáu lượt mở rộng đạt tiêu chí tác vụ. T1 phân loại ba vật với khoảng cách gắp–đích 0,384–0,448 m, T2 xếp chồng ở 0,376 m, T4 đưa chốt đi 0,340 m và T6 chuyển vật 0,500 m sang phía đối diện vách 18 cm, không ghi nhận va chạm vách. T3 tải 1,5 kg vượt định mức tới 3,81 s. T5 với vùng lau TCP 100 × 196 mm có tỷ lệ tiếp xúc 76,24%, dưới ngưỡng 85%.
+- Cập nhật `~/Desktop/B601_Ket_qua_bao_cao_2026-11-29/MO_DAU.html` với video 106,24 s, bảy clip riêng và bảy đồ thị PDF/PNG. Giữ video toàn cảnh T1–T6 đã lưu, loại video và bảng đối chiếu servo khỏi hồ sơ trình chiếu. Tổng kiểm tra video mới đạt 2.656/2.656 khung giải mã, 9 kiểm thử liên quan đạt.
+
+## Tư thế quan sát cho video báo cáo · 2026-11-29
+
+- Tư thế cũ `Q_OBSERVE` xoay J1 2,5 rad để đưa tay ra khỏi vùng quan sát D435i. Bản trình chiếu dùng tư thế thu tay với J1 0,461 rad cho T1, T2 và T4. Sáu lượt chạy lại ở bố trí gốc và mở rộng đều đạt, không ghi nhận tiếp xúc ngoài dự kiến.
+- Cập nhật bảng và vết TCP trong hồ sơ Desktop. Video tổng hợp dài 97,72 s, giải mã đủ 2.443 khung. Chín kiểm thử kịch bản và HAC đạt.
+
+## RMSE bám quỹ đạo và quét tải T3 · 2026-11-29
+
+- Rerun bảy lượt mở rộng, ghi vị trí đầu kẹp đo và đặt lệnh đồng thời theo chu kỳ 4 ms. Trạng thái dùng dựng video khớp từng mẫu với hồ sơ trước. T6 đạt RMSE 0,877 mm, đỉnh 3,048 mm. Clip 10,96 s ghép cảnh toàn cảnh và vạch sai số theo timestamp của từng khung, giải mã đủ 274 khung.
+- Quét cùng quỹ đạo gắp–đặt 0,296 m, cùng trần kẹp 60 N, tại 0,5/1/2/3/4/5 kg. Hai mức 0,5 và 1 kg đạt tác vụ, đều có lúc vượt mômen định mức. Mức 2 kg nhấc được vật nhưng sai lệch cuối 239,80 mm. Mức 3–5 kg không đạt độ nâng 50 mm. Đã cập nhật hồ sơ Desktop, ba đồ thị chính dễ đọc hơn và 9/9 kiểm thử liên quan đạt.
+
+## RMSE khi nâng và chuyển tải T3 · 2026-11-29
+
+- Tính RMSE riêng đoạn từ bắt đầu nâng sau đóng kẹp đến trước khi nhả, dài 4,10 s. Vẽ RMSE tích lũy theo thời gian cho cả sáu tải, kèm ô phóng to 0,5–2 kg. Đồng thời tính sai số riêng ở những mẫu có hai ngón tiếp xúc và tâm vật nâng ít nhất 20 mm. Các ca 3–5 kg không có mẫu thỏa điều kiện giữ vật trên không.
+- Hồ sơ Desktop có clip tổng hợp 52,08 s với đồ thị chạy đồng bộ và sáu clip riêng. Giải mã đủ 1.302 khung video tổng hợp, kiểm tra 45 liên kết và toàn bộ SHA-256. Chín kiểm thử liên quan đạt.
+
+## Quét lực kẹp và ma sát ngón kẹp T3 · 2026-11-29
+
+- Chạy 16 lượt tải 2/3/4/5 kg với hai trần lệnh kẹp 60/120 N và hai hệ số ma sát trượt 0,60/0,90. Giữ tham chiếu và trần mômen khớp. Ở 2 kg, tăng riêng mức kẹp, tăng riêng ma sát, hoặc tăng cả hai đều đạt trong lượt thử. Trường hợp 120 N, μ = 0,60, đặt lệch 0,91 mm và giữ vật trên không 3,16 s. 3–5 kg chưa hoàn thành tác vụ ở mọi cấu hình thử.
+- Hồ sơ Desktop có video đối chiếu hai lượt 2 kg, đồ thị độ cao/RMSE và dữ liệu 16 lượt. Video giải mã đủ 217 khung, 50 liên kết và toàn bộ SHA-256 hợp lệ, 9 kiểm thử liên quan đạt.
+
+## Tay cầm thu dữ liệu B601-RS trên FreeCAD · 2026-11-29
+
+- Dựng cụm riêng từ `models/upstream/hardware/Assem1arm.STEP` với motor RS00, ray, thanh răng và cặp ngón mềm mới. Bổ sung báng tay, cò Hall hồi lò xo, vành bảo vệ, giá VIVE Tracker 3.0 và giá D405 nghiêng 25°. Tịnh tiến cụm ngón dương −1,686 mm theo Y và +0,986 mm theo Z để khớp tâm lỗ gá trên con trượt.
+- Đã đăng ký `freecad` trong Codex, xác minh MCP kết nối với FreeCAD Flatpak 1.1.4 và dùng MCP để mở, chỉnh trạng thái cò, lưu bộ lắp 39 chi tiết. Bộ CAD trong `~/Downloads/B601_Data_Gripper`. Khe nhỏ nhất giữa hai ngón giảm từ 27,865 xuống 3,865 mm theo hành trình cò trong CAD. Bo Hall và lò xo mới ở mức bao hình bố trí. Chưa thử mạch điều khiển và tải thật.
+
+## Tay thu dữ liệu với gá camera gốc và D435 · 2026-11-29
+
+- Thay cụm D405 của bản đầu bằng RealSense D435 cùng chi tiết `D435_Gemini2_Mount.step` trích trực tiếp từ `Assem1arm.STEP`. Giữ hình học và vị trí tương đối của gá trên đầu kẹp. File nguồn còn nguyên. Thư mục `~/Downloads/B601_Data_Gripper` hiện có bản FreeCAD, STEP và ảnh của phương án D435.
+- Đã mở bản D435 qua MCP trong FreeCAD 1.1.4. Thân camera CAD là bao hình dựng từ dữ liệu hãng, căn theo cặp lỗ cách 44,915 mm trên gá và hướng xuống 30°. Các điểm mẫu của mô hình hãng còn ghi nhận cấn ở mép trên, cần kiểm tra mẫu lắp thật.
+
+## Tay thu dữ liệu với cò trượt và AS5048A · 2026-11-29
+
+- Đổi sang thân tích hợp mặt gá RS00 với bốn lỗ trên vòng chia Ø38 mm lấy theo CAD mặt sau motor. Bỏ hai chi tiết gá tĩnh phía sau và tấm chuyển của bản trước. Giữ bố trí D435 và gá gốc. Cò trượt trên hai ty dẫn, hồi bằng lò xo nén, chạy 12 mm giữa hai cữ và quay bánh răng 18 răng module 0,8 qua 95,493°.
+- Dùng hình học AS5048A từ STEP người dùng, hai tâm lỗ trên PCB cách 12 mm. Nam châm từ hóa theo đường kính Ø6 × 3 mm nằm trên ổ có lỗ D và vít hãm. Khe danh nghĩa từ mặt nam châm đến mặt IC là 1,50 mm. Mở và thử chuyển động bản CAD qua MCP trong FreeCAD.
+- Bộ CAD và sketch ở `~/Downloads/B601_Data_Gripper/AS5048A`. Sketch ESP32 đọc SPI và phát góc đặt RS00 qua Serial sau hiệu chuẩn. Đã thử logic và luồng sketch trên máy tính với SPI giả lập. Còn kiểm tra độ cứng của lò xo, từ trường khi motor chạy, lắp ghép thực và tích hợp bộ điều khiển RS00.
+
+## Tối ưu hóa in 3D và lắp ghép M3/M2 cụm sau AS5048A · 2026-11-29
+
+- Dùng MCP `freecad` thiết kế lại toàn bộ cụm chi tiết từ phía sau động cơ `RS00` trong `~/Downloads/B601_Data_Gripper/AS5048A/B601_Tay_Thu_Du_Lieu_AS5048A.FCStd`. Gộp khung dẫn hướng, hai má đỡ trục và đế cảm biến thành khung nguyên khối `TriggerFrame`; bổ sung mộng âm dương và thanh định vị dọc chống xoay. Chuyển toàn bộ các mối ghép tĩnh/nắp đậy/vỏ nhẹ sang lỗ trụ hẹp tự taro chuẩn in 3D có miệng vát dẫn hướng (`Ø2,75 mm` cho `M3`, `Ø1,75 mm` cho `M2`, bỏ toàn bộ khe gài đai ốc hông và bỏ hoàn toàn đai ốc `M2`), chỉ giữ đúng `3` đai ốc `M3` âm hốc lục giác tại cổ mộng báng tay cầm chính chịu lực nặng.
+- Cắt rãnh thoát cho hai giắc `XT30` mặt sau `RS00`, tạo 4 ống dẫn hướng chìa lục giác 2,5 mm xuyên thẳng từ sau thân để bắt `4 × M3×14` vào vòng chia `Ø38 mm` của motor, mở rộng vòm `TriggerGuard` vươn dưới bụng motor (tăng khe hở ngang trước cò nhả từ `5,0 mm` lên `26,2 mm`, cao `32,5 mm` để luồn ngón trỏ thoải mái), khóa chặn hai ty trượt `Ø3` và bổ sung mô hình ốc chuẩn ISO (`Fasteners`).
+- Đã kiểm chứng toàn bộ cặp chi tiết/ốc vít tĩnh và 13 tư thế cò (`0–12 mm`, góc quay `0–95,493°`) đạt `0,0 mm³` va chạm ngoài ý muốn, xác nhận thể tích ăn ren dương trên cả 8 nhóm ốc tự taro, khe từ `1,50 mm`, kèm 11 file STL xoay sẵn mặt phẳng chuẩn bàn in trong `~/Downloads/B601_Data_Gripper/AS5048A/STL_In_3D` và hướng dẫn BOM tinh gọn. Vẫn cần in mẫu thử thực tế để kiểm tra độ chặt lỗ tự taro theo máy in, lực lò xo và nhiễu từ khi cấp nguồn motor.
+
+## Thay bao hình camera bằng CAD hãng Intel RealSense D435 Multibody · 2026-11-29
+
+- Thay toàn bộ bao hình camera giản lược trong cụm `Vision` của `~/Downloads/B601_Data_Gripper/AS5048A/B601_Tay_Thu_Du_Lieu_AS5048A.FCStd` bằng đủ `8` khối đặc từ `models/upstream/hardware/IntelRealsense_D435_Multibody.STEP` (thân nhôm tản nhiệt, mặt kính trước, nắp che cổng USB-C bên hông và các cụm thấu kính/đèn chiếu IR bên trong), kèm mô hình `2 × M3×6` bắt từ mặt lưng `D435OriginalMount`. Bảo toàn nguyên vẹn file nguồn `models/upstream/`.
+- Căn chuẩn mặt lưng `Z = -25 mm` của file STEP hãng áp phẳng lên mặt gá nghiêng `30°` (`Faces[82]`) theo tâm cặp lỗ `44,915 mm`, đưa lỗ tripod `1/4"-20` hướng xuống đáy và cụm nắp cổng `USB-C` nằm đúng cửa sổ khoét hông của `D435OriginalMount`. Toàn bộ 52 cặp khe hở tĩnh với `Tracker`, `TrackerMount`, `IntegratedHandle`, `Motor` và 13 tư thế cò đạt `0,0 mm³` va chạm; riêng mép bo trên của thân hãng (`Y = +12,55 mm`) và gờ trong gá gốc chưa sửa có vùng giao dung sai `34,70 mm³` (khớp hiện tượng đã ghi ở `d435.dae`), cần kiểm lắp thực tế trên gá in. Đã xuất lại STEP tổng thể (`124` khối đặc hợp lệ), xuất thêm `65` file STEP rời từng chi tiết (16 chi tiết in 3D ở tọa độ lắp ghép, 11 chi tiết in 3D xoay sẵn mặt đáy `Z = 0` trên bàn in và 38 cụm linh kiện cơ khí/điện tử/ốc vít) và đóng gói đầy đủ bộ tệp cuối vào [B601_Data_Gripper_AS5048A](../models/upstream/hardware/B601_Data_Gripper_AS5048A).

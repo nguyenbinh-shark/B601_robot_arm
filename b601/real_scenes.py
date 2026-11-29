@@ -17,6 +17,16 @@ MESH_DIR = (MJCF.parent.parent / "meshes").resolve()
 RED_ZONE_XY = np.array([0.49, -0.16])
 BLUE_ZONE_XY = np.array([0.49, 0.00])
 YELLOW_ZONE_XY = np.array([0.49, 0.16])
+WIDE_SORTING_XY = ((0.26, 0.18), (0.24, -0.21), (0.33, -0.14))
+WIDE_SORTING_ZONES_XY = np.array([[0.48, -0.21], [0.48, 0.09], [0.46, 0.24]])
+WIDE_STACK_RED_XY = (0.43, -0.15)
+WIDE_STACK_BLUE_XY = (0.25, 0.18)
+PEG_PICK_XY = (0.30, 0.08)
+PEG_SOCKET_XY = (0.42, -0.04)
+WIDE_PEG_PICK_XY = (0.29, 0.16)
+WIDE_PEG_SOCKET_XY = (0.43, -0.15)
+OBSTACLE_PICK_XY = (0.35, 0.13)
+WIDE_OBSTACLE_PICK_XY = (0.32, 0.23)
 
 
 def _base_scene_root(friction: float = 0.60) -> ET.Element:
@@ -90,6 +100,7 @@ def build_sorting_model(
     *,
     friction: float = 0.60,
     perturbation: PerturbationProfile | None = None,
+    wide: bool = False,
 ) -> mj.MjModel:
     """T1: 3 objects randomized inside unclipped D435i FOV with realistic friction."""
     root = _base_scene_root(friction=friction)
@@ -97,6 +108,18 @@ def build_sorting_model(
     # Sample 3 well-separated XY centers in x=[0.24, 0.36], y=[-0.21, 0.14].
     placed = []
     specs = [("red_cube", 0.1225), ("blue_block", 0.1190), ("yellow_cylinder", 0.1260)]
+    if wide:
+        normal_zones = np.array([RED_ZONE_XY, BLUE_ZONE_XY, YELLOW_ZONE_XY])
+        for (name, z0), color, pick_xy, shift in zip(
+            specs, ("red", "blue", "yellow"), WIDE_SORTING_XY, WIDE_SORTING_ZONES_XY - normal_zones,
+        ):
+            _set_body_pose(root, name, (*pick_xy, z0), yaw_rad=float(rng.uniform(-0.20, 0.20)), friction=friction)
+            for side in "nsew":
+                geom = root.find(f".//geom[@name='{color}_zone_{side}']")
+                pos = np.fromstring(geom.attrib["pos"], sep=" ")
+                pos[:2] += shift
+                geom.set("pos", " ".join(f"{coordinate:.5f}" for coordinate in pos))
+        return _compile_scene(root, friction, perturbation)
     for name, z0 in specs:
         for _ in range(200):
             xy = np.array([rng.uniform(0.24, 0.36), rng.uniform(-0.21, 0.14)])
@@ -115,12 +138,15 @@ def build_stacking_model(
     *,
     friction: float = 0.65,
     perturbation: PerturbationProfile | None = None,
+    wide: bool = False,
 ) -> mj.MjModel:
     """T2: Precision stacking (blue_block atop red_cube)."""
     root = _base_scene_root(friction=friction)
     rng = np.random.default_rng(seed)
     red_xy = np.array([0.41 + rng.uniform(-0.015, 0.015), -0.04 + rng.uniform(-0.02, 0.02)])
     blue_xy = np.array([0.30 + rng.uniform(-0.015, 0.015), 0.08 + rng.uniform(-0.02, 0.02)])
+    if wide:
+        red_xy, blue_xy = WIDE_STACK_RED_XY, WIDE_STACK_BLUE_XY
     _set_body_pose(root, "red_cube", (red_xy[0], red_xy[1], 0.1225), yaw_rad=0.0, friction=friction)
     _set_body_pose(root, "blue_block", (blue_xy[0], blue_xy[1], 0.1190), yaw_rad=float(rng.uniform(-0.2, 0.2)), friction=friction)
     # Move yellow cylinder outside main workspace to avoid accidental bumps.
@@ -134,6 +160,7 @@ def build_heavy_pick_model(
     com_offset_m: tuple[float, float, float] = (0.012, -0.008, 0.0),
     friction: float = 0.70,
     perturbation: PerturbationProfile | None = None,
+    finger_sliding_friction: float | None = None,
 ) -> mj.MjModel:
     """T3: Heavy graspable payload with shifted COM inside torque-feasible workspace."""
     root = _base_scene_root(friction=friction)
@@ -149,7 +176,13 @@ def build_heavy_pick_model(
         friction=friction,
         com_offset=com_offset_m,
     )
-    return _compile_scene(root, friction, perturbation)
+    model = _compile_scene(root, friction, perturbation)
+    if finger_sliding_friction is not None:
+        for gid in range(model.ngeom):
+            name = mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM, gid) or ""
+            if name.startswith(("gripper_left_", "gripper_right_")):
+                model.geom_friction[gid, 0] = finger_sliding_friction
+    return model
 
 
 def build_peg_in_hole_model(
@@ -157,6 +190,7 @@ def build_peg_in_hole_model(
     *,
     friction: float = 0.45,
     perturbation: PerturbationProfile | None = None,
+    wide: bool = False,
 ) -> mj.MjModel:
     """T4: Graspable green peg + 4-wall orange socket with specified radial clearance."""
     root = _base_scene_root(friction=friction)
@@ -172,7 +206,8 @@ def build_peg_in_hole_model(
     # Cylindrical peg (radius 13 mm, height 56 mm -> half-height 28 mm, center Z = 0.128 m).
     peg_r = 0.013
     peg_hh = 0.028
-    peg = ET.SubElement(wb, "body", name="peg_body", pos=f"0.30 0.08 {0.100 + peg_hh:.5f}")
+    pick_x, pick_y = WIDE_PEG_PICK_XY if wide else PEG_PICK_XY
+    peg = ET.SubElement(wb, "body", name="peg_body", pos=f"{pick_x} {pick_y} {0.100 + peg_hh:.5f}")
     ET.SubElement(peg, "freejoint", name="peg_freejoint")
     ET.SubElement(
         peg, "geom", name="peg_geom", type="cylinder", size=f"{peg_r:.4f} {peg_hh:.4f}",
@@ -182,7 +217,7 @@ def build_peg_in_hole_model(
     )
 
     # Fixed 4-wall square socket centered at (0.42, -0.04) on the 0.10 m tabletop.
-    cx, cy = 0.42, -0.04
+    cx, cy = WIDE_PEG_SOCKET_XY if wide else PEG_SOCKET_XY
     inner_half = peg_r + (float(clearance_mm) * 0.001)
     wall_t = 0.014
     wall_h = 0.028
@@ -212,6 +247,7 @@ def build_wiping_model(
     *,
     friction: float = 0.40,
     perturbation: PerturbationProfile | None = None,
+    wide: bool = False,
 ) -> mj.MjModel:
     """T5: Clean tabletop wiping strip with sliding friction and soft contact compliance."""
     root = _base_scene_root(friction=friction)
@@ -231,7 +267,7 @@ def build_wiping_model(
     ET.SubElement(asset, "material", name="rs_wipe_strip", rgba="0.15 0.78 0.72 0.7")
     ET.SubElement(
         wb, "geom", name="wipe_strip_marker", type="box",
-        pos="0.38 0.00 0.1008", size="0.06 0.08 0.0008",
+        pos="0.38 0.00 0.1008", size="0.07 0.12 0.0008" if wide else "0.06 0.08 0.0008",
         material="rs_wipe_strip", contype="0", conaffinity="0",
     )
     return _compile_scene(root, friction, perturbation)
@@ -242,12 +278,14 @@ def build_obstacle_model(
     *,
     friction: float = 0.60,
     perturbation: PerturbationProfile | None = None,
+    wide: bool = False,
 ) -> mj.MjModel:
     """T6: Pick-and-place across an 18 cm central divider wall."""
     root = _base_scene_root(friction=friction)
     _set_body_pose(root, "red_cube", (0.19, -0.35, 0.1225), friction=friction)
     _set_body_pose(root, "yellow_cylinder", (0.19, 0.35, 0.1260), friction=friction)
-    _set_body_pose(root, "blue_block", (0.35, 0.13, 0.1190), yaw_rad=0.0, friction=friction)
+    pick_xy = WIDE_OBSTACLE_PICK_XY if wide else OBSTACLE_PICK_XY
+    _set_body_pose(root, "blue_block", (*pick_xy, 0.1190), yaw_rad=0.0, friction=friction)
 
     wb = root.find("worldbody")
     asset = root.find("asset")

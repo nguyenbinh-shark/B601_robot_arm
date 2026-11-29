@@ -28,7 +28,12 @@ from .perception import (
 from .plant_perturbations import PerturbationProfile
 from .real_scenes import (
     BLUE_ZONE_XY,
+    OBSTACLE_PICK_XY,
+    PEG_SOCKET_XY,
     RED_ZONE_XY,
+    WIDE_OBSTACLE_PICK_XY,
+    WIDE_PEG_SOCKET_XY,
+    WIDE_SORTING_ZONES_XY,
     YELLOW_ZONE_XY,
     build_heavy_pick_model,
     build_obstacle_model,
@@ -49,6 +54,8 @@ ROBOT_BODIES = {
 }
 OPEN_JAW_M = 0.033
 CLOSED_JAW_M = 0.000
+WIDE_HEAVY_TARGET_XY = (0.36, -0.23)
+WIDE_OBSTACLE_TARGET_XY = (0.46, -0.25)
 
 
 def _safe_spline_duration(spline: CubicHermiteSpline, min_s: float = 1.0) -> float:
@@ -297,6 +304,7 @@ class TraceLog:
     prev_tau: np.ndarray | None = None
     states: list | None = None
     state_stride: int = 0
+    initial_q: np.ndarray | None = None
 
     @classmethod
     def create(cls, state_stride: int = 0) -> "TraceLog":
@@ -323,6 +331,8 @@ def _execute_spline(
     tcp_id = m.site("tcp").id
     n_ticks = max(1, round(duration_s / DT))
     delay_q = []
+    if log.states is not None and log.initial_q is None:
+        log.initial_q = d.qpos[sim.positions[:6]].copy()
 
     if sim._hac_backend is not None:
         sim._hac_backend.set_contact_freeze(bool(contact_freeze))
@@ -396,9 +406,11 @@ def _move_to(
     duration_s: float,
     jaw_m: float,
     log: TraceLog,
+    *,
+    start_q: np.ndarray | None = None,
     **kwargs,
 ) -> None:
-    q_cur = sim.data.qpos[sim.positions[:6]].copy()
+    q_cur = sim.data.qpos[sim.positions[:6]].copy() if start_q is None else start_q
     safe_dur = _safe_move_duration(q_cur, q_goal, min_s=duration_s)
     spline = make_joint_spline([q_cur, q_goal])
     _execute_spline(sim, spline, safe_dur, jaw_m, log, **kwargs)
@@ -420,6 +432,7 @@ def _summarize_log(log: TraceLog, start_t: float = 0.0) -> dict:
     tau_arr = np.abs(np.asarray(log.torque, dtype=np.float64)) if log.torque else np.zeros((1, 6))
     q_arr = np.asarray(log.q, dtype=np.float64)
     qref_arr = np.asarray(log.q_ref, dtype=np.float64)
+    tcp = np.asarray(log.tcp_xyz, dtype=np.float64)
     return {
         "duration_s": float(log.times[-1] - start_t) if log.times else 0.0,
         "joint_rmse_rad": float(np.sqrt(np.mean(np.square(q_arr - qref_arr)))) if len(q_arr) else 0.0,
@@ -427,7 +440,39 @@ def _summarize_log(log: TraceLog, start_t: float = 0.0) -> dict:
         "rated_exceed_seconds_max_joint": float(np.max(np.sum(tau_arr > RATED, axis=0) * DT)),
         "slew_violations": int(log.slew_violations),
         "unexpected_contacts": sorted(log.unexpected_contacts),
+        "tcp_distance_m": float(np.linalg.norm(np.diff(tcp, axis=0), axis=1).sum()) if len(tcp) else 0.0,
+        "tcp_xy_span_m": np.ptp(tcp[:, :2], axis=0).tolist() if len(tcp) else [0.0, 0.0],
     }
+
+
+def _attach_recording(result: dict, log: TraceLog, sim: GraspSimulation) -> dict:
+    if log.states is not None and log.times:
+        time_s = np.asarray(log.times)
+        # Pair each command with the measured position at the start of the same tick.
+        measured_q = np.vstack((log.initial_q, np.asarray(log.q)[:-1]))
+        reference_q = np.clip(log.q_ref, *sim.limits[:6].T)
+        state = mj.MjData(sim.model)
+        site = state.site("tcp")
+        measured_xyz = np.empty((len(time_s), 3))
+        reference_xyz = np.empty_like(measured_xyz)
+        for positions, xyz in ((measured_q, measured_xyz), (reference_q, reference_xyz)):
+            for q, point in zip(positions, xyz, strict=True):
+                state.qpos[sim.positions[:6]] = q
+                mj.mj_kinematics(sim.model, state)
+                point[:] = site.xpos
+        result["_states"] = log.states
+        result["_trace"] = {
+            "time_s": time_s,
+            "tcp_xyz_m": np.asarray(log.tcp_xyz),
+            "tracking_time_s": np.r_[0.0, time_s[:-1]],
+            "tracking_measured_xyz_m": measured_xyz,
+            "tracking_reference_xyz_m": reference_xyz,
+            "tracking_error_mm": 1000.0 * np.linalg.norm(measured_xyz - reference_xyz, axis=1),
+            "torque_nm": np.asarray(log.torque),
+            "estimated_payload_kg": np.asarray(log.est_kg),
+            "table_force_n": np.asarray(log.table_force_n),
+        }
+    return result
 
 
 def _vision_detect_all(
@@ -542,12 +587,14 @@ def run_t1_vision_sorting(
     perturbation: PerturbationProfile | None = None,
     gripper_force_limit: float = 30.0,
     record_stride: int = 0,
+    wide: bool = False,
+    observe_q: np.ndarray | None = None,
 ) -> dict:
     """T1: Closed-loop D435i+D405 RGB-D multi-object sorting (red, blue, yellow) with zero xpos cheat."""
     friction = perturbation.object_friction if (perturbation and perturbation.object_friction) else 0.60
-    model = build_sorting_model(seed=seed, friction=friction, perturbation=perturbation)
+    model = build_sorting_model(seed=seed, friction=friction, perturbation=perturbation, wide=wide)
     sim = GraspSimulation(controller_mode=controller_mode, model=model, use_arm_loop=True, gripper_force_limit=gripper_force_limit)
-    sim.reset(Q_OBSERVE)
+    sim.reset(Q_OBSERVE if observe_q is None else observe_q)
     sim.data.qpos[sim.positions[6:9]] = OPEN_JAW_M
     mj.mj_forward(sim.model, sim.data)
 
@@ -562,11 +609,9 @@ def run_t1_vision_sorting(
     log = TraceLog.create(record_stride)
     allowed = {"red_cube", "blue_block", "yellow_cylinder"}
     specs_by_label = {s.name: s for s in DEFAULT_OBJECT_SPECS}
-    targets = [
-        ("red", "red_cube", RED_ZONE_XY, 0.1235),
-        ("blue", "blue_block", BLUE_ZONE_XY, 0.1200),
-        ("yellow", "yellow_cylinder", YELLOW_ZONE_XY, 0.1270),
-    ]
+    zones = WIDE_SORTING_ZONES_XY if wide else (RED_ZONE_XY, BLUE_ZONE_XY, YELLOW_ZONE_XY)
+    targets = list(zip(("red", "blue", "yellow"), ("red_cube", "blue_block", "yellow_cylinder"), zones,
+                       (0.1235, 0.1200, 0.1270)))
     try:
         dets = _vision_detect_all(sim, rig, log, tuple(specs_by_label[t[0]] for t in targets), allowed=allowed, skip_move=True)
         per_obj = {}
@@ -588,6 +633,7 @@ def run_t1_vision_sorting(
                 "overhead_err_mm": det_err_mm,
                 "wrist_refine_shift_mm": info["wrist_refine_shift_mm"],
                 "placement_error_mm": place_err_mm,
+                "transfer_xy_m": float(np.linalg.norm(zone_xy - true_init[:2])),
                 "in_zone": in_zone,
             }
         metrics = _summarize_log(log)
@@ -600,9 +646,7 @@ def run_t1_vision_sorting(
             "objects": per_obj,
             **metrics,
         }
-        if log.states is not None:
-            out["_states"] = log.states
-        return out
+        return _attach_recording(out, log, sim)
     finally:
         rig.close()
 
@@ -614,12 +658,14 @@ def run_t2_precision_stacking(
     perturbation: PerturbationProfile | None = None,
     gripper_force_limit: float = 30.0,
     record_stride: int = 0,
+    wide: bool = False,
+    observe_q: np.ndarray | None = None,
 ) -> dict:
     """T2: Vision-guided stacking of blue_block onto red_cube with 1.5 s stability settle check."""
     friction = perturbation.object_friction if (perturbation and perturbation.object_friction) else 0.65
-    model = build_stacking_model(seed=seed, friction=friction, perturbation=perturbation)
+    model = build_stacking_model(seed=seed, friction=friction, perturbation=perturbation, wide=wide)
     sim = GraspSimulation(controller_mode=controller_mode, model=model, use_arm_loop=True, gripper_force_limit=gripper_force_limit)
-    sim.reset(Q_OBSERVE)
+    sim.reset(Q_OBSERVE if observe_q is None else observe_q)
     sim.data.qpos[sim.positions[6:9]] = OPEN_JAW_M
     mj.mj_forward(sim.model, sim.data)
 
@@ -633,6 +679,7 @@ def run_t2_precision_stacking(
             return {"scenario": "T2_precision_stacking", "controller": controller_mode, "success": False, "error": "vision missed"}
         red_det = dets["red"]
         blue_det = dets["blue"]
+        transfer_xy_m = float(np.linalg.norm(sim.data.body("red_cube").xpos[:2] - sim.data.body("blue_block").xpos[:2]))
         # Target center Z for blue_block (half_h=0.019) atop red_cube (top_z ~ 0.145) + 2 mm gentle drop margin.
         stack_center_z = red_det.top_z_m + 0.021
         _vision_pick_and_place(
@@ -655,11 +702,10 @@ def run_t2_precision_stacking(
             "stack_xy_error_mm": xy_err_mm,
             "stack_z_diff_mm": z_diff_mm,
             "tower_standing": bool(tower_standing),
+            "transfer_xy_m": transfer_xy_m,
             **metrics,
         }
-        if log.states is not None:
-            out["_states"] = log.states
-        return out
+        return _attach_recording(out, log, sim)
     finally:
         rig.close()
 
@@ -672,11 +718,17 @@ def run_t3_heavy_payload(
     gripper_force_limit: float = 60.0,
     perturbation: PerturbationProfile | None = None,
     record_stride: int = 0,
+    wide: bool = False,
+    fixed_reference: bool = False,
+    finger_sliding_friction: float | None = None,
 ) -> dict:
     """T3: Heavy payload pick-carry-place testing online mass observer & gripper hold force."""
     friction = perturbation.object_friction if (perturbation and perturbation.object_friction) else 0.70
     com = perturbation.payload_com_offset_m if perturbation else com_offset_m
-    model = build_heavy_pick_model(mass_kg=mass_kg, com_offset_m=com, friction=friction, perturbation=perturbation)
+    model = build_heavy_pick_model(
+        mass_kg=mass_kg, com_offset_m=com, friction=friction, perturbation=perturbation,
+        finger_sliding_friction=finger_sliding_friction,
+    )
     sim = GraspSimulation(controller_mode=controller_mode, model=model, use_arm_loop=True, gripper_force_limit=gripper_force_limit)
     rot_pick = radial_rotation(np.array([0.30, 0.06]), pitch_deg=35.0)
     q_start = solve_ik(model, grasp_tcp_for_object(np.array([0.30, 0.06, 0.119]), rot_pick) + np.array([0.0, 0.0, 0.09]), rot_pick)
@@ -687,7 +739,7 @@ def run_t3_heavy_payload(
     log = TraceLog.create(record_stride)
     allowed = {"blue_block"}
     rng = np.random.default_rng(603)
-    target_xy = np.array([0.36, -0.10])
+    target_xy = np.array(WIDE_HEAVY_TARGET_XY if wide else (0.36, -0.10))
     block_init = sim.data.body("blue_block").xpos.copy()
 
     pre_est_kg = float(sim.estimated_payload_kg)
@@ -698,6 +750,7 @@ def run_t3_heavy_payload(
     _execute_spline(sim, sp_down, 1.0, OPEN_JAW_M, log, allowed_contact_bodies=allowed, perturbation=perturbation, rng=rng)
     _hold_pose(sim, q_pick, 0.55, CLOSED_JAW_M, log, allowed_contact_bodies=allowed, contact_freeze=True, perturbation=perturbation, rng=rng)
 
+    lift_start_s = float(sim.data.time)
     sp_up, q_lifted = make_cartesian_spline(model, pick_tcp, pick_high, rot_pick, q_pick)
     _execute_spline(sim, sp_up, 1.2, CLOSED_JAW_M, log, allowed_contact_bodies=allowed, contact_freeze=False, perturbation=perturbation, rng=rng)
     lift_height_mm = float((sim.data.body("blue_block").xpos[2] - block_init[2]) * 1000.0)
@@ -706,16 +759,25 @@ def run_t3_heavy_payload(
     place_tcp = grasp_tcp_for_object(np.r_[target_xy, 0.120], rot_place, grasp_z_override=0.137)
     place_high = place_tcp + np.array([0.0, 0.0, 0.09])
     q_place_high = solve_ik(model, place_high, rot_place, q_lifted)
-    _move_to(sim, q_place_high, 1.8, CLOSED_JAW_M, log, allowed_contact_bodies=allowed, contact_freeze=False, perturbation=perturbation, rng=rng)
+    _move_to(
+        sim, q_place_high, 1.8, CLOSED_JAW_M, log,
+        start_q=q_lifted if fixed_reference else None, allowed_contact_bodies=allowed,
+        contact_freeze=False, perturbation=perturbation, rng=rng,
+    )
     carry_est_kg = float(sim.estimated_payload_kg)
     carry_max_est_kg = float(max(log.est_kg[-150:])) if len(log.est_kg) >= 150 else carry_est_kg
 
     sp_place, q_place = make_cartesian_spline(model, place_high, place_tcp, rot_place, q_place_high)
     _execute_spline(sim, sp_place, 1.1, CLOSED_JAW_M, log, allowed_contact_bodies=allowed, contact_freeze=True, perturbation=perturbation, rng=rng)
+    release_start_s = float(sim.data.time)
     _hold_pose(sim, q_place, 0.50, OPEN_JAW_M, log, allowed_contact_bodies=allowed, contact_freeze=True, perturbation=perturbation, rng=rng)
     sp_ret, q_ret = make_cartesian_spline(model, place_tcp, place_high, rot_place, q_place)
     _execute_spline(sim, sp_ret, 1.0, OPEN_JAW_M, log, allowed_contact_bodies=allowed, perturbation=perturbation, rng=rng)
-    _move_to(sim, q_start, 1.2, OPEN_JAW_M, log, allowed_contact_bodies=allowed, perturbation=perturbation, rng=rng)
+    _move_to(
+        sim, q_start, 1.2, OPEN_JAW_M, log,
+        start_q=q_ret if fixed_reference else None, allowed_contact_bodies=allowed,
+        perturbation=perturbation, rng=rng,
+    )
     post_est_kg = float(sim.estimated_payload_kg)
 
     final_block = sim.data.body("blue_block").xpos.copy()
@@ -732,15 +794,16 @@ def run_t3_heavy_payload(
         "slipped_or_dropped": bool(slipped_or_dropped),
         "lift_height_mm": lift_height_mm,
         "placement_error_mm": place_err_mm,
+        "transfer_xy_m": float(np.linalg.norm(target_xy - block_init[:2])),
+        "lift_to_release_window_s": [lift_start_s, release_start_s],
+        "payload_start_z_m": float(block_init[2]),
         "observer_pre_lift_kg": pre_est_kg,
         "observer_carry_kg": carry_est_kg,
         "observer_carry_peak_kg": carry_max_est_kg,
         "observer_post_release_kg": post_est_kg,
         **metrics,
     }
-    if log.states is not None:
-        out["_states"] = log.states
-    return out
+    return _attach_recording(out, log, sim)
 
 
 def run_t4_peg_in_hole(
@@ -749,12 +812,14 @@ def run_t4_peg_in_hole(
     clearance_mm: float = 3.0,
     perturbation: PerturbationProfile | None = None,
     record_stride: int = 0,
+    wide: bool = False,
+    observe_q: np.ndarray | None = None,
 ) -> dict:
     """T4: Contact-rich Peg-in-Hole using D405 alignment, spiral dither & observer contact_freeze."""
     friction = perturbation.object_friction if (perturbation and perturbation.object_friction) else 0.45
-    model = build_peg_in_hole_model(clearance_mm=clearance_mm, friction=friction, perturbation=perturbation)
+    model = build_peg_in_hole_model(clearance_mm=clearance_mm, friction=friction, perturbation=perturbation, wide=wide)
     sim = GraspSimulation(controller_mode=controller_mode, model=model, use_arm_loop=True, gripper_force_limit=30.0)
-    sim.reset(Q_OBSERVE)
+    sim.reset(Q_OBSERVE if observe_q is None else observe_q)
     sim.data.qpos[sim.positions[6:9]] = OPEN_JAW_M
     mj.mj_forward(sim.model, sim.data)
 
@@ -769,6 +834,8 @@ def run_t4_peg_in_hole(
             return {"scenario": "T4_peg_in_hole", "controller": controller_mode, "success": False, "error": "vision missed"}
         peg_pos = dets["green"].centroid_m
         socket_xy = dets["orange"].centroid_m[:2]
+        true_socket_xy = np.array(WIDE_PEG_SOCKET_XY if wide else PEG_SOCKET_XY)
+        transfer_xy_m = float(np.linalg.norm(true_socket_xy - sim.data.body("peg_body").xpos[:2]))
 
         # Pick peg at upper half (z=0.140) so fingers clear the 28 mm socket walls during insertion.
         rot_pick = radial_rotation(peg_pos[:2], pitch_deg=35.0)
@@ -802,7 +869,6 @@ def run_t4_peg_in_hole(
         _execute_spline(sim, sp_ret, 0.9, OPEN_JAW_M, log, allowed_contact_bodies=allowed)
 
         final_peg = sim.data.body("peg_body").xpos.copy()
-        true_socket_xy = np.array([0.42, -0.04])
         radial_err_mm = float(np.linalg.norm(final_peg[:2] - true_socket_xy) * 1000.0)
         seated = final_peg[2] <= 0.132 and radial_err_mm <= (clearance_mm + 4.0)
         obs_drift = abs(obs_after_insert - obs_before_insert)
@@ -815,12 +881,11 @@ def run_t4_peg_in_hole(
             "seated": bool(seated),
             "peg_final_xyz_m": final_peg.tolist(),
             "socket_radial_err_mm": radial_err_mm,
+            "transfer_xy_m": transfer_xy_m,
             "observer_drift_during_contact_kg": float(obs_drift),
             **metrics,
         }
-        if log.states is not None:
-            out["_states"] = log.states
-        return out
+        return _attach_recording(out, log, sim)
     finally:
         rig.close()
 
@@ -830,10 +895,11 @@ def run_t5_surface_wiping(
     *,
     perturbation: PerturbationProfile | None = None,
     record_stride: int = 0,
+    wide: bool = False,
 ) -> dict:
     """T5: Continuous tabletop surface wiping maintaining normal contact force with contact_freeze."""
     friction = perturbation.object_friction if (perturbation and perturbation.object_friction) else 0.40
-    model = build_wiping_model(friction=friction, perturbation=perturbation)
+    model = build_wiping_model(friction=friction, perturbation=perturbation, wide=wide)
     sim = GraspSimulation(controller_mode=controller_mode, model=model, use_arm_loop=True, gripper_force_limit=30.0)
     rot_wipe = radial_rotation(np.array([0.38, 0.0]), pitch_deg=35.0)
     # Closed fingers touch table around tcp z ~ 0.118 m; target z = 0.114 m presses ~2-4 mm against soft table.
@@ -853,12 +919,13 @@ def run_t5_surface_wiping(
     _execute_spline(sim, sp_down, 1.2, CLOSED_JAW_M, log, allowed_contact_bodies=allowed, contact_freeze=True)
     obs_pre = float(sim.estimated_payload_kg)
 
-    # Smooth figure-8 wipe path over the strip (x in [0.35, 0.41], y in [-0.055, +0.055]) with C2 continuity.
+    # Widen the two figure-eight axes while keeping the same contact height.
+    amp_x, amp_y = (0.050, 0.095) if wide else (0.030, 0.055)
     q_pts = [q_contact]
     cur_q = q_contact
     for s in np.linspace(0.0, 1.0, 41)[1:]:
         ang = 2.0 * math.pi * s
-        xy = np.array([0.38 + 0.030 * math.sin(ang), 0.055 * math.sin(2.0 * ang)])
+        xy = np.array([0.38 + amp_x * math.sin(ang), amp_y * math.sin(2.0 * ang)])
         r = radial_rotation(xy, pitch_deg=35.0)
         p_tcp = grasp_tcp_for_object(np.r_[xy, contact_gz], r, grasp_z_override=contact_gz)
         cur_q = solve_ik(model, p_tcp, r, cur_q)
@@ -877,6 +944,7 @@ def run_t5_surface_wiping(
     _execute_spline(sim, sp_up, 1.0, CLOSED_JAW_M, log, allowed_contact_bodies=allowed)
 
     wipe_forces = np.asarray(log.table_force_n[start_idx:end_idx], dtype=np.float64)
+    wipe_tcp = np.asarray(log.tcp_xyz[start_idx:end_idx])
     in_contact_frac = float(np.mean(wipe_forces >= 1.0)) if len(wipe_forces) else 0.0
     mean_force_n = float(np.mean(wipe_forces)) if len(wipe_forces) else 0.0
     max_force_n = float(np.max(wipe_forces)) if len(wipe_forces) else 0.0
@@ -888,14 +956,14 @@ def run_t5_surface_wiping(
         "controller": controller_mode,
         "success": bool(success and not metrics["unexpected_contacts"]),
         "contact_coverage_fraction": in_contact_frac,
+        "wipe_tcp_xy_span_m": np.ptp(wipe_tcp[:, :2], axis=0).tolist(),
+        "wipe_window_s": [log.times[start_idx], log.times[end_idx - 1]],
         "mean_normal_force_n": mean_force_n,
         "max_normal_force_n": max_force_n,
         "observer_drift_during_wiping_kg": float(obs_drift),
         **metrics,
     }
-    if log.states is not None:
-        out["_states"] = log.states
-    return out
+    return _attach_recording(out, log, sim)
 
 
 def run_t6_obstacle_avoidance(
@@ -904,13 +972,15 @@ def run_t6_obstacle_avoidance(
     wall_height_m: float = 0.18,
     perturbation: PerturbationProfile | None = None,
     record_stride: int = 0,
+    wide: bool = False,
 ) -> dict:
     """T6: Pick-and-place across an 18 cm central divider wall using collision-free planner."""
     friction = perturbation.object_friction if (perturbation and perturbation.object_friction) else 0.60
-    model = build_obstacle_model(wall_height_m=wall_height_m, friction=friction, perturbation=perturbation)
+    model = build_obstacle_model(wall_height_m=wall_height_m, friction=friction, perturbation=perturbation, wide=wide)
     sim = GraspSimulation(controller_mode=controller_mode, model=model, use_arm_loop=True, gripper_force_limit=30.0)
-    rot_start = radial_rotation(np.array([0.35, 0.13]), pitch_deg=35.0)
-    q_start = solve_ik(model, grasp_tcp_for_object(np.array([0.35, 0.13, 0.119]), rot_start) + np.array([0.0, 0.0, 0.085]), rot_start)
+    pick_xy = WIDE_OBSTACLE_PICK_XY if wide else OBSTACLE_PICK_XY
+    rot_start = radial_rotation(np.array(pick_xy), pitch_deg=35.0)
+    q_start = solve_ik(model, grasp_tcp_for_object(np.array([*pick_xy, 0.119]), rot_start) + np.array([0.0, 0.0, 0.085]), rot_start)
     sim.reset(q_start)
     sim.data.qpos[sim.positions[6:9]] = OPEN_JAW_M
     mj.mj_forward(sim.model, sim.data)
@@ -918,7 +988,7 @@ def run_t6_obstacle_avoidance(
     log = TraceLog.create(record_stride)
     allowed = {"blue_block"}
     block_init = sim.data.body("blue_block").xpos.copy()
-    place_xy = np.array([0.36, -0.15])
+    place_xy = np.array(WIDE_OBSTACLE_TARGET_XY if wide else (0.36, -0.15))
 
     _vision_pick_and_place(
         sim, None, log, block_init, None, place_xy, 0.120,
@@ -934,12 +1004,11 @@ def run_t6_obstacle_avoidance(
         "wall_height_m": wall_height_m,
         "success": bool(place_err_mm < 15.0 and not wall_hits and not metrics["unexpected_contacts"]),
         "placement_error_mm": place_err_mm,
+        "transfer_xy_m": float(np.linalg.norm(place_xy - block_init[:2])),
         "wall_collisions": len(wall_hits),
         **metrics,
     }
-    if log.states is not None:
-        out["_states"] = log.states
-    return out
+    return _attach_recording(out, log, sim)
 
 
 def run_t7_hil_fault_drill(

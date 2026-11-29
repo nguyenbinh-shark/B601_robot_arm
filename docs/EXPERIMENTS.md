@@ -254,3 +254,69 @@ Các mục không áp dụng ghi `không áp dụng`; mục chưa biết ghi `ch
 ## Kiểm tra bố cục phát hành · 2026-11-29
 
 Tạo bản sao tạm từ các tệp Git theo dõi và các tệp mới ngoài quy tắc ignore. Dùng môi trường Python đã cài và mô hình Seeed đã tải đúng revision. Biên dịch lại hai thư viện HAC từ C++ trong bản sao. Chạy `tests/test_upper_layer.py` và `tests/test_hac_optimize.py` đạt 16 ca. Demo Cartesian HAC DE tải 5 kg tái hiện TCP RMSE 1,257535 mm trong MuJoCo. Đối chiếu đích của các liên kết tới tệp và thư mục trên trang chính, mục lục và tài liệu. [Lệnh tái lập](guides/simulation.md).
+
+## Đối chiếu hồ sơ báo cáo và kiểm thử checkout · 2026-11-29
+
+- `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q` dừng ở bước thu thập `tests/test_control_studio.py` với `ImportError: cannot import name 'RealTasksTab' from 'b601.desktop_panels'`. Chạy cùng lệnh với `--ignore=tests/test_control_studio.py` đạt **78/78 ca** trong 36,11 s.
+- Đối chiếu 47 bản sao với nguồn bằng SHA-256, kiểm tra 39 liên kết của trang mở đầu và giải mã đủ 3.152 khung hình của 5 video. Bằng chứng trong `~/Desktop/B601_Ket_qua_bao_cao_2026-11-29` gồm `pytest.log`, `pytest_mo_phong.log`, `Video/KIEM_TRA_VIDEO.txt` và `SHA256SUMS`.
+
+## Rerun T1–T6 với bố trí mở rộng · 2026-11-29
+
+- Tái lập bằng `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.report_task_video --out /tmp/b601_expanded`. Lưu vết TCP, mômen, lực pháp tuyến và trạng thái mô phỏng cho bảy lượt mở rộng. Bộ điều khiển HAC DE, profile nhiễu và tiêu chí đánh giá dùng chung giữa hai bố trí.
+- Bảy lượt mở rộng đạt 6/7. T6 có khoảng cách gắp–đích 0,500 m so với 0,280 m ở bố trí gốc, độ dài vết TCP toàn lượt 1,062 m so với 1,120 m. T5 mở rộng tăng vùng bao của TCP từ 60 × 110 lên 100 × 196 mm, tỷ lệ tiếp xúc giảm từ 83,54% xuống 76,24%. T3 ở 1,5 kg đặt lệch 0,938 mm, đỉnh mômen 164,2% định mức. Số liệu trong `~/Desktop/B601_Ket_qua_bao_cao_2026-11-29/So_lieu/Quy_dao_mo_rong_T1_T6/task_trials.json`.
+- `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest -q tests/test_real_scenarios.py tests/test_hac_optimize.py` đạt 9/9 ca. Giải mã 2.656/2.656 khung của video tổng hợp và đối chiếu bảy clip riêng với vết mô phỏng. Kiểm tra 29 liên kết, bảy cặp hình PNG/PDF và SHA-256 toàn bộ hồ sơ.
+
+## Sàng lọc tư thế quan sát gọn cho T1, T2 và T4 · 2026-11-29
+
+- Thử các tư thế IK trên scene T1 mở rộng với nhiễu RGB-D seed 601. Chọn `REPORT_OBSERVE_Q = [0.461, 0.5257, 1.3392, -1.1626, -0.0243, -0.0088] rad`. Khoảng cách ngang TCP tới trục gốc giảm từ 0,421 m xuống 0,192 m. T1 mở rộng nhận đủ ba vật và đặt lệch 1,59–5,73 mm. T2 lệch ngang 5,52 mm và T4 lệch xuyên tâm 1,39 mm, đều đạt tiêu chí của kịch bản.
+- Hai bố trí của T1, T2 và T4 đều đạt, 9/9 kiểm thử liên quan đạt. Video tổng hợp 97,72 s có 2.443/2.443 khung giải mã. Dữ liệu và log ở `~/Desktop/B601_Ket_qua_bao_cao_2026-11-29/So_lieu/Quy_dao_mo_rong_T1_T6/`.
+
+## Bám quỹ đạo và ảnh hưởng khối lượng trên cùng bài T3 · 2026-11-29
+
+- Tái lập bằng `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.report_tracking --out /tmp/b601_tracking`. Sai số vị trí là khoảng cách Euclid giữa đầu kẹp đo và đặt lệnh ở đầu mỗi chu kỳ. Lấy căn trung bình bình phương sai số theo thời gian để tính RMSE.
+- Sáu tải dùng cùng dãy thời gian và vị trí tham chiếu, đối chiếu khớp từng mẫu, cùng HAC DE, trần lực kẹp 60 N, lệch COM 15/−10/0 mm. RMSE ở 0,5/1/2/3/4/5 kg lần lượt 4,681/9,387/6,878/213,199/211,343/211,848 mm. Vật ở tải 2 kg được nâng 84,31 mm, kết thúc cách đích 239,80 mm. Các ca 3–5 kg có đỉnh mômen 181,8% định mức, độ cao nâng không đạt ngưỡng 50 mm.
+- Thư mục Desktop `B601_Ket_qua_bao_cao_2026-11-29` có `So_lieu/Bam_quy_dao/tracking_summary.json`, các vết đo, clip T6 ghép đồ thị và ba hình PNG/PDF. Xác minh 34 liên kết, 126 tệp SHA-256, 274 khung clip và 9/9 kiểm thử (`tests/test_real_scenarios.py tests/test_hac_optimize.py`).
+
+## RMSE trong đoạn nâng–chuyển–hạ và video sáu tải · 2026-11-29
+
+- Chạy `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.report_tracking --payloads-only --out /tmp/b601_loaded`. Sáu lượt có cùng tham chiếu, thời gian và trạng thái replay khớp với lượt quét trước. Cửa sổ 1,552–5,652 s gồm 1.025 mẫu vị trí ở 250 Hz. RMSE tích lũy tại thời điểm t tính từ đầu cửa sổ đến t.
+- RMSE cả cửa sổ ở 0,5/1/2/3/4/5 kg lần lượt 2,307/4,247/9,860/211,845/210,184/210,861 mm. Xét riêng các mẫu replay 50 Hz có tiếp xúc hai ngón và tâm vật tăng cao ít nhất 20 mm, các tải 0,5/1/2 kg có RMSE 1,136/2,264/7,725 mm với 160/158/54 mẫu. Các tải 3–5 kg có 0 mẫu hợp lệ cho chỉ số giữ trên không.
+- Bằng chứng trong `~/Desktop/B601_Ket_qua_bao_cao_2026-11-29/So_lieu/Bam_quy_dao/T3_nang_chuyen_ha`, video `Video/T3_RMSE_gap_tai_0p5_den_5kg.mp4` và đồ thị `Hinh_anh/11_duong_rmse_tai_theo_thoi_gian.pdf`. Giải mã đủ 217 khung mỗi clip, 1.302 khung bản ghép, kiểm tra SHA-256 và 9/9 kiểm thử liên quan.
+
+## Phân biệt tác động của lực kẹp và ma sát trong T3 · 2026-11-29
+
+- Tái lập bằng `rtk env MUJOCO_GL=egl PYOPENGL_PLATFORM=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m b601.report_grip_sweep --out /tmp/b601_grip_sweep`. Các cặp trần lệnh kẹp và μ ngón kẹp là (60 N, 0,60), (120 N, 0,60), (60 N, 0,90), (120 N, 0,90). Luật kẹp hiện hành tăng hệ số P từ 3.000 lên 6.000 N/m theo cài đặt trần lệnh. Chỉ đổi ma sát trượt trên hình học ngón kẹp. Đối chiếu tham chiếu từng mẫu giữa 16 lượt và xác nhận bốn lượt gốc khớp replay đã công bố.
+- Ở 2 kg, lần lượt lệch đích 239,80/0,91/4,64/1,51 mm và giữ vật trên không 1,08/3,16/3,10/3,16 s. Với cùng μ = 0,60, đỉnh lệnh actuator kẹp trong đoạn nâng–chuyển–hạ tăng từ 47,2 lên 88,7 N. Trong lượt 3 kg ở mức 120 N, μ = 0,90, J3 chạm trần 20 N·m trong 773 mẫu (3,092 s) và J4 chạm trần 8 N·m trong 295 mẫu (1,180 s). Không có lượt 3–5 kg đạt tác vụ.
+- Bằng chứng trong `~/Desktop/B601_Ket_qua_bao_cao_2026-11-29/So_lieu/Bam_quy_dao/T3_tang_luc_kep/grip_sweep.json`, video `Video/T3_2kg_tang_luc_kep.mp4` và hình `Hinh_anh/13_luc_kep_va_ma_sat_tai_2kg.pdf`. Toàn bộ 217 khung, 50 liên kết, 216 tệp và 9/9 kiểm thử liên quan đã kiểm tra.
+
+## Kiểm tra hình học tay thu dữ liệu có cò bóp · 2026-11-29
+
+- Dùng FreeCAD 1.1.4 kiểm tra thể tích giao ở 21 mức cò từ 0 đến 1. Thể tích giao giữa cò và thân, báng, vành bảo vệ, bao hình bo Hall, cảm biến và lò xo bằng 0 ở các mức thử. Hai ngón trượt đối xứng 12 mm mỗi bên và cò xoay 16°. Kiểm tra ăn khớp hình học bánh răng–thanh răng cho năm mốc cò 0%, 25%, 50%, 75% và 100% có thể tích giao bằng 0 sau khi đặt pha bánh răng 9,35°.
+- Bản dựng đầu phát hiện giao hình học tại báng–thân, vành bảo vệ–báng và hai giá cảm biến. Đã sửa bằng hốc lắp, tách chân giá, chỉnh tấm đỡ camera và giảm vật liệu mặt gá Tracker. Bản chốt có thể tích giao bằng 0 ở các cặp kiểm tra. Kết quả trong `~/Downloads/.b601_cad.06Fp96/validation.json` và `validation_static.json` cùng thư mục.
+- Dùng CAD HTC cho Tracker 3.0. D405, bo Hall, nam châm và lò xo được kiểm tra theo bao hình lắp. Lệnh kiểm tra thay đổi `Setup.TriggerFraction` chạy qua `freecad-mcp` trong GUI, sau đó lưu lại vị trí nhả cò. Các phép thử xác nhận vị trí lắp và chuyển động hình học ở các mốc đã xét. Độ bền, cảm biến và lực kẹp cần đo trên nguyên mẫu.
+- File FreeCAD có 39 đối tượng chi tiết với hình học hợp lệ sau khi mở lại. File STEP mở lại có 58 khối đặc hợp lệ. Khi xuất STEP, chuyển 10 vỏ kín của RS00 thành khối đặc và lược một vỏ mở gây lỗi kiểm tra khi nhập lại. Dữ liệu motor đầy đủ nằm trong file FreeCAD.
+
+## Đối chiếu gá camera gốc khi thay sang D435 · 2026-11-29
+
+- Xác nhận thể tích và sáu biên tọa độ của gá `Part__Feature263` trùng với hình học `D435_Gemini2_Mount.step` đã chuyển cứng sang hệ trục đầu kẹp. Mặt đặt D435 hướng xuống 30° và hai lỗ trên gá cách nhau 44,915 mm, lệch 0,085 mm so với bước danh nghĩa 45 mm của D435.
+- Bao hình D435 và Tracker có thể tích giao bằng 0. Kiểm tra 2.925 điểm lấy mẫu trên vỏ ngoài `d435.dae` của RealSense ROS với gá gốc cho 56 điểm lọt vào khối gá ở mép trên. Phép giao bao hình còn cho thấy vùng giao ở hai đầu. Chân gá gốc có vùng giao với mô hình motor và tấm giữ ray ở vị trí cũ. Dữ liệu trong `~/Downloads/.b601_cad.06Fp96/d435_revision/validation.json` và `fit_diagnose2.log`. Kết quả CAD cần đối chiếu trên cụm thực để xác định dung sai và biến dạng gá.
+- Mở lại FreeCAD có 40 đối tượng chi tiết hợp lệ, cò và hai ngón phản hồi đúng ở ba mức nhả, giữa và bóp hết. STEP mở lại có 59 khối đặc hợp lệ. Ảnh lắp ghép dùng mô hình D435 mới và cả hai trạng thái cò.
+
+## Kiểm tra cò trượt, bánh răng đo góc và AS5048A · 2026-11-29
+
+- Dùng FreeCAD kiểm tra 13 mức cò chia đều. Hành trình 0–12 mm cho góc 0–95,493° với bán kính vòng chia 7,2 mm. Cữ cơ khí tiếp xúc ở hai đầu. Phần xoắn của lò xo đổi từ 36,2 xuống 24,2 mm. Thể tích giao bằng 0 giữa thanh răng và bánh răng, cò và ray, cò và vành, lò xo và các chi tiết dẫn trong các trường hợp đã kiểm.
+- Bản dựng đầu có cấn giữa cò và dầm dẫn, chạm vành phía trước và cấn ở chân lò xo. Đã đưa dầm dẫn ra hai bên, thay biên dạng cò và sửa hốc lò xo. Bản chốt có khe nam châm–IC 1,50 mm, không có thể tích giao của thân với motor và ổ nam châm với trục D ở vị trí lắp. Hình học và log trong `~/Downloads/.b601_cad.06Fp96/encoder_revision/validation.json` và `build6.log`.
+- Đã kiểm thử C++ parity trên mọi từ 16 bit, chiều biến thiên thuận/nghịch, quấn vòng, hai điểm hiệu chuẩn và bão hòa vị trí đặt. Mô phỏng luồng sketch nhận SPI và các lệnh `r`, `p`, `m` rồi kiểm tra CSV. Mẫu có lỗi SPI hoặc lỗi từ trường để trống giá trị đặt. Chưa thử với bo ESP32 hoặc motor thật.
+- Bản STEP trạng thái nhả cò mở lại được 93 khối đặc hợp lệ. Ảnh lắp ghép và hai khung cơ cấu cò lấy từ chính hình học CAD của bản chốt.
+
+## Kiểm tra lắp ghép M3/M2 và bộ STL in 3D cụm sau AS5048A · 2026-11-29
+
+- Tái lập bằng `build_m3_m2.py` và `export_step_and_meshes.py` trong `~/Downloads/.b601_cad.06Fp96/m3_m2_revision` qua MCP `freecad` (FreeCAD 1.1.4). Mở và kiểm tra chuyển động trực tiếp trên GUI FreeCAD ở các mức `TriggerFraction = 0; 0,5; 1,0`.
+- Trên bản cũ, lỗ bắt `TrackerMount` dùng `Ø4,4 mm`, bích sau thân cấn thể tích với hai giắc `XT30` (`MotorPlugA/B`), `TriggerGuard` tách thành 3 mảnh rời và thanh răng ghép bằng vít dọc sát chân răng. Bản chốt chuyển sang phương án lai tối ưu cho in 3D FDM: dùng lỗ hẹp tự taro có miệng vát côn dẫn hướng (`Ø2,75 mm` cho `M3×10`/`M3×12`, `Ø1,75 mm` cho `M2×5`/`M2×8`/`M2×10`/`M2×3`) ở toàn bộ nắp sau, đế Tracker, khung cò, mũi vành cò, vỏ bảo vệ/PCB `AS5048A` và thanh răng (`0` đai ốc `M2`), đồng thời chỉ giữ `3` đai ốc `M3` âm hốc lục giác tại cổ mộng báng tay cầm chính (`2 × M3×40` và `1 × M3×30`).
+- Đối chiếu hình học tự động trên 47 cặp khe hở tĩnh (gồm thân–motor, thân–giắc `XT30`, vành cò–motor/giắc `XT30`/giá ray, thân–gá `D435`, các mộng ghép, `EncoderHousing` với PCB/IC/tụ/mối hàn `AS5048A`, đầu ốc và lỗ thông) cùng 13 mức hành trình cò đều cho thể tích giao `0,0 mm³`, trong khi cả 8 nhóm ốc tự taro đều có thể tích ăn ren dương vào thành lỗ dẫn hướng. Khoảng hở ngang luồn ngón trỏ trước mặt cò ở trạng thái nhả (`TriggerFraction = 0`, `Z = -68,5 mm`) tăng từ `5,0 mm` lên `26,2 mm` (chiều cao cửa luồn ngón `32,5 mm`). Khoảng cách tới cữ cơ khí ở `TriggerFraction = 0` và `1` đều bằng `0,0 mm`, khe hở mặt nam châm–IC giữ `1,50 mm`.
+- Toàn bộ 11 chi tiết in 3D đều là khối đặc kín đơn nhất (`1 solid`), mặt ngoài liền lạc không còn rãnh hốc đai ốc hông, đã xoay mặt phẳng chuẩn về `Z = 0` trong `~/Downloads/B601_Data_Gripper/AS5048A/STL_In_3D`. File `B601_Tay_Thu_Du_Lieu_AS5048A.step` đọc lại hợp lệ với `122` khối đặc; biên bản lưu tại `~/Downloads/.b601_cad.06Fp96/m3_m2_revision/validation.json`. Dung sai lỗ tự taro thực tế phụ thuộc máy in FDM và số vòng tường, cần kiểm tra trên mẫu in đầu tiên.
+
+## Thay thế mô hình `IntelRealsense_D435_Multibody.STEP` vào tay thu dữ liệu AS5048A · 2026-11-29
+
+- Đọc trực tiếp `models/upstream/hardware/IntelRealsense_D435_Multibody.STEP` (`8` khối đặc, tổng thể tích `44.825 mm³`, bao hình cục bộ `X = [-45,04; +45,04]`, `Y = [-12,75; +12,55]`, `Z = [-25,00; 0,00] mm`), bỏ 6 đối tượng bao hình giản lược cũ và ánh xạ mặt chuẩn lưng `Z = -25,00 mm` (hai lỗ ren M3 `R = 1,25 mm` tại `X = ±22,5 mm`) áp khít lên `Faces[82]` cùng tâm cặp lỗ `Faces[101]`/`Faces[108]` (`44,915 mm`) của `D435OriginalMount`. Hướng lắp đặt lỗ tripod `1/4"-20` ở mặt dưới và đưa khối nắp che cổng `USB-C` (`Solid 0`, `X = [-45,04; -28,07]`) trùng đúng ô khoét luồn cáp bên hông `-Y` của gá gốc. Bổ sung `2 × M3×6` xuyên qua thành gá dày `3,0 mm` ăn sâu `3,0 mm` vào lỗ M3 mặt lưng camera (`11,836 mm³` thể tích ăn ren).
+- Chạy lại kiểm chứng tự động qua `freecadcmd` (`build_m3_m2.py` và `export_step_and_meshes.py`): toàn bộ 52 cặp khe hở tĩnh (`D435_MainBody` với `Tracker`, `TrackerMount`, `IntegratedHandle`, `Motor`; `Screws_D435_M3x6` với `D435OriginalMount`...) và 13 mức cò (`0–12 mm`) đều có thể tích giao `0,0 mm³`. Riêng giữa `D435_MainBody` chuẩn hãng (`Y_max = +12,55 mm`) và gờ ôm trên của chi tiết gốc `D435OriginalMount` (`Face 96` tại `12,24–12,46 mm`, giữ nguyên không sửa hình học nguồn) ghi nhận giao dung sai `34,705 mm³` (~`0,25 mm` độ dôi ép khít mép trên, nhất quán với kết quả kiểm tra `d435.dae` trước đó). File STEP tổng thể xuất lại đạt `124` khối đặc hợp lệ; đồng thời `export_per_part_steps.py` xuất và kiểm tra `Part.read().isValid()` cho toàn bộ `65` file STEP rời từng part trong `models/upstream/hardware/B601_Data_Gripper_AS5048A/STEP_Tung_Part` (kèm `manifest_step_parts.json`). Đã tải lại trong GUI FreeCAD và lưu kèm bảng kết quả tại `~/Downloads/.b601_cad.06Fp96/m3_m2_revision/validation.json`.

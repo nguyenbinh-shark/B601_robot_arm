@@ -1,0 +1,427 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18.5mm,top=19mm,bottom=19mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont[Scale=MatchLowercase]{Noto Sans Mono}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{microtype,booktabs,tabularx,array,enumitem,fancyhdr,graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{142838}
+\definecolor{accent}{HTML}{127468}
+\definecolor{muted}{HTML}{536678}
+\usepackage[unicode,bookmarksnumbered,colorlinks,linkcolor=accent,urlcolor=accent,citecolor=accent,
+  pdftitle={Phân tích HAC DE (ứng viên 61) cho B601-RS và đối chiếu triển khai theo HAC RX150},
+  pdfsubject={Hedge-Algebra-Based Control trên reBot Arm B601-RS}]{hyperref}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\titleformat{\section}{\color{navy}\sffamily\large\bfseries}{\thesection.}{.55em}{}
+\titleformat{\subsection}{\color{navy}\sffamily\normalsize\bfseries}{\thesubsection.}{.5em}{}
+\titlespacing*{\section}{0pt}{.95em}{.35em}
+\titlespacing*{\subsection}{0pt}{.65em}{.25em}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.38em}
+\setlength{\emergencystretch}{1.5em}
+\setlist{topsep=.25em,itemsep=.18em,leftmargin=1.5em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}reBot Arm B601-RS · HAC DE (ứng viên 61)}
+\fancyhead[R]{\small\sffamily\color{muted}Đối chiếu kiến trúc triển khai HAC\_RX150}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+
+\newcommand{\nm}{\ensuremath{\mathrm{N\,m}}}
+\newcommand{\nms}{\ensuremath{\mathrm{N\,m/s}}}
+\newcommand{\rad}{\ensuremath{\mathrm{rad}}}
+\newcommand{\rads}{\ensuremath{\mathrm{rad/s}}}
+\newcommand{\symclip}{\operatorname{clip}}
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\st}{\texttt}
+
+\begin{document}
+
+{\sffamily\footnotesize\bfseries\color{accent} TÀI LIỆU PHÂN TÍCH KỸ THUẬT \hfill 29 THÁNG 11 NĂM 2026}
+\par\vspace{.25em}{\color{accent}\rule{\textwidth}{1.2pt}}\par\vspace{.7em}
+{\sffamily\LARGE\bfseries\color{navy}
+Phân tích HAC Differential Evolution (ứng viên 61)\\
+cho B601-RS và đối chiếu theo bài báo HAC\_RX150\par}
+\vspace{.35em}
+{\small\color{muted}
+Tài liệu phân tích cấu trúc, công thức định lượng ngữ nghĩa, bảng luật, bộ quan sát tải, đồ thị tham số và kiểm chứng mô phỏng/HIL của cấu hình HAC tối ưu hiện tại trên B601-RS, đối chiếu từng thành phần với kiến trúc trong \st{HAC\_RX150.pdf}.}
+\par\vspace{.6em}{\color{muted!40}\rule{\textwidth}{.5pt}}\par\vspace{.3em}
+
+\section{Tổng quan và đối chiếu hệ thống}
+
+Trong hệ sinh thái điều khiển của dự án B601-RS, cấu hình tối ưu nhất hiện tại là \textbf{HAC Differential Evolution (ứng viên 61)} — viết tắt là \textbf{HAC DE} (\st{artifacts/hac\_optimize/locked.json}, lõi thời gian thực C++17 \st{native/hac\_rt.cpp}). Bộ điều khiển này kết hợp sáu mặt luật đại số gia tử $7\times 7$ phi tuyến riêng cho từng khớp (J1--J6), mười hai trọng số gia tử trục vào $\alpha_{e,j}, \alpha_{\dot e,j}$ tối ưu trực tiếp bằng Differential Evolution (DE), và khối bù động lực học toàn phần kèm bộ quan sát tải $0\text{--}5\,\mathrm{kg}$ theo xung lượng.
+
+Khi đặt cạnh bài báo \emph{Hedge-Algebra-Based Joint Control of a ReactorX-150 Manipulator for Tube-to-Rack Handling in a Two-Layer ROS 2 Architecture} (\st{HAC\_RX150.pdf}), hai hệ thống chia sẻ triết lý đặt HAC ở tầng phản hồi khớp bên dưới lớp lập kế hoạch ROS~2/MoveIt~2 và dùng Pinocchio để tính động lực học danh nghĩa, nhưng khác nhau căn bản ở bậc tự do, tín hiệu chấp hành, độ phi tuyến của mặt luật và mức độ tự chủ tải.
+
+\begin{table}[h!]
+\centering\small
+\caption{Đối chiếu tổng thể giữa Planar HAC (RX150) và HAC DE ứng viên 61 (B601-RS).}
+\label{tab:overview}
+\begin{tabularx}{\textwidth}{>{\bfseries}lXX}
+\toprule
+Thành phần & \st{HAC\_RX150.pdf} (ReactorX-150) & HAC DE ứng viên 61 (B601-RS) \\
+\midrule
+Đối tượng \& chấp hành & 5 DOF, tầm với $330\,\mathrm{mm}$, tải $250\,\mathrm{g}$; lệnh PWM ($\pm 600$) qua Dynamixel ở $400\,\mathrm{Hz}$. & 6 DOF, tải $0\text{--}5\,\mathrm{kg}$; lệnh mômen $\tau$ (\nm) qua CAN 2.0 (MIT) ở $250\,\mathrm{Hz}$ ($4\,\mathrm{ms}$). \\
+Bản chất mặt luật & Mặt phẳng tuyến tính ($\theta=\alpha=0{,}5$), $1$ bảng $5\times 5$ dùng chung, tương đương đại số với PD. & Mặt phi tuyến thực sự: $6$ bảng $7\times 7$ riêng từng khớp, $12$ $\alpha$ vào và $\alpha_{\mathrm{out}}=0{,}4184$. \\
+Phép suy luận & Lý thuyết: nội suy tam giác; triển khai: rút gọn thành công thức đóng $2$ phép nhân/khớp. & Nội suy song tuyến tính (bilinear) trên lưới nút không đều, biên dịch C++17 (\st{b601\_hac\_de\_infer}). \\
+Bù tiến (Feedforward) & Trọng lực Pinocchio (quy PWM) và bù ma sát Coulomb--nhớt thực nghiệm ($50\%$ giá trị nhận dạng). & Động lực học toàn phần $M_0\ddot q_d + b_0 + D\dot q_d$ kèm bù tải ước lượng $\hat m(\Delta b + \Delta M\ddot q_d)$. \\
+Độ đo thời gian thực & Đánh giá trên robot thật: khối luật $5$ khớp $3{,}00\,\mu\mathrm{s}$, toàn callback $50{,}95\,\mu\mathrm{s}$. & Đánh giá ngoại tuyến toàn vòng \st{ArmLoop}: $p_{50}=128{,}9\,\mu\mathrm{s}$, $p_{99}=202{,}7\,\mu\mathrm{s}$, $\max=338{,}4\,\mu\mathrm{s}$. \\
+Trạng thái kiểm chứng & Đã đo bám quỹ đạo khớp trên phần cứng thật; chưa khép gắp--đặt thật do hỏng bánh răng kẹp. & Đã kiểm chứng trên MuJoCo và Virtual CAN HIL; chưa thử nghiệm trên robot thật B601-RS. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiến trúc hai tầng và giao diện tham chiếu}
+
+\subsection{Phân tách tầng trên và tầng dưới}
+Trong \st{HAC\_RX150.pdf} (Mục~III, Hình~1), tầng trên dùng ROS~2 Humble, camera D435 với YOLOv8s-seg và MoveIt~2 để lập kế hoạch, sau đó \st{FollowJointTrajectory} nội suy vị trí đặt ở $100\,\mathrm{Hz}$ xuống tầng dưới. Vòng lặp $400\,\mathrm{Hz}$ kích bằng wall-timer phải tự sai phân vị trí đặt liên tiếp để ước lượng $\dot q_r$ (khi chạy với MoveIt và tắt Ruckig), không nhận gia tốc đặt $\ddot q_r$, đồng thời điều khiển động cơ ở chế độ PWM nên đại lượng đầu ra không phải mômen vật lý hiệu chuẩn.
+
+Ở B601-RS (\st{b601/runtime.py}), tầng trên — thông qua bộ nội suy \st{CubicHermiteSpline}, kịch bản \st{real\_scenarios.py} hoặc cầu nối ROS~2 Jazzy — gửi gói tham chiếu đầy đủ
+\[
+\mathrm{Reference}(t,\, q_d,\, \dot q_d,\, \ddot q_d)
+\]
+với chu kỳ danh nghĩa $\Delta t = 4\,\mathrm{ms}$ ($250\,\mathrm{Hz}$) qua giao diện thống nhất \st{ArmLoop}. Việc có sẵn $\ddot q_d$ cho phép tầng dưới tính trực tiếp thành phần quán tính $M(q)\ddot q_d$ thay vì chỉ bù trọng lực tĩnh như RX150.
+
+\subsection{Cơ chế bảo vệ đầu vào và trạng thái}
+Cả hai hệ thống đều dùng watchdog kiểm tra độ trễ trạng thái, nhưng lớp \st{CommandGuard} của B601-RS bổ sung hàng rào xác thực chặt hơn trước khi tính điều khiển:
+\begin{itemize}
+\item \textbf{Watchdog lệnh và tuổi trạng thái:} từ chối lệnh trễ quá $80\,\mathrm{ms}$ (\st{WATCHDOG}), từ chối trạng thái đo trễ quá $12\,\mathrm{ms}$ (\st{STATE\_TIMEOUT}) hoặc timestamp không tăng nghiêm ngặt.
+\item \textbf{Kiểm tra biên động học và nhảy bước:} kiểm tra $q, \dot q, \ddot q$ nằm trong giới hạn khớp, độ biến thiên giữa hai gói liên tiếp không vượt vận tốc/gia tốc tối đa nhân $\Delta t$, và khi nối lại từ trạng thái giữ (\st{hold}) phải nằm trong cửa sổ $0{,}025\,\rad$ và $0{,}25\,\rads$.
+\item \textbf{Chế độ an toàn:} khi phát hiện lỗi trạng thái hoặc mất gói, \st{ArmLoop} giữ vị trí hiện tại (hoặc kích \st{damped\_hold} ở phiên phần cứng) với bộ kẹp mômen riêng.
+\end{itemize}
+
+\section{Ánh xạ định lượng ngữ nghĩa (SQM)}
+
+Theo khung đại số gia tử của Hồ và Wechler (1990), Hồ và Long (2007), tập từ ngôn ngữ sinh từ hai phần tử sinh sơ cấp $c^- < W < c^+$ cùng hai gia tử giảm nhẹ $L$ (Little) và tăng cường $V$ (Very) có ánh xạ định lượng ngữ nghĩa (SQM) $\nu: X \to [0,1]$ xác định hoàn toàn bởi giá trị trung hòa $\theta = \nu(W) = fm(c^-)$ và độ đo mờ của gia tử âm $\alpha = \mu(L)$ ($\beta = 1-\alpha = \mu(V)$):
+\begin{align}
+\nu(c^-) &= \theta - \alpha\theta, &
+\nu(c^+) &= \theta + \alpha(1-\theta), \nonumber\\
+\nu(Lc^-) &= \nu(c^-) + \alpha\beta\theta, &
+\nu(Lc^+) &= \nu(c^+) - \alpha\beta(1-\theta), \\
+\nu(Vc^-) &= \nu(c^-) - \alpha\beta\theta, &
+\nu(Vc^+) &= \nu(c^+) + \alpha\beta(1-\theta). \nonumber
+\end{align}
+
+\textbf{Cách chọn trong \st{HAC\_RX150.pdf}:} bài báo cố định $\theta = \alpha = 0{,}5$ cho cả ba biến ($e, \dot e, u$). Tập $9$ nhãn $L = (VVS, VS, S, LS, W, LB, B, VB, VVB)$ được lượng hóa cách đều $\nu(L) = (0, 0{,}125, \dots, 1)$. Hai biến vào $e, \dot e$ chỉ dùng $5$ nhãn trung tâm $[0{,}25;\, 0{,}75]$, đầu ra dùng cả $9$ nhãn $[0;\, 1]$. Bài báo nêu rõ nếu chọn $\alpha \neq 0{,}5$ thì lưới sẽ uốn cong thành mặt từng mảnh tuyến tính (piecewise-affine), nhưng không triển khai dạng phi tuyến này.
+
+\textbf{Cách chọn trong HAC DE (B601-RS):} giữ đối xứng trung hòa $\theta = 0{,}5$, dùng $7$ nhãn ngôn ngữ $\mathcal{T} = (\mathrm{MIN}, \mathrm{VN}, \mathrm{N}, \mathrm{W}, \mathrm{P}, \mathrm{VP}, \mathrm{MAX})$ tương ứng với $(0, Vc^-, c^-, W, c^+, Vc^+, 1)$, và quy về tọa độ có dấu trên $[-1, 1]$ bằng phép biến đổi $2\nu - 1$:
+\begin{equation}
+K(\alpha) = \bigl[-1,\; -\alpha(2-\alpha),\; -\alpha,\; 0,\; \alpha,\; \alpha(2-\alpha),\; 1\bigr].
+\label{eq:b601_knots}
+\end{equation}
+Thay vì giữ cố định $\alpha = 0{,}5$, HAC DE cho phép $12$ tham số $\alpha_{e,j}, \alpha_{\dot e,j} \in [0{,}15;\, 0{,}75]$ biến thiên độc lập theo từng trục của từng khớp $j=1,\dots,6$, còn trục đầu ra dùng chung $\alpha_{\mathrm{out}} = 0{,}4184$ (kế thừa từ pha tuning ngữ nghĩa trước đó).
+
+\begin{table}[h!]
+\centering\small
+\caption{Miền vật lý cố định, hệ số $\alpha$ sau tối ưu DE và độ dốc cục bộ quanh trung hòa ($K_{p,j}^{(0)}, K_{d,j}^{(0)}$) của HAC DE.}
+\label{tab:params}
+\begin{tabular}{lccccccc}
+\toprule
+Khớp & $E_j$ (\rad) & $\dot E_j$ (\rads) & $U_j$ (\nm) & $\alpha_{e,j}$ & $\alpha_{\dot e,j}$ & $K_{p,j}^{(0)}$ (\nm/\rad) & $K_{d,j}^{(0)}$ (\nm$\cdot$s/\rad) \\
+\midrule
+J1 & $0{,}16$ & $1{,}35$ & $12{,}0$ & $0{,}4759$ & $0{,}7074$ & $104{,}28$ & $5{,}26$ \\
+J2 & $0{,}16$ & $1{,}60$ & $17{,}0$ & $0{,}4076$ & $0{,}5142$ & $109{,}08$ & $8{,}65$ \\
+J3 & $0{,}16$ & $2{,}90$ & $12{,}0$ & $0{,}2842$ & $0{,}7500$ & $174{,}64$ & $3{,}65$ \\
+J4 & $0{,}16$ & $4{,}90$ & $6{,}5$ & $0{,}1500$ & $0{,}7494$ & $179{,}22$ & $0{,}74$ \\
+J5 & $0{,}16$ & $3{,}20$ & $4{,}5$ & $0{,}4309$ & $0{,}4503$ & $43{,}19$ & $1{,}31$ \\
+J6 & $0{,}16$ & $4{,}50$ & $3{,}5$ & $0{,}2539$ & $0{,}7260$ & $57{,}01$ & $0{,}45$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Ý nghĩa vật lý của phân bố $\alpha$ sau tối ưu:} ở các khớp chịu mômen trọng lực tải nhạy như J3 ($\alpha_{e,3}=0{,}2842$) và J4 ($\alpha_{e,4}=0{,}1500$), giá trị $\alpha_e$ nhỏ kéo hai nút lân cận $\pm\alpha_e$ sát về gốc $0$, tạo vùng phản hồi độ cứng cao ngay khi sai số góc còn rất nhỏ ($K_{p,3}^{(0)}=174{,}64$, $K_{p,4}^{(0)}=179{,}22\,\nm/\rad$). Ngược lại, $\alpha_{\dot e}$ lớn ($0{,}71\text{--}0{,}75$ ở J1, J3, J4, J6) làm giãn khoảng trung tâm trục sai số tốc độ, giảm độ nhạy với nhiễu đo $\dot q$ và giữ tốc độ đổi mômen trong ngưỡng cho phép. Cấu trúc nút SQM và phân bố tham số J1--J6 được minh họa trực quan trong Hình~\ref{fig:sqm_knots} và Hình~\ref{fig:gains_domains}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_sqm_knots.pdf}
+\caption{Phân bố $7$ nút SQM chuẩn hóa trên trục sai số vị trí $e_j$, đầu ra $u$ ($\alpha_{\mathrm{out}}=0{,}4184$) và sai số vận tốc $\dot e_j$ của J1--J6 so với lưới đều $\alpha=0{,}5$ (kiểu \st{HAC\_RX150}).}
+\label{fig:sqm_knots}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_gains_domains.pdf}
+\caption{Tổng hợp thông số HAC DE trên sáu khớp J1--J6: (a) trọng số gia tử trục vào $\alpha_{e,j}, \alpha_{\dot e,j}$; (b) nửa miền vật lý $\dot E_j, U_j$; (c)--(d) độ dốc cục bộ quanh trung hòa $K_{p,j}^{(0)}, K_{d,j}^{(0)}$.}
+\label{fig:gains_domains}
+\end{figure}
+
+\section{Chuẩn hóa, giải chuẩn hóa và kẹp miền}
+
+Trong \st{HAC\_RX150.pdf} (Mục~IV-C và IV-F), các biến vào/ra dùng một bộ tỷ lệ danh nghĩa chung $a=0{,}15\,\rad$, $b=6\,\rads$, $c=1200\,\mathrm{PWM}$ kèm hệ số nhân riêng từng khớp $s = (1{,}5;\, 2{,}0;\, 1{,}25;\, 1{,}5;\, 1{,}0)$. Tuy nhiên, ở mã triển khai thực tế (Công thức~10 của bài báo), hai đầu vào được kẹp ở giới hạn riêng $\bar e_i \in [0{,}2;\, 0{,}5]\,\rad > a$ và $\bar d_i = 3{,}14\,\rads < b$. Điều này khiến bộ điều khiển đánh giá cùng một mặt phẳng tuyến tính ngay cả khi $e_i$ vượt quá $a$, tức là \emph{ngoại suy vượt ngoài miền ngữ nghĩa danh nghĩa} trước khi bão hòa ở $\pm 600\,\mathrm{PWM}$.
+
+Ở B601-RS (\st{b601/hac.py}, \st{b601/hac\_refine.py}), miền vật lý $(E_j, \dot E_j, U_j)$ được cố định riêng từng khớp ngay từ trước bước tối ưu (Bảng~\ref{tab:params}). Sai số được chuẩn hóa và kẹp chặt trực tiếp vào biên lưới $[-1, 1]$:
+\begin{equation}
+\tilde e_j = \symclip\!\left(\frac{q_{d,j} - q_j}{E_j},\; -1,\; 1\right), \qquad
+\tilde{\dot e}_j = \symclip\!\left(\frac{\dot q_{d,j} - \dot q_j}{\dot E_j},\; -1,\; 1\right), \qquad
+\tau_{\mathrm{HAC},j} = U_j\, S_j(\tilde e_j, \tilde{\dot e}_j).
+\end{equation}
+Nhờ giữ chặt $\tilde e_j, \tilde{\dot e}_j \in [-1, 1]$, đầu ra $\tau_{\mathrm{HAC},j}$ luôn nằm trọn trong mặt nội suy bị chặn $[-U_j, U_j]$ đúng với đồ thị phẳng biên của chuẩn hóa HAC chuẩn, không phát sinh ngoại suy tuyến tính ngoài bảng luật.
+
+\section{Bảng luật ngôn ngữ và cơ chế suy luận}
+
+\subsection{Ràng buộc hình thức và phép nội suy}
+Trong \st{HAC\_RX150.pdf}, bảng $5\times 5$ đơn điệu theo quy tắc cộng chỉ số ($j+k$) kết hợp $\theta=\alpha=0{,}5$ làm mọi tam giác nội suy cùng nằm trên một mặt phẳng duy nhất $u_s = e_s + \dot e_s - \tfrac{1}{2}$, rút gọn thành luật PD tuyến tính:
+\begin{equation}
+u_{\mathrm{H},i} = s_i\!\left(\frac{c}{2a}\tilde e_i + \frac{c}{2b}\tilde{\dot e}_i\right).
+\end{equation}
+Trong HAC DE, mỗi khớp $j \in \{1,\dots,6\}$ sở hữu một bảng luật $7\times 7$ riêng biệt $R_j \in \{-3,\dots,3\}^{7\times 7}$ ứng với chỉ số của $\mathcal{T}$, và bắt buộc thỏa mãn toàn bộ kiểm định cấu trúc trong \st{validate\_rules}:
+\begin{enumerate}
+\item Đơn điệu không giảm theo cả hàng (trục $e$) và cột (trục $\dot e$), với bước nhảy giữa hai ô kề không quá $2$ bậc ($\Delta R \in \{0, 1, 2\}$).
+\item Phản đối xứng tâm $R_j[r,c] = -R_j[6-r, 6-c]$ và trung hòa tại gốc $R_j[3,3] = \mathrm{W}\;(0)$.
+\item Bảo toàn dấu trên hai trục chính ($R_j[4..6,\,3] \ge \mathrm{P}$, $R_j[3,\,4..6] \ge \mathrm{P}$) và cố định hai góc cực trị $R_j[0,0]=\mathrm{MIN}$, $R_j[6,6]=\mathrm{MAX}$.
+\end{enumerate}
+
+Hàm suy luận C++17 \st{b601\_hac\_de\_infer} trong \st{native/hac\_rt.cpp} tìm ô lưới $(i, k)$ chứa $(\tilde e_j, \tilde{\dot e}_j)$ bằng \st{std::upper\_bound} trên vectơ nút $K(\alpha_{e,j})$ và $K(\alpha_{\dot e,j})$, rồi nội suy song tuyến tính (bilinear) trên bốn đỉnh của ô:
+\begin{equation}
+\tau_{\mathrm{HAC},j} = U_j \Bigl[(1-v)\bigl((1-u)\bar S_{j,i,k} + u\bar S_{j,i+1,k}\bigr) + v\bigl((1-u)\bar S_{j,i,k+1} + u\bar S_{j,i+1,k+1}\bigr)\Bigr],
+\end{equation}
+với $\bar S_{j,r,c} = K(\alpha_{\mathrm{out}})[R_j[r,c]+3]$ và $u, v \in [0, 1]$ là tọa độ tỷ lệ trong ô đang kích hoạt. Tại lân cận trung hòa $(0,0)$, độ dốc tuyến tính tương đương vẫn được biểu diễn tường minh theo đúng dạng đóng (tương tự Công thức~17 của \st{HAC\_RX150.pdf}):
+\begin{equation}
+K_{p,j}^{(0)} = \frac{U_j \cdot \bar S_{j,4,3}}{E_j \cdot \alpha_{e,j}}, \qquad
+K_{d,j}^{(0)} = \frac{U_j \cdot \bar S_{j,3,4}}{{\dot E}_j \cdot \alpha_{\dot e,j}}.
+\end{equation}
+Khác biệt quan trọng là khi sai số vượt qua $\pm \alpha_e E_j$ hoặc $\pm \alpha_{\dot e} \dot E_j$, bảng luật chuyển sang vùng bão hòa/tăng cường phi tuyến thay vì giữ mãi một hệ số $K_p, K_d$ cố định. Hình~\ref{fig:surfaces_slices} đối chiếu trực tiếp mặt điều khiển phẳng của \st{HAC\_RX150} với hai mặt phi tuyến đặc trưng (J3, J4), lát cắt vật lý theo $e, \dot e$ và đường giải chuẩn hóa đầu ra $u_s \mapsto \tau_{\mathrm{HAC},j}$ của cả sáu khớp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_surfaces_slices.pdf}
+\caption{Đặc tính suy luận và đầu ra của HAC DE: (a)--(c) mặt chuẩn hóa 3D của Planar HAC ($\alpha=0{,}5$) so với HAC DE tại khớp J3, J4 kèm thanh màu đầu ra $u_s$; (d)--(e) lát cắt vật lý $\tau_{\mathrm{HAC},j}(e,0)$ và $\tau_{\mathrm{HAC},j}(0,\dot e)$ cho J1--J6; (f) đường giải chuẩn hóa đầu ra $u_s \mapsto \tau_{\mathrm{HAC},j}$ với $7$ nút đầu ra tại $\alpha_{\mathrm{out}}=0{,}4184$.}
+\label{fig:surfaces_slices}
+\end{figure}
+
+\subsection{Chi phí tính toán thời gian thực}
+Trong \st{HAC\_RX150.pdf}, đánh giá luật $5$ khớp (kèm ma sát) tốn trung bình $3{,}00\,\mu\mathrm{s}$ (nhanh hơn $130\times$ so với Mamdani C đạt $395{,}97\,\mu\mathrm{s}$), còn toàn bộ vòng tính lệnh (kèm sinh quỹ đạo, trọng lực Pinocchio và xuất bản) tốn trung bình $50{,}95\,\mu\mathrm{s}$ ($p_{99}=191{,}10\,\mu\mathrm{s}$). Trên B601-RS (\st{artifacts/hardware/rt\_benchmark.json}), đo $2.000$ chu kỳ của toàn bộ vòng điều khiển \st{ArmLoop(PinocchioDynamics, NativeRefinedHac)} (gồm $2$ lần đánh giá động lực học Pinocchio $6$ DOF cho mô hình rỗng và mô hình $1\,\mathrm{kg}$, bộ quan sát xung lượng C++17, \st{b601\_hac\_de\_infer} và kẹp mômen/slew) cho kết quả:
+\[
+p_{50} = 128{,}91\,\mu\mathrm{s}, \qquad
+\text{mean} = 134{,}06\,\mu\mathrm{s}, \qquad
+p_{95} = 170{,}87\,\mu\mathrm{s}, \qquad
+p_{99} = 202{,}65\,\mu\mathrm{s}, \qquad
+\max = 338{,}44\,\mu\mathrm{s}.
+\]
+Ngay cả ở mức $p_{99}$, toàn bộ chu kỳ chỉ chiếm $5{,}07\%$ ngân sách $4.000\,\mu\mathrm{s}$ ($250\,\mathrm{Hz}$), hoàn toàn đủ dư địa tính toán chạy song song nhận thức RGB-D và lập kế hoạch trên cùng máy chủ.
+
+\subsection{Sáu bảng luật ngôn ngữ 7×7 đã khóa của HAC DE (ứng viên 61)}
+Thuật toán DE xuất phát từ bản HAC refined trước tối ưu, trực tiếp tối ưu bốn cặp ô phản đối xứng quanh trung tâm $(4,3),(3,4),(4,4),(4,2)$ và đã hội tụ vào chỉnh hai ô phản đối xứng tại J4 ($\mathrm{(W,N)\; VN \to N}$ và $\mathrm{(W,P)\; VP \to P}$) cùng bộ $12$ tham số $\alpha$. Kết quả cặp nhãn trung tâm $\bigl(R_j[\mathrm{P},\mathrm{W}],\, R_j[\mathrm{W},\mathrm{P}]\bigr)$ khác nhau giữa các khớp: J1 $\mathrm{(VP, P)}$, J2 $\mathrm{(P, P)}$, J3 $\mathrm{(VP, VP)}$, J4--J6 $\mathrm{(VP, P)}$. Bảng~\ref{tab:rules} ghi nguyên văn sáu ma trận $7\times 7$ từ \st{artifacts/hac\_optimize/locked.json}.
+
+\begin{table}[h!]
+\centering\scriptsize\sffamily
+\caption{Sáu bảng luật $7\times 7$ đã khóa của HAC DE ứng viên 61 (hàng: $e$, cột: $\dot e$; hai ô in đậm ở J4 là ô thay đổi bởi DE so với bản trước tối ưu).}
+\label{tab:rules}
+\setlength{\tabcolsep}{2.6pt}
+\begin{minipage}[t]{.48\linewidth}\centering
+{\normalsize\bfseries J1}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX \\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & N \\
+VN  & MIN & MIN & MIN & MIN & N  & N & P \\
+N   & MIN & MIN & MIN & VN  & N  & P & VP \\
+W   & MIN & VN  & N   & W   & P  & VP & MAX \\
+P   & VN  & N   & P   & VP  & MAX & MAX & MAX \\
+VP  & N   & P   & P   & MAX & MAX & MAX & MAX \\
+MAX & P   & P   & VP  & MAX & MAX & MAX & MAX \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+{\normalsize\bfseries J2}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX \\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W \\
+VN  & MIN & MIN & MIN & MIN & N  & N & P \\
+N   & MIN & VN  & VN  & N   & N  & P & VP \\
+W   & MIN & VN  & N   & W   & P  & VP & MAX \\
+P   & VN  & N   & P   & P   & VP & VP & MAX \\
+VP  & N   & P   & P   & MAX & MAX & MAX & MAX \\
+MAX & W   & P   & VP  & MAX & MAX & MAX & MAX \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\vspace{.7em}
+\begin{minipage}[t]{.48\linewidth}\centering
+{\normalsize\bfseries J3}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX \\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & N \\
+VN  & MIN & MIN & MIN & MIN & N  & N & P \\
+N   & MIN & MIN & MIN & VN  & W  & P & MAX \\
+W   & MIN & VN  & VN  & W   & VP & VP & MAX \\
+P   & MIN & N   & W   & VP  & MAX & MAX & MAX \\
+VP  & N   & P   & P   & MAX & MAX & MAX & MAX \\
+MAX & P   & P   & VP  & MAX & MAX & MAX & MAX \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+{\normalsize\bfseries J4}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX \\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W \\
+VN  & MIN & MIN & MIN & MIN & N  & N & W \\
+N   & MIN & MIN & MIN & VN  & W  & W & VP \\
+W   & MIN & VN  & \textbf{N} & W & \textbf{P} & VP & MAX \\
+P   & VN  & W   & W   & VP  & MAX & MAX & MAX \\
+VP  & W   & P   & P   & MAX & MAX & MAX & MAX \\
+MAX & W   & P   & VP  & MAX & MAX & MAX & MAX \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\vspace{.7em}
+\begin{minipage}[t]{.48\linewidth}\centering
+{\normalsize\bfseries J5}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX \\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W \\
+VN  & MIN & MIN & MIN & MIN & N  & N & P \\
+N   & MIN & MIN & MIN & VN  & N  & P & VP \\
+W   & MIN & VN  & N   & W   & P  & VP & MAX \\
+P   & VN  & N   & P   & VP  & MAX & MAX & MAX \\
+VP  & N   & P   & P   & MAX & MAX & MAX & MAX \\
+MAX & W   & P   & VP  & MAX & MAX & MAX & MAX \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+{\normalsize\bfseries J6}\par\smallskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+$e\backslash\dot e$ & MIN & VN & N & W & P & VP & MAX \\
+\midrule
+MIN & MIN & MIN & MIN & MIN & VN & N & W \\
+VN  & MIN & MIN & MIN & VN  & N  & N & P \\
+N   & MIN & MIN & MIN & VN  & N  & P & VP \\
+W   & MIN & VN  & N   & W   & P  & VP & MAX \\
+P   & VN  & N   & P   & VP  & MAX & MAX & MAX \\
+VP  & N   & P   & P   & VP  & MAX & MAX & MAX \\
+MAX & W   & P   & VP  & MAX & MAX & MAX & MAX \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\section{Bù tiến (Feedforward), bộ quan sát tải và giới hạn chấp hành}
+
+\subsection{Luật tổng hợp và bộ lọc tín hiệu}
+Trong \st{HAC\_RX150.pdf} (Eq.~11--13), tín hiệu chấp hành là
+\[
+u_i = \sat_{u_{\max,i}}\!\bigl(u_{\mathrm{H},i} + u_{g,i} + u_{f,i}\bigr), \qquad
+u_{f,i} = f_{c,i}\tanh(\hat{\dot q}_i/\epsilon) + f_{v,i}\hat{\dot q}_i,
+\]
+trong đó vận tốc đo được lọc thông thấp thích nghi theo $\Delta t_k$ với hằng số thời gian $\tau_v = 6\,\mathrm{ms}$ (reset khi $\Delta t_k \le 0$ hoặc $\ge 0{,}2\,\mathrm{s}$), còn ma sát dùng $50\%$ giá trị nhận dạng từ chuyển động đều $0{,}1\text{--}0{,}4\,\rads$ để không làm mất tắt dần tự nhiên hoặc khuếch đại nhiễu encoder quanh $0$.
+
+Trong B601-RS (\st{b601/native\_rt.py}, \st{docs/simulation/ADAPTIVE\_HAC.md}), do tải công tác thay đổi trong dải rộng $0\text{--}5\,\mathrm{kg}$, mômen yêu cầu được tổng hợp từ mô hình rỗng $(M_0, b_0)$ và mô hình gắn tải đơn vị $1\,\mathrm{kg}$ $(M_1, b_1)$:
+\begin{equation}
+\tau_{\mathrm{req}} = b_0(q,\dot q) + D\dot q_d + M_0(q)\ddot q_d
++ \hat m\bigl(\Delta b(q,\dot q) + \Delta M(q)\ddot q_d\bigr)
++ \tau_{\mathrm{HAC}}(e, \dot e),
+\end{equation}
+với $\Delta M = M_1 - M_0$, $\Delta b = b_1 - b_0$. Lõi C++17 hiện nhận trực tiếp vận tốc đo $\dot q$ mà chưa có bộ lọc bậc một thích nghi như Eq.~11 của RX150, và chưa tích hợp hạng bù ma sát thực nghiệm $u_{f,i}$.
+
+\subsection{Bộ quan sát tải theo xung lượng và cổng đóng băng tiếp xúc}
+Thay vì vi phân gia tốc đo (rất nhạy nhiễu), \st{b601\_observer\_update\_dt} trong \st{native/hac\_rt.cpp} tích phân phần dư xung lượng trên cửa sổ trượt $32$ tick ($\approx 128\,\mathrm{ms}$ ở $250\,\mathrm{Hz}$):
+\begin{align}
+\mathrm{imp}_{0,k} &= \overline M_{0,k}\,\Delta\dot q_k + \Delta t_k\,\overline{(b_0 + D\dot q)}_k, &
+\mathrm{imp}_{1,k} &= \overline{\Delta M}_k\,\Delta\dot q_k + \Delta t_k\,\overline{\Delta b}_k, \nonumber\\
+\mathrm{sample}_{0,k} &= \Delta t_k\,\tau_{\mathrm{applied},k-1} - \mathrm{imp}_{0,k}, &
+\mathrm{sample}_{1,k} &= \mathrm{imp}_{1,k}.
+\end{align}
+Sau khi chuẩn hóa tổng cửa sổ theo $\tau_{\mathrm{cap},j}\,\sum \Delta t$, hồi quy vô hướng $\hat m_{\mathrm{raw}} = \frac{\mathbf{f}^\top \mathbf{r}}{\|\mathbf{f}\|_2^2}$ chỉ cập nhật khi có ít nhất $4$ mẫu và chuẩn độ nhạy $\|\mathbf{f}\|_2 \ge 0{,}025\,\mathrm{kg}^{-1}$, sau đó kẹp vào $[0, 5]\,\mathrm{kg}$, lọc bậc một với $\tau_m = 32\,\mathrm{ms}$ và giới hạn tốc độ đổi $\le 80\,\mathrm{kg/s}$. Ở bản nâng cấp Mốc~12, bộ quan sát hỗ trợ $\Delta t \in [0{,}5;\, 20]\,\mathrm{ms}$ biến thiên và cờ \st{freeze\_update} (giảm đỉnh tải giả dưới ngoại lực tiếp xúc $8\,\mathrm{N}$ kèm jitter từ $0{,}818\,\mathrm{kg}$ xuống $0{,}023\,\mathrm{kg}$).
+
+\subsection{Giới hạn hai lớp}
+Khác với RX150 chỉ kẹp biên độ $\pm 600\,\mathrm{PWM}$, hàm \st{b601\_clamp\_torque} của B601-RS áp đặt đồng thời hai tầng giới hạn cho cả mô phỏng lẫn phần cứng:
+\begin{itemize}
+\item \textbf{Trần mômen:} $[20, 20, 20, 8, 8, 8]\,\nm$ (riêng chế độ an toàn \st{damped\_hold} tách riêng trần giữ theo mômen định mức để tránh rơi tay khi mất kết nối).
+\item \textbf{Tốc độ đổi mômen (slew rate):} $[500, 500, 500, 200, 200, 200]\,\nms$, tương ứng bước nhảy tối đa $[2{,}0;\, 2{,}0;\, 2{,}0;\, 0{,}8;\, 0{,}8;\, 0{,}8]\,\nm$ mỗi chu kỳ $4\,\mathrm{ms}$.
+\end{itemize}
+
+\section{Phương pháp tối ưu và kết quả kiểm chứng đối chứng}
+
+\subsection{Quy trình tuning và điều kiện công bằng}
+Trong \st{HAC\_RX150.pdf}, các thông số tracking đã báo cáo được chỉnh tay tách biệt và \emph{chỉ nhánh HAC bật bù ma sát Coulomb--nhớt}, dẫn tới phần lớn ưu thế RMSE ở khớp đế ($0{,}42^\circ$ vs. $0{,}94^\circ$) và cổ tay ($0{,}50^\circ$ vs. $0{,}79^\circ$) không thể quy hoàn toàn cho luật HAC. Nhận rõ điểm này, tác giả bài báo đề xuất giao thức đối chứng E0--E7 (tách chế độ đồng độ lợi \textbf{M} và tuning cùng ngân sách \textbf{T}, đồng nhất feedforward).
+
+Trên B601-RS (\st{b601/hac\_optimize.py}), HAC DE đã thực thi ngay các nguyên tắc công bằng đó:
+\begin{itemize}
+\item Toàn bộ bốn đối chứng (HAC trước tối ưu, Tìm kiếm tọa độ, Differential Evolution và PID có bù tải) dùng \textbf{chung bộ quan sát tải, chung feedforward, chung trần mômen/slew và cùng quỹ đạo nhiễu/trễ}.
+\item Quá trình tìm kiếm dùng ngân sách $64$ ứng viên (DE/rand/1/bin với quần thể $16$, $F=0{,}65$, $CR=0{,}66$), tách cứng ba tập seed độc lập: $8$ ca tuning, $12$ ca lựa chọn (khống chế tốc độ đổi mômen $\le 110\%$ HAC gốc) và $22$ ca đánh giá độc lập ($+$ ca âm \st{HOME 5 kg}), khóa cấu hình bằng SHA-256 trước khi benchmark.
+\end{itemize}
+
+\subsection{Kết quả định lượng trên tập độc lập và các kịch bản mở rộng}
+
+Kết quả đối chứng trên tập benchmark độc lập $22$ ca được tổng hợp trong Bảng~\ref{tab:benchmark} và trực quan hóa ở Hình~\ref{fig:benchmark_params}.
+
+\begin{table}[h!]
+\centering\small
+\caption{So sánh hiệu năng trên tập benchmark độc lập 22 ca ($0\text{--}5\,\mathrm{kg}$, seed 671540--671561; \st{hac\_optimize/benchmark.json}).}
+\label{tab:benchmark}
+\begin{tabular}{lccccc}
+\toprule
+Bộ điều khiển & Ca đạt & TCP RMSE & TCP RMSE & RMS tốc độ đổi & Hội tụ tải \\
+ & & 19 ca có tải (mm) & 3 ca 5 kg (mm) & mômen 22 ca (\nms) & $\pm 0{,}5\,\mathrm{kg}$ (s) \\
+\midrule
+\textbf{HAC DE (ứng viên 61)} & \textbf{22/22} & \textbf{1,174} & \textbf{1,513} & 28,07 & 0,136 (4/4) \\
+HAC Tìm kiếm tọa độ & 22/22 & 1,205 & 1,584 & \textbf{27,66} & 0,136 (4/4) \\
+HAC Refined (trước tối ưu) & 22/22 & 1,264 & 1,724 & 28,90 & 0,136 (4/4) \\
+PID có bù tải & 22/22 & 1,296 & 1,678 & 31,55 & 0,136 (4/4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_benchmark_params.pdf}
+\caption{So sánh sai số TCP trên $22$ ca độc lập và đánh đổi giữa độ bám TCP ($19$ ca có tải) với RMS tốc độ đổi mômen ($22$ ca) theo \st{hac\_optimize/benchmark.json}.}
+\label{fig:benchmark_params}
+\end{figure}
+
+Bên cạnh tập $22$ ca chuẩn, HAC DE đã được kiểm chứng trên các nhóm bài thử mở rộng trong MuJoCo và Virtual CAN HIL:
+\begin{itemize}
+\item \textbf{Quỹ đạo dài và gắp--đặt MoveIt/MuJoCo:} số 8 tải $0{,}75\,\mathrm{kg}$ tầm ngang $0{,}533\,\mathrm{m}$ giữ dưới ngưỡng mômen định mức (đỉnh $98{,}0\%$, RMSE $2{,}102\,\mathrm{mm}$, $0$ tick tự tiếp xúc); gắp--đặt khối $50\,\mathrm{g}$ đạt sai lệch tâm đặt $0{,}509\,\mathrm{mm}$ (so với $1{,}926\,\mathrm{mm}$ của servo vị trí).
+\item \textbf{Bảy kịch bản tác vụ thực tế (T1--T7) có nhiễu Sim-to-Real:} đạt T1 (phân loại $3$ vật thuần thị giác RGB-D D435i+D405), T2 (xếp chồng, lệch tâm $0{,}171\,\mathrm{mm}$ vs. $2{,}886\,\mathrm{mm}$), T3 ($0{,}5$ và $1{,}5\,\mathrm{kg}$ với kẹp $60\,\mathrm{N}$), T4 (lắp chốt khe hở $3\,\mathrm{mm}$ kèm \st{contact\_freeze}, trôi observer $0{,}000\,\mathrm{kg}$), T6 (vượt tường $18\,\mathrm{cm}$, $0$ va chạm), và T7 (diễn tập sự cố Virtual CAN HIL: phát hiện đứt J3 sau $12{,}54\,\mathrm{ms}$ và quá nhiệt J4 sau $4{,}28\,\mathrm{ms}$).
+\item \textbf{Ma trận Domain Randomization (T8, 20 tổ hợp):} đạt $20/20$ ($100\%$) ở T1 và $16/20$ ($80\%$) ở T3 tải $1{,}0\,\mathrm{kg}$.
+\item \textbf{Các kết quả âm và giới hạn đã ghi nhận:} tư thế \st{HOME 5 kg} vượt trần mômen vật lý gây mất bám/tự tiếp xúc; T3 ở mức $2{,}5\,\mathrm{kg}$ chạm trần actuator $20\,\nm$ và trượt; T5 (lau bề mặt dưới ma sát Coulomb $0{,}12\text{--}0{,}15\,\nm$ chưa bù) đạt độ phủ $83{,}54\%$ ($<85\%$); $4/20$ ca T8 trượt khi lệch tâm khối lượng ngẫu nhiên vượt nửa bề rộng ngón kẹp ($\pm 22\text{--}27{,}5\,\mathrm{mm}$).
+\end{itemize}
+
+\section{Thành phần cần bổ sung cho HAC DE trước khi thử robot thật}
+
+Đối chiếu trực tiếp từ kinh nghiệm triển khai phần cứng và giao thức E0--E7 của \st{HAC\_RX150.pdf}, bốn hạng mục sau cần hoàn thiện khi chuyển HAC DE từ MuJoCo/Virtual CAN sang robot thật B601-RS:
+\begin{enumerate}
+\item \textbf{Bộ lọc vận tốc thích nghi theo $\Delta t_k$ (Eq.~11 của \st{HAC\_RX150.pdf}):} bổ sung vào \st{native/hac\_rt.cpp} bộ lọc $\hat{\dot q}[k] = (1-\lambda_k)\hat{\dot q}[k-1] + \lambda_k \dot q[k]$ với $\lambda_k = \Delta t_k / (\tau_v + \Delta t_k)$ và reset khi gián đoạn để chặn nhiễu vận tốc từ encoder RobStride truyền qua CAN.
+\item \textbf{Nhận dạng và bù ma sát Coulomb--nhớt thực nghiệm (Eq.~13 của \st{HAC\_RX150.pdf}):} thực hiện chuyển động đều ở dải tốc độ thấp trên phần cứng thật (chỉ sau khi qua Giai đoạn~B an toàn) để nhận dạng $f_{c,j}, f_{v,j}$, áp dụng hệ số từng phần (khoảng $50\%$) trong nhánh feedforward nhằm khắc phục hụt độ bám kiểu T5 và sai số giữ tĩnh khi đảo chiều.
+\item \textbf{Đo thời gian tính tách lớp và thực nghiệm ablation trọng lực (E4 và E5):} tách riêng thời gian khối \st{b601\_hac\_de\_infer} (so trực tiếp với $3{,}00\,\mu\mathrm{s}$ của RX150 và Mamdani C++) và đo jitter/tỷ lệ trễ chu kỳ $4\,\mathrm{ms}$ khi chạy đồng thời CANable, RealSense D405/D435i và MoveIt; thực hiện phép thử $2\times 2$ bật/tắt bù trọng lực để tách rõ đóng góp của feedforward và mặt luật HAC DE.
+\item \textbf{Đo sai số TCP độc lập (E2 và E7):} không dùng góc encoder qua động học thuận thay cho phép đo vật lý TCP tại mục tiêu vì có thể che khuất độ rơ hộp số hoặc sai số hiệu chuẩn tay--mắt; cần kiểm chứng điểm đặt bằng dưỡng chuẩn hoặc camera độc lập sau khi hoàn tất Giai đoạn~B/C.
+\end{enumerate}
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{ho1990} N.~C. Ho và W.~Wechler, ``Hedge algebras: an algebraic approach to structure of sets of linguistic truth values,'' \emph{Fuzzy Sets and Systems}, vol.~35, no.~3, pp.~281--293, 1990.
+\bibitem{ho2007} N.~C. Ho và N.~V. Long, ``Fuzziness measure on complete hedge algebras and quantifying semantics of terms in linear hedge algebras,'' \emph{Fuzzy Sets and Systems}, vol.~158, no.~4, pp.~452--471, 2007.
+\bibitem{bui2015} H.-L. Bui, C.-H. Nguyen, N.-L. Vu, và C.-H. Nguyen, ``General design method of hedge-algebras-based fuzzy controllers and an application for structural active control,'' \emph{Applied Intelligence}, vol.~43, no.~2, pp.~251--275, 2015.
+\bibitem{bui2017} H.-L. Bui, T.-A. Le, và V.-B. Bui, ``Explicit formula of hedge-algebras-based fuzzy controller and applications in structural vibration control,'' \emph{Applied Soft Computing}, vol.~60, pp.~150--166, 2017.
+\bibitem{mamdani1975} E.~H. Mamdani và S.~Assilian, ``An experiment in linguistic synthesis with a fuzzy logic controller,'' \emph{Int. J. Man-Machine Studies}, vol.~7, no.~1, pp.~1--13, 1975.
+\bibitem{carpentier2019} J.~Carpentier et al., ``The Pinocchio C++ library: a fast and flexible implementation of rigid body dynamics algorithms and their analytical derivatives,'' \emph{IEEE/SICE SII}, pp.~614--619, 2019.
+\bibitem{vu_rx150} D.-Q. Vu, M.~T. Thoa, và X.-T. Nguyen, ``Hedge-Algebra-Based Joint Control of a ReactorX-150 Manipulator for Tube-to-Rack Handling in a Two-Layer ROS 2 Architecture,'' \st{HAC\_RX150.pdf} (tài liệu nội bộ trong workspace).
+\end{thebibliography}
+
+\end{document}
