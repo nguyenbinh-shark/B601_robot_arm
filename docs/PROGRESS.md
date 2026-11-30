@@ -255,3 +255,75 @@ Trang chính có ảnh mô phỏng, lệnh demo và liên kết trực tiếp t�
 
 - Thay toàn bộ bao hình camera giản lược trong cụm `Vision` của `~/Downloads/B601_Data_Gripper/AS5048A/B601_Tay_Thu_Du_Lieu_AS5048A.FCStd` bằng đủ `8` khối đặc từ `models/upstream/hardware/IntelRealsense_D435_Multibody.STEP` (thân nhôm tản nhiệt, mặt kính trước, nắp che cổng USB-C bên hông và các cụm thấu kính/đèn chiếu IR bên trong), kèm mô hình `2 × M3×6` bắt từ mặt lưng `D435OriginalMount`. Bảo toàn nguyên vẹn file nguồn `models/upstream/`.
 - Căn chuẩn mặt lưng `Z = -25 mm` của file STEP hãng áp phẳng lên mặt gá nghiêng `30°` (`Faces[82]`) theo tâm cặp lỗ `44,915 mm`, đưa lỗ tripod `1/4"-20` hướng xuống đáy và cụm nắp cổng `USB-C` nằm đúng cửa sổ khoét hông của `D435OriginalMount`. Toàn bộ 52 cặp khe hở tĩnh với `Tracker`, `TrackerMount`, `IntegratedHandle`, `Motor` và 13 tư thế cò đạt `0,0 mm³` va chạm; riêng mép bo trên của thân hãng (`Y = +12,55 mm`) và gờ trong gá gốc chưa sửa có vùng giao dung sai `34,70 mm³` (khớp hiện tượng đã ghi ở `d435.dae`), cần kiểm lắp thực tế trên gá in. Đã xuất lại STEP tổng thể (`124` khối đặc hợp lệ), xuất thêm `65` file STEP rời từng chi tiết (16 chi tiết in 3D ở tọa độ lắp ghép, 11 chi tiết in 3D xoay sẵn mặt đáy `Z = 0` trên bàn in và 38 cụm linh kiện cơ khí/điện tử/ốc vít) và đóng gói đầy đủ bộ tệp cuối vào [B601_Data_Gripper_AS5048A](../models/upstream/hardware/B601_Data_Gripper_AS5048A).
+
+## Cài Graphify cho Codex
+
+- Cài `graphifyy 0.9.123` bằng `uv tool` và skill Graphify ở phạm vi người dùng. Xác minh Codex liệt kê skill đang bật trong workspace B601. Kiểm tra trích xuất AST và truy vấn ngay trên hai tệp Python mẫu, thu được 4 nút và 5 cạnh.
+
+## Đồ thị Graphify của workspace B601
+
+- Lập đồ thị mã nguồn, tài liệu, bài báo và bằng chứng trực quan bằng Graphify 0.9.123. Kết quả gồm 2.217 nút, 5.873 cạnh và 147 cụm. Xem `graphify-out/graph.html`, `graphify-out/graph.json` và `graphify-out/GRAPH_REPORT.md`.
+- Đã kiểm tra đầu mút của toàn bộ cạnh và truy vấn kiểm chứng liên kết một bước từ báo cáo HAC DE đến `b601_hac_de_infer()`. Ghi rõ trong báo cáo giới hạn của các tệp JSON không sinh nút, trang PDF thiếu chữ và video được xem theo khung đại diện.
+
+## Tay thu dữ liệu B601 với báng dưới RS00 và hai nút · 2026-11-29
+
+- Dựng bản FreeCAD mới từ cụm AS5048A ở `~/Downloads/B601_Data_Gripper/Hai_Nut/B601_Tay_Cam_Hai_Nut.FCStd`. Tâm vùng nắm tiến khoảng 122 mm về phía ngón kẹp, tới X = +23 mm. Tiết diện giữa báng 38 × 34 mm. Nút Mở phía sau và Đóng phía trước, ở vai bên trái cho ngón cái tay phải, hai tâm cách 23 mm, lỗ Ø12,2 mm và vành chống chạm nhầm.
+- Xuất STEP tổng, hai cặp STL/STEP in rời, ảnh lắp ghép và cận cảnh nút. Kiểm tra CAD vị trí lắp hai giắc XT30, đường rút 16 mm cho giắc dưới, bốn trục đưa chìa lục giác vào vít motor và toàn hành trình hai ngón. Kết quả ở `~/Downloads/B601_Data_Gripper/Hai_Nut/Kiem_Tra_CAD.json`. Chưa thử độ vừa tay và độ bền trên mẫu in, chưa tích hợp điều khiển điện hai nút.
+
+## Khảo sát VLA cho B601 · 2026-11-30
+
+Đã đối chiếu datasheet B601-DM với cấu hình B601-RS và kiểm tra đường điều khiển khởi đầu bằng `rtk .venv/bin/python -m b601.demo --backend position --trajectory cartesian`. Servo vị trí trong MuJoCo hoàn thành quỹ đạo mẫu, TCP RMSE 0,4214 mm. [Ghi chú khảo sát thiết bị và phần mềm](<../research_notes/Hướng nghiên cứu VLA cho B601/local.md>) · [Báo cáo hướng nghiên cứu VLA](<../reports/Hướng nghiên cứu VLA cho B601.md>)
+
+## Tay cầm hai nút dùng đầu cắm XT30 phía trên RS00 · 2026-11-30
+
+- Bỏ đầu cắm dây rời `MotorPlugA` phía dưới khỏi bản lắp Hai_Nut. Phần nhô xuống dưới bao động cơ 12,452 mm được giải phóng. Cụm CAD dùng đầu cắm phía trên `MotorPlugB`, ổ dưới thuộc thân động cơ.
+- Đã mở lại bản FreeCAD cập nhật, kiểm tra chuyển động hai ngón ở ba vị trí và đọc lại STEP tổng với 67 khối đặc hợp lệ. Ảnh và số liệu ở `~/Downloads/B601_Data_Gripper/Hai_Nut/`. Sơ đồ chân và cách kết thúc bus CAN phải theo cấu hình bộ dây thực tế.
+
+## Báng ghép dọc B601 với hai nút kim loại M16 × 1 · 2026-11-30
+
+- Dùng nút nguồn `models/upstream/hardware/bouton_metal_18_16_v0.step`. Cả hai nút bỏ `lim_hex_nut` và xoáy vào ổ ren nhựa. Mặt nút trước dành cho ngón trỏ để Đóng. Mặt nút bên trái dành cho ngón cái để Mở.
+- Nửa phải là ốp tháo ngang với ba vít M3 × 14 và hai vai định vị. Khoang sau nút thông với khoang trên qua đường Ø9 mm trong cổ báng. Đã xuất FreeCAD, STEP, STL hai nửa và mẫu thử ren ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton/`. Chưa kiểm dung sai ren và độ vừa tay trên mẫu in.
+
+## Chỉnh tầm bấm hai nút B601 · V2 · 2026-11-30
+
+- Dời tâm mặt nhấn nút Mở bên trái vào 7,26 mm theo bề ngang, hạ 15 mm và xoay mặt nút 24° về phía sau. Nút Đóng trước báng lùi 3,90 mm và hạ 11 mm. Các vị trí hướng đến tay phải đang ôm báng.
+- Mở lại cụm, xuất STEP và bộ STL tại `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V2/`. Đã kiểm tra khe hở của hai nút và ốp, vành nhựa quanh ren M16 × 1 và đường dây lên khoang trên. Tầm với ngón tay cần ướm trên mẫu in.
+
+## Hai nút mặt trước và máng ôm RS00 · V3 · 2026-11-30
+
+- Hai nút đều hướng ra trước và xếp dọc, cách tâm 24 mm. Nút trên Đóng, nút dưới Mở. Cổ báng liền máng ôm 122° phần dưới motor và liền bích bắt bốn vít M3. Vách máng 5,3 mm, khe tới thân RS00 ở CAD là 1 mm.
+- Xuất và mở lại bộ FreeCAD, STEP, ảnh và STL ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V3/`. Đã kiểm các đường đưa chìa vào vít, đường dây lên khoang trên và hành trình kẹp. Còn đo độ cứng và độ khít trên mẫu in.
+
+## Báng thẳng bo góc · V4 · 2026-11-30
+
+- Đơn giản hóa dáng ngoài bằng thân thuôn thẳng 44 × 36 mm ở vai và 39 × 33 mm ở đáy trước bo, góc dọc R6 và mép đáy R3,2. Cổ nối dùng hai đoạn mặt chuyển tiếp, đáy hộp trên đã bỏ các gờ gá cũ. Hai nút cùng tựa trên một mặt trước nghiêng.
+- Đã xuất và mở lại FreeCAD, đọc lại STEP và kiểm tra bộ STL cùng ảnh ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V4/`. Kiểm lại khe máng, tháo ốp, ổ ren, đường dây và chuyển động kẹp. Độ vừa tay và độ cứng bản in chưa đo.
+
+## Tay cầm B601 in rời và rà soát lắp ghép · V5 · 2026-11-30
+
+- Tách khối chính V4 thành hộp trên, máng RS00 liền vai và thân báng có hai ổ ren phía trước. Ốp bên, nắp sau và gá tracker xuất riêng. Đã chọn mặt đặt bàn cho từng chi tiết, riêng thân báng đặt hai trục ren thẳng đứng.
+- Bo hai mép máng, làm cong đoạn chuyển ở vai và bịt bốn lỗ gá cũ dưới hộp. Khe máng tới mặt trụ RS00 trong CAD là 0,55 mm. Bổ sung hai chốt định vị ở vai và ba mặt tỳ tại vít ốp. Đã mở lại bản lắp, STEP và sáu STL. Chưa in thử để đo độ rơ hoặc thử tải.
+- Bộ CAD, ảnh tháo rời, hướng dẫn lắp và số liệu nằm ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V5/`.
+
+- Bổ sung hướng dẫn lắp VIVE trên V5. Luồn sẵn bốn M3 × 12, cố định tracker vào đế rời từ phía dưới bằng vít 1/4″–20, rồi gắn cả cụm lên hộp bằng chìa đầu ngắn đưa từ hai bên. Đã kiểm hình bao chìa trong CAD, chưa thử dụng cụ thật.
+
+## Gá trượt VIVE và chuyển nguyên cụm M7 · V6 · 2026-11-30
+
+- Gá VIVE có ray đuôi én 06A gắn với hộp và đế trượt 06B mang tracker. Một vít M4 × 16 từ bên hông khóa đế. Đã kiểm đường dụng cụ thẳng tới M4 và bốn vít M3 của ray.
+- Giữ 1-O-CLIP và 2-M7-STATOR theo RS00. Đầu nhận kim loại riêng tái sử dụng mặt ghép 2-M6-ROTOR ở CAD gốc. Đã kiểm khoảng hở quanh clip, đường đưa chìa vào khóa hướng kính, hành trình rút và đường dây đi vòng qua lỗ chìa dưới. Cụm vỏ và báng lùi 18 mm dọc trục để chứa đầu nhận.
+- Bản lắp, bộ STL, STEP đầu nhận và ảnh ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V6/`. Kiểm chứng hình học đã đạt. Chưa gia công đầu nhận, in thử gá hoặc đo độ rơ và khả năng chịu tải.
+
+## Gia cường mối gá RS00 · V7 · 2026-11-30
+
+- Mở rộng cổ kim loại của đầu nhận M7 lên Ø30,4 mm quanh lỗ xuyên Ø13,6 mm. Gia cường máng in bằng tiết diện bo tròn liên tục hai bên clip, bán kính ngoài danh nghĩa lớn nhất 42,5 mm.
+- Đã kiểm đường chìa, dây và hành trình rút 7 mm rồi nhấc cụm đầu kẹp. FreeCAD, STEP đầu nhận, STL máng và bộ in ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V7/`. Chưa thử tải trên chi tiết chế tạo.
+
+## Dựng lại đường bao máng RS00 · V8 · 2026-11-30
+
+- Dựng máng theo thân vát bo góc với mặt hông đi xuống sát vai báng, mép trên thẳng và đoạn hạ vào phía hộp. In lại riêng chi tiết 02 để thay trên cụm V7.
+- Đã kiểm đường tháo M7, chìa, dây, các mặt tỳ và đọc lại STL. Bản FreeCAD, ảnh và kết quả ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V8/`. Chưa thử tải.
+
+## Rà soát chốt, dụng cụ và đường dây tay cầm · V9 · 2026-11-30
+
+- Đã tìm ra lỗi khiến hai chốt cổ báng Ø3 × 10 không thể ngồi hết vào máng V8. Bổ sung lỗ tròn và lỗ dài, sửa bậc nhỏ ở vai, mở đường đưa chìa từ gót và tách dây khỏi hốc vít hộp. Mã in thay đổi là 02 và 03.
+- Tệp CAD, phôi đầu nhận có lỗ mồi, ảnh và phép đo ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V9/`. Độ khít theo sai số máy in, độ bền và thao tác khi đi dây thật chưa thử.

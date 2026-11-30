@@ -320,3 +320,83 @@ Tạo bản sao tạm từ các tệp Git theo dõi và các tệp mới ngoài 
 
 - Đọc trực tiếp `models/upstream/hardware/IntelRealsense_D435_Multibody.STEP` (`8` khối đặc, tổng thể tích `44.825 mm³`, bao hình cục bộ `X = [-45,04; +45,04]`, `Y = [-12,75; +12,55]`, `Z = [-25,00; 0,00] mm`), bỏ 6 đối tượng bao hình giản lược cũ và ánh xạ mặt chuẩn lưng `Z = -25,00 mm` (hai lỗ ren M3 `R = 1,25 mm` tại `X = ±22,5 mm`) áp khít lên `Faces[82]` cùng tâm cặp lỗ `Faces[101]`/`Faces[108]` (`44,915 mm`) của `D435OriginalMount`. Hướng lắp đặt lỗ tripod `1/4"-20` ở mặt dưới và đưa khối nắp che cổng `USB-C` (`Solid 0`, `X = [-45,04; -28,07]`) trùng đúng ô khoét luồn cáp bên hông `-Y` của gá gốc. Bổ sung `2 × M3×6` xuyên qua thành gá dày `3,0 mm` ăn sâu `3,0 mm` vào lỗ M3 mặt lưng camera (`11,836 mm³` thể tích ăn ren).
 - Chạy lại kiểm chứng tự động qua `freecadcmd` (`build_m3_m2.py` và `export_step_and_meshes.py`): toàn bộ 52 cặp khe hở tĩnh (`D435_MainBody` với `Tracker`, `TrackerMount`, `IntegratedHandle`, `Motor`; `Screws_D435_M3x6` với `D435OriginalMount`...) và 13 mức cò (`0–12 mm`) đều có thể tích giao `0,0 mm³`. Riêng giữa `D435_MainBody` chuẩn hãng (`Y_max = +12,55 mm`) và gờ ôm trên của chi tiết gốc `D435OriginalMount` (`Face 96` tại `12,24–12,46 mm`, giữ nguyên không sửa hình học nguồn) ghi nhận giao dung sai `34,705 mm³` (~`0,25 mm` độ dôi ép khít mép trên, nhất quán với kết quả kiểm tra `d435.dae` trước đó). File STEP tổng thể xuất lại đạt `124` khối đặc hợp lệ; đồng thời `export_per_part_steps.py` xuất và kiểm tra `Part.read().isValid()` cho toàn bộ `65` file STEP rời từng part trong `models/upstream/hardware/B601_Data_Gripper_AS5048A/STEP_Tung_Part` (kèm `manifest_step_parts.json`). Đã tải lại trong GUI FreeCAD và lưu kèm bảng kết quả tại `~/Downloads/.b601_cad.06Fp96/m3_m2_revision/validation.json`.
+
+## Smoke test đồ thị Graphify B601
+
+- Graphify 0.9.123 dựng 2.217 nút, 5.873 cạnh và 147 cụm từ workspace. Cả 5.873 cạnh xuất ra có đầu mút hợp lệ. Chẩn đoán dữ liệu thô ghi nhận 272 cạnh cùng cặp đầu mút được gộp khi dựng đồ thị đơn. Báo cáo có chi tiết nguồn và phạm vi tại `graphify-out/GRAPH_REPORT.md`.
+- Truy vấn đường đi đã xác nhận liên kết `EXTRACTED` từ báo cáo ứng viên HAC DE 61 đến `b601_hac_de_infer()` trong `native/hac_rt.cpp`. Benchmark bốn câu hỏi mẫu ước tính trung bình 1.627 token/truy vấn trên đồ thị này.
+
+## Kiểm tra CAD báng B601 với hai nút · 2026-11-29
+
+- Cổ báng bản đầu giao với giắc XT30 dưới của RS00 khoảng 2.072,90 mm³. Bản sửa tách cổ thành hai gân quanh hốc giắc, mở đường cáp về sau, dời cụm nút lên vai trước. Phép giao với bao giắc kéo dài 16 mm theo hướng rút và bao động cơ đều bằng 0 mm³. Bốn đường đưa chìa lục giác vào vít động cơ đều thông.
+- Kiểm tra 13 trạng thái mô hình từ mở đến đóng và dùng bao quét bảo thủ cho toàn hành trình. Phần mới cách bao chuyển động của hai ngón và pinion ít nhất 12 mm. Hai lỗ nút, khoang đai ốc Ø16, khoang chiều sâu 23 mm, nắp và vít đã được kiểm tra hình học đi kèm.
+- Phép xuất ban đầu dùng hộp bao mặc định của bề mặt loft, khiến mesh báng ở cao hơn bàn in 7,48 mm. Đổi sang cận hình học chính xác của FreeCAD. Đọc lại cả hai STL thấy mesh kín và nằm ở Z = 0. Khi xuất STEP thẳng từ cụm FreeCAD, kết quả đọc lại có shell motor không hợp lệ. Chuyển các shell kín của bản CAD RS00 sang khối đặc theo quy trình xuất bản AS5048A. STEP tổng đọc lại có 69 khối đặc hợp lệ.
+- Với sáu tổ hợp giả định khối lượng và cụm chưa gắp vật, cánh tay đòn trọng lực dọc trục X ước tính giảm từ 94,72–108,36 mm xuống 6,19–13,77 mm ở tư thế cầm ngang. RS00 dùng khối lượng hãng 310 g, D435 và VIVE Tracker dùng 75 g mỗi thiết bị. Đường dẫn kết quả và macro dựng lại ở `~/Downloads/B601_Data_Gripper/Hai_Nut`.
+
+## Kiểm tra đường điều khiển Cartesian cho lộ trình VLA · 2026-11-30
+
+Từ thư mục gốc, chạy ngoại tuyến `rtk .venv/bin/python -m b601.demo --backend position --trajectory cartesian`. MuJoCo trả mã 0, `complete=true`, 531 tick bám quỹ đạo, 0 tick tiếp xúc và TCP RMSE 0,4214 mm. Phép thử kiểm tra servo vị trí trên quỹ đạo Cartesian đặt trước. [Ghi nhận lần chạy](<../research_notes/Hướng nghiên cứu VLA cho B601/local.md>)
+
+## Kiểm tra bỏ đầu cắm XT30 dưới RS00 · 2026-11-30
+
+- Phép so sánh trước và sau xác nhận đã bỏ đúng `MotorPlugA` gồm hai khối đặc. Đối chiếu BREP của báng, nắp, hai nút, motor, đầu cắm trên và thân D435. Kiểm tra lại cặp ngón tại 0%, 50% và 100% hành trình đóng, thu được độ dịch mỗi bên 12, 6 và 0 mm tính từ vị trí đóng.
+- Đầu cắm trên tại vị trí lắp cách thân tay cầm 4,294 mm và gá D435 15,941 mm trong CAD. STEP xuất lại có đủ 67 khối đặc hợp lệ. Biên bản `~/Downloads/B601_Data_Gripper/Hai_Nut/Kiem_Tra_CAD.json`. Phép đo dùng đầu cắm cứng, chưa xác minh đường uốn dây trên cụm thật.
+- Hộp thoại khôi phục của FreeCAD chặn chạy qua MCP. Phiên chạy macro riêng xử lý được mô hình, lần đầu lỗi xuất ảnh do thiếu liên kết Pivy. Đã khai báo Pivy trong macro và chạy lại thành công. Nhật ký và bản sao trước cập nhật ở `~/Downloads/.b601_xt30.6iN6G6/`.
+
+## Kiểm tra báng ghép dọc và lắp nút M16 × 1 · 2026-11-30
+
+- Đo tiết diện dọc trục của STEP nút ở bốn góc hướng kính. Biên sườn lặp mỗi 1 mm và pha tăng 0,25 mm khi quay 90°, xác nhận ren xoắn phải M16 × 1. Mô hình nút giữ bảy khối đặc sau khi bỏ đai ốc. Cắt ren trong với chiều sâu vùng ren 8,6 mm, đường kính chân lỗ 15,24 mm và đường kính lớn của rãnh 16,46 mm. Phép lắp tại vị trí sát vai, lùi 0,5 vòng và lùi 2,25 vòng đều có giao thể tích 0 mm³.
+- Kiểm tra hai nút cùng lắp, hai nửa báng và ba vị trí tháo ốp cho giao thể tích 0 mm³. Bao dây Ø6 mm đi thông qua cổ báng đến khoang trên trong đường Ø9 mm. Bao quét hai ngón giữ cách chi tiết mới ít nhất 12 mm. STEP tổng đọc lại có 80 khối đặc hợp lệ.
+- Bản dựng ốp đầu xuất hiện một mảnh rời 0,000019 mm³ ở mép hốc dây. Thu gọn tiết diện hốc tại Z = −82 mm để ốp còn một khối. Cận của mặt loft đã cắt làm sai cao độ in ốp 3,37 mm trong lượt xuất đầu. Đặt lại cữ theo lưới bề mặt. Ba STL cuối đều kín và ở Z = 0. Tách tính toán hình học và xuất hình sang hai phiên FreeCAD sau khi tiến trình GUI thoát với mã 137. Biên bản và ảnh ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton/`.
+
+## Kiểm tra vị trí mặt nhấn và ren trên báng B601 V2 · 2026-11-30
+
+- Tâm mặt nhấn V2 dịch so với V1 `[-3,90; 0; -11,00] mm` với nút trước và `[+1,73; -7,26; -15,00] mm` với nút trái trong hệ trục cụm. Mặt nút trái nghiêng 24° về phía sau. Đo dịch chuyển từ CAD, chưa đo trên bàn tay thật.
+- Phép lắp hai nút, ghép và tháo ốp đều cho giao thể tích 0 mm³. Đọc lại FreeCAD xác nhận 100% vành kiểm Ø17,10–19,00 mm quanh đoạn ren sâu 1–8,3 mm có vật liệu. Phép thử ren với nút STEP vẫn cho giao thể tích 0 mm³ ở ba vị trí xoáy. Bao dây Ø6 mm đi thông lên khoang trên trong đường Ø9 mm. STEP đọc lại có 80 khối đặc và ba STL kiểm tra kín, đặt tại Z = 0. Tệp bằng chứng nằm trong `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V2/`.
+
+## Kiểm tra máng dưới RS00 và hai nút mặt trước · V3 · 2026-11-30
+
+- Tiết diện hướng kính CAD RS00 đo được R28,5 mm tại các vị trí vỏ có mặt trụ. Máng V3 có bán kính trong 29,5 mm, khe nhỏ nhất tới bề mặt STEP đo được 1,000 mm, vươn dọc thân motor 45,5 mm và dừng trước tấm giữ ray 5,5 mm. Phép giao máng và cổ báng với bao motor, gá, camera và các chi tiết lắp cố định cho thể tích 0 mm³. Tất cả bốn đường vào vít motor thông.
+- Diện tích tiết diện trung bình trong lát dày 0,2 mm tại X = +15 mm, Z trong khoảng −60 đến −12 mm, tăng từ 927,10 mm² lên 1.487,64 mm². Đây là chỉ số hình học tại một vị trí, độ cứng vật lý chưa đo.
+- Hai nút và ốp không có giao thể tích ngoài ý muốn. Vành vật liệu kiểm quanh hai ổ ren đầy đủ, đường Ø9 mm thông với khoang trên qua phép thử bao dây Ø6 mm. Đã đọc lại STEP 80 khối đặc. Ba STL kín và nằm tại Z = 0. Biên bản và ảnh trong `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V3/`.
+
+## Kiểm tra hình dáng và lắp ghép báng V4 · 2026-11-30
+
+- Đo tâm hai mặt tựa cùng nằm trên mặt phẳng nghiêng 7,75°. Hai nút cách nhau 24 mm theo chiều cao. Phép kiểm lắp ren, tháo ốp và giao với chi tiết cố định đều cho giao thể tích 0 mm³. Khe nhỏ nhất từ máng tới STEP RS00 là 1,000 mm. Bao dây Ø6 đi qua đường Ø9 lên khoang trên.
+- Mở lại FreeCAD, kiểm tra hai ngón tại 0%, 50% và 100% hành trình. Mặt cắt báng tại X = 15 mm, Z từ −60 đến −12 mm là 1.469,87 mm², so với 1.487,64 mm² ở V3. STEP tổng có 80 khối đặc hợp lệ và cả ba STL đều kín ở Z = 0.
+- Biên bản, ảnh cận cảnh và tệp sản xuất ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V4/`.
+
+## Kiểm tra các mối ghép in rời và mép máng RS00 V5 · 2026-11-30
+
+- Thử bo đồng thời tám cạnh vai của loft bằng R5 thất bại trong OCC. Thay bằng một đoạn chuyển cao 10 mm, nối hai tiết diện thẳng bằng các tiết diện nội suy theo đường bậc hai. Mép dọc của máng dùng cung nửa tròn R2,875, hai đầu bo R1,2. Đo được khe tới mặt trụ RS00 bằng STEP là 0,55 mm, khe nhỏ nhất ở mép sau của toàn chi tiết máng là 0,25 mm.
+- Phương án mộng chìa liền xuống dưới máng chỉ cho hai vùng kê khoảng 96 mm² mỗi vùng khi đặt thẳng. Đổi sang hai chốt trụ rời Ø3 × 10 và vít M3 × 25 đi từ lòng máng xuống trước khi lắp motor. Mặt bàn của máng đạt 2.137 mm². Mối hộp–máng dùng bốn vít M3 × 14. Các lỗ mồi ăn ren 6–9 mm. Phép thử giao ban đầu đếm cả ăn ren chủ ý của vít nắp và gá tracker là va chạm. Đối chiếu với V4 xác nhận thể tích ăn ren của hai nhóm vít gốc giữ nguyên.
+- Đo mặt tựa hộp–máng 1.354,14 mm², máng–báng 2.137,36 mm². Ba vai đỡ ốp có diện tích tiếp xúc 18,03 / 53,13 / 18,03 mm². Sáu cặp chi tiết chính cho giao thể tích 0 mm³ và các phép tách dọc trục 0,5 / 5 / 25 mm đều đạt. Đường chìa, chốt và bao dây Ø6 đã kiểm trong CAD. Bịt hai cửa chữ nhật và hai lỗ vít của gá cũ dưới hộp.
+- Đọc lại STEP tổng có 90 khối đặc hợp lệ và sáu STL, mỗi STL kín, liên thông một thành phần và ở Z = 0 trong sai số 0,002 mm. Mở lại FreeCAD sau khi xuất ảnh, xác nhận tư thế lắp và bao hành trình kẹp ở 0%, 50%, 100% với khoảng tránh 12 mm so với bốn chi tiết chính. Bằng chứng trong `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V5/Kiem_Tra_CAD.json`, `Cac_Part_Thao_Roi.png` và `Ghep_Sat_RS00.png`. Chưa xác nhận dung sai và độ bền trên vật in.
+
+- Rà thứ tự lắp VIVE Tracker 3.0 trên V5. Tracker che cả bốn đường chìa thẳng phía trên M3 × 12. Hộp che đường vào hốc vít 1/4″–20 từ dưới khi đế đã lắp. Kiểm bao chìa lục giác 2,5 mm trên bốn đầu vít với cán dài 58 mm, tâm cán cao hơn mặt đầu vít 4,5 mm, quét ±30° từ hướng ngang ra ngoài, hành trình 8,5 mm và nâng thêm 1,8 mm để đổi góc. Khoảng cách tối thiểu từ đường tâm cán tới VIVE là 2,25 mm và tới thành đế là 1,50 mm. Với bán kính bao 1,45 mm chỉ còn 0,05 mm sát đế. Đã bổ sung thứ tự lắp và giới hạn dụng cụ vào README của V5.
+
+## Kiểm tra gá trượt VIVE và giao diện chuyển cụm M7 · V6 · 2026-11-30
+
+- Gá VIVE giữ mặt tỳ, chốt chống xoay và vít 1/4″–20. Lượt đầu cữ cuối giao với mép đế 33,06 mm³ và đáy đai ốc M4 lấn vào ray 6,93 mm³. Dời cữ và nâng trục khóa. Bản cuối kiểm đế cùng tracker mỗi 3 mm trong 63 mm, giao thể tích 0 mm³. Kiểm hình bao dụng cụ thẳng Ø9 ở vít M4 và Ø5,4 ở bốn vít M3 khi đế đã được tháo.
+- Đọc 1-O-CLIP, 2-M7-STATOR, 2-M6-ROTOR và RS00 từ `Assem1arm.STEP`. Sau căn hệ trục, sai khác cận hình học RS00 dưới 0,002 mm. Bản đầu nối rotor trực tiếp vào vành côn trả khối đặc không hợp lệ trong OCC. Sửa sang trụ nối quanh lỗ giữa và giữ khối hợp lệ trước phép gộp mặt đồng phẳng. Kiểm phần rotor gốc còn đủ thể tích. Đầu nhận lắp vào hộp bằng bốn M3 × 14.
+- Hiệu chỉnh máng sau khi phát hiện clip gốc có tầm hướng kính lớn hơn 33,65 mm. Hạ hai đầu vít cổ, tách đường dây khỏi lối chìa dưới, và nối lại máng tiếp xúc gần thân motor trong khoảng X = 12–35 mm. Lượt thử nâng sau rút 6 mm còn vướng mặt ghép và thử rút 7 mm với vít cổ cũ còn giao 0,31 mm³. Bản cuối rút 7 mm rồi nhấc lên cho giao thể tích 0 mm³ tại các vị trí thử. Khe nhỏ nhất giữa máng với clip và stator lần lượt 0,25 và 0,65 mm. Đường chìa của ba khóa hướng kính được kiểm bằng bao Ø5,2.
+- STEP tổng đọc lại có 96 khối hợp lệ. Tệp ghi dung sai và kích thước in ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V6/Kiem_Tra_CAD.json`. Chưa kiểm VIVE, ren khóa hướng kính OEM và cơ cấu lắp trên phần cứng.
+
+## Kiểm tra mặt cắt và lắp ghép sau gia cường RS00 V7 · 2026-11-30
+
+- Đo lát cắt dày 0,08 mm tại X = −22,6 mm, diện tích kim loại tăng từ 165,50 lên 580,57 mm². Ở X = −4 mm, máng in tăng từ 700,98 lên 979,02 mm², tương đương 39,7%. Các lát và đường dẫn dữ liệu nằm trong `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V7/Kiem_Tra_CAD.json`.
+- Lượt cắt khối gia cường ban đầu trả hình rỗng khi đưa cả vỏ STEP của giắc nằm ngoài vùng bao vào phép Boolean. Tách phép cắt theo từng vùng có bao giao. Vật liệu thêm sau đó giao thân vít cổ 21,40 mm³. Bổ sung dao trụ Ø3,4 mm đi xuyên từ đáy hốc đầu vít. Bản cuối kiểm giá đỡ, các vít, dây và dụng cụ có giao thể tích 0 mm³.
+- Kiểm tra cụm M7 ở 10 vị trí rút trong 7 mm và 8 cao độ khi nhấc. Giao thể tích với máng và đầu nhận đều 0 mm³ tại các vị trí thử. Khe nhỏ nhất tới clip 0,25 mm và tới stator 0,45 mm. Chưa thử tải hoặc lắp vật thật.
+
+## Kiểm tra máng dựng lại theo thân vát · V8 · 2026-11-30
+
+- Hai lượt thử dùng các tiết diện ngang trục motor vẫn thấy gờ tại chỗ nhập vai báng. Một lượt chỉ còn 1.228,31 mm² tại X = 12 mm. Bản cuối dùng ba tiết diện phẳng theo chiều cao, mặt hông vát và phần cắt mép phía hộp. Tại X = 12 mm đạt 1.372,88 mm², so với 1.386,04 mm² ở V7.
+- Lát dày 0,08 mm ở X = 0 có diện tích 1.096,28 mm² so với 981,83 mm². Tại X = −19,5 qua đường chìa dưới đạt 1.099,28 mm² so với 1.241,33 mm² ở V7 và 978,58 mm² ở V6. Diện tích tỳ lên thân báng là 2.102,03 mm² so với 2.098,37 mm² ở V7.
+- Kiểm tĩnh bốn vít hộp, hai vít cổ, ba đường chìa M7 và bao dây. Kiểm 10 vị trí rút theo trục trong 7 mm, 8 vị trí nhấc và bao RS00, không ghi nhận giao thể tích. Khe nhỏ nhất tới clip và stator lần lượt 0,25 mm và 0,45 mm. Đã đối chiếu ảnh trực tiếp với bản CAD cuối. Chưa kiểm lắp trên mẫu in và thử tải.
+
+## Audit lắp báng và máng B601 · V9 · 2026-11-30
+
+- Đo lại trực tiếp trên FCStd V8. Mỗi chốt Ø3 × 10 lấn vào máng 35,343 mm³, tương đương toàn bộ 5 mm đầu chốt. Đoạn bao chìa M7 Ø5,2 kéo dài từ khóa ra ngoài báng giao với gót 72,645 mm³. Vít thứ tư từ máng vào hộp giao 6,626 mm³ với bao dây Ø6. Phép kiểm V8 trước đó chỉ dùng chìa dài 65 mm và chưa đối chiếu từng chốt, từng vít với máng và dây.
+- Lát hông ở hai phía của cao độ Z = −50,25 xác nhận một bậc nhô cạnh đường ráp. Tại X = −30 mm, nửa bề ngang thu đột ngột 0,342 mm trong độ cao 0,02 mm. So lại hình chiếu và mặt cắt để sửa biên tỳ quanh vai.
+- Lượt sửa đầu giữ đường dây Ø9 sát hai hốc vít, tuy đã hết giao với vít nhưng vách mỏng nhất chỉ còn 0,228 mm. Lượt cuối dùng họng Ø7,1 cho bao dây Ø6 qua giữa hai hốc vít. Khi kiểm diện tích tiếp xúc cần trừ hai miệng lỗ chốt mà V8 đã lấp kín. File riêng của đầu nhận tái hiện phôi có bốn lỗ mồi để tarô M3 × 0,5 xuyên thay cho biểu diễn lỗ ren trong bản lắp.
+- Kết quả V9 sau khi mở lại. Bậc thụt lớn nhất tại 12 vị trí lấy mẫu quanh vai giảm từ 0,342 về 0,000 mm. Diện tích tỳ báng–máng là 2.091,29 mm². Bó dây Ø6 cách vít thứ tư 2,306 mm, hai vách giữa đường dây và hốc vít đạt 1,400 mm. Đường chìa Ø5,2 dài 175 mm thông cả ba khóa hướng kính. Kiểm lắp chốt, mở ốp, rút M7 và trượt VIVE đạt ở các vị trí ghi trong JSON. STEP tổng đọc lại có 96 khối hợp lệ, cả bảy STL kín và mỗi tệp có một thành phần. File phôi bích có bốn lỗ mồi Ø2,50 xuyên, vít M3 × 14 vào bích 4,00 mm ở tư thế lắp. Bằng chứng và ảnh tại `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V9/`.

@@ -1,0 +1,1 @@
+{"nodes": [{"id": "artifacts_benchmark", "label": "MuJoCo controller tracking benchmark", "file_type": "image", "media_type": "image", "source_file": "artifacts/benchmark.png", "source_location": "Figure", "rationale": "TCP error and joint torque for a straight line, a 0.8 kg payload discrepancy and a 24 ms command delay.", "_origin": "semantic"}], "edges": [], "hyperedges": []}
