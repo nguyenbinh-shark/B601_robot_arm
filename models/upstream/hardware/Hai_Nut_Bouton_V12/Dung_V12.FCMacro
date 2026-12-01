@@ -1,0 +1,510 @@
+from pathlib import Path
+import copy
+import json
+import math
+import os
+import shutil
+import struct
+import xml.etree.ElementTree as ET
+import zipfile
+
+v11 = Path.home() / "Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V11"
+script = v11 / "Dung_V11.FCMacro"
+exec(compile(script.read_text().rsplit("# ENTRY POINT", 1)[0], str(script), "exec"))
+ROOT = v11.parent / "Hai_Nut_Bouton_V12"
+STEM = "B601_Tay_Cam_V12"
+
+
+def clean_grip(d):
+    """Rebuild GripBody cleanly from V5 with shortened shoulder port (no heel groove)."""
+    olddoc = App.openDocument(str(V5 / "B601_Tay_Cam_V5.FCStd"))
+    before = shifted(olddoc.GripBody.Shape, dx=-18)
+    App.closeDocument(olddoc.Name)
+    neck = loft([(-37, 0, -20, 34, 34, 5), (-9, 0, -33, 80, 44, 6), GRIP_TOP], True)
+    blank = shifted(neck.fuse(loft([GRIP_TOP, GRIP_HEEL], True)), dx=-18)
+    cavity = shifted(
+        loft(
+            [
+                (27, -1.7, -65, 29.5, 25.2, 5),
+                (25, -1.7, -87, 30.5, 25.2, 5),
+                (21, -1.7, -120, 26, 24.6, 5),
+                (18, -1.7, -150, 25, 22, 5),
+                (18, -1.7, -153, 22, 22, 5),
+            ],
+            True,
+        ),
+        dx=-18,
+    )
+    old_channel = shifted(cable_tube(4.5), dx=-18)
+    material = old_channel.common(blank).common(box(60, 60, 29, -42, -30, -80)).cut(cavity)
+    core = one(before.fuse(material, 1e-7), "restore rear shoulder")
+    upper = [V(-26, 9, -44), V(-34, 0, -40), V(-46, 0, -32), V(-50, 0, -29.18), V(-60, 0, -23), V(-60, 0, -11)]
+    start = [V(-1, -2, -73), V(0, 3, -63), V(-4.0, 4.2, -58), V(-13.0, 5.5, -55.5)]
+    splice = V(-13, 9, -61) + (V(-26, 9, -44) - V(-13, 9, -61)) * (8.5 / 17)
+    points = start + [splice] + upper
+    key = cyl(3.25, 42.0, V(-19.5, 0, -27.9), -Z)  # z = -27.9 .. -69.9: shoulder port only, never grazes heel
+    channel = passage(points[:6], 3.55)
+    g = one(core.cut([key, channel]), "clean grip without heel groove")
+
+    heel_cyls = [
+        f
+        for f in g.Faces
+        if isinstance(f.Surface, Part.Cylinder)
+        and abs(f.Surface.Radius - 3.25) < 0.05
+        and f.BoundBox.ZMax < -100
+    ]
+    assert len(heel_cyls) == 0, len(heel_cyls)
+
+    sh_cyls = [
+        f
+        for f in g.Faces
+        if isinstance(f.Surface, Part.Cylinder)
+        and abs(f.Surface.Radius - 3.25) < 0.05
+        and f.BoundBox.ZMin > -65
+    ]
+    shoulder_port_area = sum(f.Area for f in sh_cyls)
+    assert shoulder_port_area > 145.0, shoulder_port_area
+
+    skin = [f for f in blank.Faces if f.CenterOfMass.x < -13 and -65 < f.CenterOfMass.z < -37]
+    shell = box(78, 70, 21, -52, -35, -72)
+    wall = channel.common(shell)
+    skin = [f.common(shell) for f in skin]
+    skin = [f for f in skin if f.Faces]
+    walls = [wall.distToShape(f)[0] for f in skin]
+    assert wall.cut(blank).Volume < 0.001 and min(walls) > 1.5, min(walls)
+
+    remain = sum(f.cut(g).cut(key).Area for f in skin)
+    assert remain < 0.02, remain
+
+    measures = {
+        "heel_cyls": len(heel_cyls),
+        "shoulder_port_area_mm2": round(shoulder_port_area, 2),
+        "heel_restored_mm3": round(g.Volume - d.GripBody.Shape.Volume, 2),
+        "rear_wire_wall_mm": round(min(walls), 3),
+        "wire_bore_to_pin_mm": round(channel.distToShape(d.NeckPin1.Shape)[0], 3),
+        "unintended_open_area_on_shoulder_mm2": round(remain, 3),
+    }
+    return g, measures
+
+
+def rounded_rect_yz(x, y0, y1, z0, z1, r):
+    pts = [
+        (y0 + r, z0),
+        (y1 - r, z0),
+        (y1, z0 + r),
+        (y1, z1 - r),
+        (y1 - r, z1),
+        (y0 + r, z1),
+        (y0, z1 - r),
+        (y0, z0 + r),
+    ]
+    q = r / math.sqrt(2)
+    mids = [
+        (y1 - r + q, z0 + r - q),
+        (y1 - r + q, z1 - r + q),
+        (y0 + r - q, z1 - r + q),
+        (y0 + r - q, z0 + r - q),
+    ]
+    edges = [
+        Part.makeLine(V(x, *pts[0]), V(x, *pts[1])),
+        Part.Arc(V(x, *pts[1]), V(x, *mids[0]), V(x, *pts[2])).toShape(),
+        Part.makeLine(V(x, *pts[2]), V(x, *pts[3])),
+        Part.Arc(V(x, *pts[3]), V(x, *mids[1]), V(x, *pts[4])).toShape(),
+        Part.makeLine(V(x, *pts[4]), V(x, *pts[5])),
+        Part.Arc(V(x, *pts[5]), V(x, *mids[2]), V(x, *pts[6])).toShape(),
+        Part.makeLine(V(x, *pts[6]), V(x, *pts[7])),
+        Part.Arc(V(x, *pts[7]), V(x, *mids[3]), V(x, *pts[0])).toShape(),
+    ]
+    return Part.Face(Part.Wire(edges))
+
+
+def clean_case():
+    """Build IntegratedHandle from scratch without excess extrusions or legacy scars."""
+    outer = rounded_rect_yz(-125.0, -26.0, 26.0, -26.0, 28.0, 6.0).extrude(X * (125.0 - 28.5))
+    pedestal = rounded_plate(-99.0, 0.0, 27.5, 34.5, 36.0, 4.0, 10.5)
+    boss = rounded_plate(-99.0, 0.0, 37.8, 28.0, 26.0, 3.0, 13.7)
+    case = outer.fuse([pedestal, boss], 1e-7)
+
+    cavity = rounded_rect_yz(-125.5, -14.5, 14.5, -16.5, 19.5, 3.5).extrude(X * (125.5 - 49.0))
+    cuts = [cavity, cyl(9.0, 23.0, V(-50.0, 0, 0), X)]
+
+    d45 = 19.0 / math.sqrt(2)
+    for sy in (-1, 1):
+        for sz in (-1, 1):
+            yc, zc = sy * d45, sz * d45
+            cuts.append(cyl(3.20, 125.5 - 38.5, V(-125.5, yc, zc), X))
+            cuts.append(cyl(1.65, 11.0, V(-39.0, yc, zc), X))
+
+    for sy in (-1, 1):
+        for sz in (-1, 1):
+            yc, zc = sy * 19.5, sz * 12.5
+            cuts.append(cyl(1.375, 10.0, V(-125.0, yc, zc), X))
+            cuts.append(Part.makeCone(1.62, 1.375, 1.0, V(-125.0, yc, zc), X))
+
+    for i, (cx, cy) in enumerate([(-59.0, -11.0), (-59.0, 11.0), (-40.0, -8.0), (-40.0, 8.0)]):
+        cuts.append(cyl(1.36, 9.1, V(cx, cy, -26.1), Z))
+        if i in (0, 3):
+            cuts.append(cyl(3.55, 2.1, V(cx, cy, -26.1), Z))
+
+    pts = [V(-46.0, 0, -32.0), V(-60.0, 0, -23.0), V(-60.0, 0, -11.0)]
+    for p, q in zip(pts, pts[1:]):
+        cuts.append(cyl(4.5, (q - p).Length, p, q - p))
+    for p in pts:
+        cuts.append(Part.makeSphere(4.5, p))
+
+    for x in (-106.7, -91.3):
+        z = 45.25
+        ns = hex_nut(x, 4.85, z, 5.82, 2.7)
+        above = box(2 * 5.82 / math.sqrt(3), 2.7, 9.0, x - 5.82 / math.sqrt(3), 4.85, z)
+        cuts.extend([ns, above, cyl(1.72, 13.0, V(x, 14.0, z), -Y)])
+
+    case = one(case.cut(cuts), "clean upper housing")
+    assert len(case.Shells) == 1, len(case.Shells)
+    small_faces = sum(1 for f in case.Faces if f.Area < 1.0)
+    assert small_faces == 0, small_faces
+
+    for x in (-120, -100, -80, -60, -50, -44, -35, -30):
+        w = max(case.slice(X, x), key=lambda wr: Part.Face(wr).Area).BoundBox
+        assert abs(w.YMin + 26.0) < 0.01 and abs(w.YMax - 26.0) < 0.01 and abs(w.ZMin + 26.0) < 0.01, (x, w)
+
+    return case, {
+        "case_faces": len(case.Faces),
+        "case_small_faces": small_faces,
+        "case_volume_mm3": round(case.Volume, 2),
+    }
+
+
+def clean_cradle(d):
+    """Flush-trim the two legacy upper-rear wings of MotorCradle behind X=-28.5 above Z=-26.0."""
+    mc = d.MotorCradle.Shape
+    loc_keep = cyl(3.4, 3.0, V(-59.0, -11.0, -26.5), Z).fuse(cyl(3.4, 3.0, V(-40.0, 8.0, -26.5), Z))
+    trim_box = box(80.0, 90.0, 20.0, -108.5, -45.0, -26.0).cut(loc_keep)
+    cradle = one(mc.cut(trim_box), "flush motor cradle")
+
+    for obj in (d.NeckScrew1, d.NeckScrew2, *[d.getObject(f"CarrierScrew{i}") for i in range(1, 5)]):
+        b = obj.Shape.BoundBox
+        neck = obj.Name.startswith("Neck")
+        seat = V(b.Center.x, b.Center.y, b.ZMax - 3 if neck else -32)
+        axis = -Z if neck else Z
+        ring = cyl(2.75, 0.5, seat, axis).cut(cyl(1.7, 0.5, seat, axis))
+        assert abs(ring.common(mc).Volume - ring.common(cradle).Volume) < 0.001, obj.Name
+
+    return cradle, {
+        "cradle_faces": len(cradle.Faces),
+        "cradle_trimmed_mm3": round(mc.Volume - cradle.Volume, 2),
+    }
+
+
+def seat_area_x(a, b, x):
+    def faces(shape):
+        return [
+            f
+            for f in shape.Faces
+            if f.Surface.TypeId == "Part::GeomPlane"
+            and abs(f.CenterOfMass.x - x) < 0.001
+            and abs(f.normalAt(0, 0).x) > 0.99999
+        ]
+
+    return sum(f.common(g).Area for f in faces(a) for g in faces(b))
+
+
+def pack_material_v3(r, g, b, a=255, shininess=0.9, transparency=0.0):
+    """Pack FreeCAD 1.1.4 MaterialList version='3' 76-byte appearance record."""
+    def rgba(rr, gg, bb, aa=255):
+        return struct.pack("<I", (rr << 24) | (gg << 16) | (bb << 8) | aa)
+
+    uuid = b"7f9fd73b-50c9-41d8-b7b2-575a030c1eeb"
+    return (
+        struct.pack("<I", 1)
+        + rgba(85, 85, 85, 255)
+        + rgba(r, g, b, a)
+        + rgba(136, 136, 136, 255)
+        + rgba(0, 0, 0, 255)
+        + struct.pack("<ff", shininess, transparency)
+        + b"\x00" * 8
+        + struct.pack("<I", len(uuid))
+        + uuid
+    )
+
+
+V12_COLORS = {
+    "IntegratedHandle": (46, 108, 138),
+    "MotorCradle": (214, 140, 56),
+    "GripBody": (68, 126, 176),
+    "GripCover": (112, 166, 204),
+    "BackCover": (204, 114, 72),
+    "TrackerMount": (62, 156, 132),
+    "FingerNegative": (56, 168, 136),
+    "FingerPositive": (56, 168, 136),
+    "FingerMountNegative": (72, 82, 92),
+    "FingerMountPositive": (72, 82, 92),
+    "SlideBridgeNegative": (72, 82, 92),
+    "SlideBridgePositive": (72, 82, 92),
+    "Rail": (186, 194, 202),
+    "SlideNegative": (186, 194, 202),
+    "SlidePositive": (186, 194, 202),
+    "Pinion": (186, 194, 202),
+    "RackNegative": (186, 194, 202),
+    "RackPositive": (186, 194, 202),
+    "RotorAdapter": (186, 194, 202),
+    "RailCarrier": (92, 116, 134),
+    "RailRear": (92, 116, 134),
+    "Motor": (54, 60, 68),
+    "MotorPlugB": (54, 60, 68),
+    "M7Receiver": (208, 162, 74),
+    "OriginalM7Clip": (168, 178, 188),
+    "OriginalM7Stator": (168, 178, 188),
+    "D435OriginalMount": (43, 94, 112),
+    "D435_MainBody": (188, 196, 204),
+    "D435_FrontGlass": (36, 40, 46),
+    "D435_SideCap_USBC": (36, 40, 46),
+    "D435_Projector_Frame": (36, 40, 46),
+    "D435_Sensor_IR_Left_Outer": (36, 40, 46),
+    "D435_Sensor_IR_Left_Core": (36, 40, 46),
+    "D435_Sensor_IR_Right_Outer": (36, 40, 46),
+    "D435_Sensor_IR_Right_Core": (36, 40, 46),
+    "Tracker": (48, 54, 62),
+    "UpperClose_01": (176, 186, 194),
+    "LowerOpen_01": (176, 186, 194),
+    "UpperClose_02": (48, 54, 59),
+    "LowerOpen_02": (48, 54, 59),
+    "UpperClose_03": (214, 64, 46),
+    "LowerOpen_03": (42, 178, 126),
+    "UpperClose_04": (207, 143, 56),
+    "UpperClose_07": (207, 143, 56),
+    "LowerOpen_04": (207, 143, 56),
+    "LowerOpen_07": (207, 143, 56),
+    "UpperClose_05": (186, 194, 202),
+    "UpperClose_06": (186, 194, 202),
+    "LowerOpen_05": (186, 194, 202),
+    "LowerOpen_06": (186, 194, 202),
+    "Screws_D435_M3x6": (198, 204, 210),
+    "Screws_Motor_M3x14": (198, 204, 210),
+    "Screws_BackCover_M3x10": (198, 204, 210),
+    "GripScrew1": (198, 204, 210),
+    "GripScrew2": (198, 204, 210),
+    "GripScrew3": (198, 204, 210),
+    "CarrierScrew1": (198, 204, 210),
+    "CarrierScrew2": (198, 204, 210),
+    "CarrierScrew3": (198, 204, 210),
+    "CarrierScrew4": (198, 204, 210),
+    "NeckScrew1": (198, 204, 210),
+    "NeckScrew2": (198, 204, 210),
+    "NeckPin1": (198, 204, 210),
+    "NeckPin2": (198, 204, 210),
+    "ViveSideBolt1": (198, 204, 210),
+    "ViveSideBolt2": (198, 204, 210),
+    "ViveSideNut1": (198, 204, 210),
+    "ViveSideNut2": (198, 204, 210),
+    "ViveTripodBolt": (198, 204, 210),
+    "CableRoute": (201, 82, 212),
+}
+
+
+def apply_v12_appearance(template_fcstd, target_fcstd):
+    """Sync GuiDocument.xml ViewProviders with Document.xml and apply V12 colors."""
+    target_fcstd = Path(target_fcstd)
+    template_fcstd = Path(template_fcstd)
+
+    with zipfile.ZipFile(target_fcstd, "r") as zt:
+        doc_root = ET.fromstring(zt.read("Document.xml"))
+    doc_objs = [o.get("name") for o in doc_root.findall("./Objects/Object")]
+    doc_set = set(doc_objs)
+
+    with zipfile.ZipFile(template_fcstd, "r") as zs:
+        gui_root = ET.fromstring(zs.read("GuiDocument.xml"))
+        tmpl_assets = {
+            name: zs.read(name)
+            for name in zs.namelist()
+            if name != "Document.xml" and name != "GuiDocument.xml" and not name.endswith(".brp")
+        }
+
+    vpd = gui_root.find("ViewProviderData")
+    vp_by_name = {}
+    for vp in list(vpd):
+        nm = vp.get("name")
+        if nm not in doc_set:
+            vpd.remove(vp)
+        else:
+            vp_by_name[nm] = vp
+
+    tpl_vp = vp_by_name["CarrierScrew1"]
+    for nm in doc_objs:
+        if nm not in vp_by_name:
+            new_vp = copy.deepcopy(tpl_vp)
+            new_vp.set("name", nm)
+            ml = new_vp.find(".//Property[@name='ShapeAppearance']/MaterialList")
+            if ml is not None:
+                ml.set("file", f"ShapeAppearance_V12_{nm}")
+            vpd.append(new_vp)
+            vp_by_name[nm] = new_vp
+
+    vpd.set("Count", str(len(list(vpd))))
+    assert len(list(vpd)) == len(doc_objs), (len(list(vpd)), len(doc_objs))
+
+    asset_overrides = {}
+    for nm, rgb in V12_COLORS.items():
+        vp = vp_by_name.get(nm)
+        if vp is None:
+            continue
+        ml = vp.find(".//Property[@name='ShapeAppearance']/MaterialList")
+        if ml is not None:
+            asset_overrides[ml.get("file")] = pack_material_v3(*rgb)
+        dm = vp.find(".//Property[@name='DisplayMode']/Integer")
+        if dm is not None:
+            dm.set("value", "0")
+        lw = vp.find(".//Property[@name='LineWidth']/Float")
+        if lw is not None:
+            lw.set("value", "1.0000000000000000")
+        vis = vp.find(".//Property[@name='Visibility']/Bool")
+        if vis is not None:
+            vis.set("value", "false" if nm == "CableRoute" else "true")
+
+    referenced_assets = sorted({n.get("file") for n in gui_root.iter() if n.get("file")})
+    gui_xml_bytes = b"<?xml version='1.0' encoding='utf-8'?>\n" + ET.tostring(gui_root, encoding="utf-8")
+
+    tmp_fcstd = target_fcstd.with_suffix(".FCStd.tmp")
+    skip_prefixes = ("GuiDocument.xml", "ShapeAppearance", "LineColorArray", "PointColorArray")
+    with zipfile.ZipFile(target_fcstd, "r") as zin, zipfile.ZipFile(tmp_fcstd, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            if info.filename == "GuiDocument.xml" or info.filename.startswith(skip_prefixes[1:]):
+                continue
+            zout.writestr(info.filename, zin.read(info.filename))
+        zout.writestr("GuiDocument.xml", gui_xml_bytes)
+        for asset_name in referenced_assets:
+            data = asset_overrides.get(asset_name)
+            if data is None:
+                data = tmpl_assets[asset_name]
+            zout.writestr(asset_name, data)
+
+    os.replace(tmp_fcstd, target_fcstd)
+
+
+def run_v12():
+    global OUTPUT
+    v11_fcstd = v11 / "B601_Tay_Cam_V11.FCStd"
+    d = App.openDocument(str(v11_fcstd))
+
+    grip, grip_report = clean_grip(d)
+    case, case_report = clean_case()
+    cradle, cradle_report = clean_cradle(d)
+
+    for n in (
+        "BackCover",
+        "TrackerMount",
+        "Tracker",
+        "OriginalM7Clip",
+        "OriginalM7Stator",
+        "M7Receiver",
+        "MotorPlugB",
+        "D435OriginalMount",
+        "CableRoute",
+        "GripCover",
+        "ViveSideBolt1",
+        "ViveSideBolt2",
+        "ViveSideNut1",
+        "ViveSideNut2",
+        "ViveTripodBolt",
+        "Screws_Motor_M3x14",
+    ):
+        no_clash(case, d.getObject(n).Shape, "case to " + n)
+    no_clash(case, cradle, "case to MotorCradle")
+    no_clash(case, grip, "case to GripBody")
+
+    for n in ("GripCover", "UpperClose", "LowerOpen", "NeckPin1", "NeckPin2", "CableRoute"):
+        no_clash(grip, d.getObject(n).Shape, "grip to " + n)
+    no_clash(grip, cradle, "grip to MotorCradle")
+
+    for n in (
+        "GripCover",
+        "OriginalM7Clip",
+        "OriginalM7Stator",
+        "M7Receiver",
+        "NeckPin1",
+        "NeckPin2",
+        "NeckScrew1",
+        "NeckScrew2",
+        "CableRoute",
+    ):
+        no_clash(cradle, d.getObject(n).Shape, "cradle to " + n)
+
+    vive_report = check_fixed_mount(
+        d,
+        case,
+        d.TrackerMount.Shape,
+        [d.ViveSideBolt1.Shape, d.ViveSideBolt2.Shape],
+        [d.ViveSideNut1.Shape, d.ViveSideNut2.Shape],
+        d.ViveTripodBolt.Shape,
+    )
+
+    for i in range(1, 5):
+        bolt = d.getObject("CarrierScrew" + str(i)).Shape
+        bb = bolt.optimalBoundingBox(False)
+        path = cyl(2.75, 110, V(bb.Center.x, bb.Center.y, bb.ZMin + 3), -Z)
+        for label, shape in (("cradle", cradle), ("grip", grip), ("CableRoute", d.CableRoute.Shape)):
+            no_clash(path, shape, f"CarrierScrew{i} entrance vs {label}")
+
+    seat_grip_cradle = seat_area(grip, cradle, -51.0)
+    seat_case_cradle = seat_area(case, cradle, -26.0)
+    seat_backcover_v11 = seat_area_x(d.IntegratedHandle.Shape, d.BackCover.Shape, -125.0)
+    seat_backcover_v12 = seat_area_x(case, d.BackCover.Shape, -125.0)
+    assert abs(seat_backcover_v12 - seat_backcover_v11) < 0.05, (seat_backcover_v11, seat_backcover_v12)
+
+    for obj, shape in ((d.GripBody, grip), (d.IntegratedHandle, case), (d.MotorCradle, cradle)):
+        set_shape(obj, shape)
+    d.Label = "B601 · Tay cầm V12"
+    show_assembled_parts(d)
+    d.recompute()
+
+    fcstd_out = ROOT / (STEM + ".FCStd")
+    d.saveAs(str(fcstd_out))
+    apply_v12_appearance(v11.parent / "Hai_Nut_Bouton_V10/B601_Tay_Cam_V10.FCStd", fcstd_out)
+
+    OUTPUT = ROOT / "In_3D"
+    if OUTPUT.exists():
+        shutil.rmtree(OUTPUT)
+    OUTPUT.mkdir(parents=True)
+
+    for p in (v11 / "In_3D").iterdir():
+        if p.name.startswith(("04_", "05_", "06_")):
+            shutil.copy2(p, OUTPUT / p.name)
+
+    updated_parts = {}
+    for name, shape, rot in [
+        ("01_Hop_Tren_V12", case, App.Rotation(X, -Z)),
+        ("02_Mang_Om_RS00_V12", cradle, App.Rotation()),
+        ("03_Than_Bang_V12", grip, App.Rotation(FRONT_NORMAL, -Z)),
+    ]:
+        updated_parts[name] = export_print_shape(name, shape, rot)
+
+    stls = sorted(OUTPUT.glob("*.stl"))
+    assert len(stls) == 6, len(stls)
+    for stl_path in stls:
+        mesh = Mesh.Mesh(str(stl_path))
+        assert mesh.isSolid() and mesh.countComponents() == 1, stl_path.name
+
+    for n in ("Dau_Nhan_M7_V9_Phoi_Taro_M3x0_5.step", "Mau_Thu_Ren_M16x1.stl"):
+        shutil.copy2(v11 / n, ROOT / n)
+
+    OUTPUT = ROOT
+    assembly_solids = export_assembly(d)
+    assert assembly_solids == 94, assembly_solids
+
+    report = {
+        "grip": grip_report,
+        "case": case_report,
+        "cradle": cradle_report,
+        "vive": vive_report,
+        "seat_grip_cradle_mm2": round(seat_grip_cradle, 2),
+        "seat_case_cradle_mm2": round(seat_case_cradle, 2),
+        "seat_backcover_mm2_V11_V12": [round(seat_backcover_v11, 2), round(seat_backcover_v12, 2)],
+        "updated_parts": updated_parts,
+        "stl_count": len(stls),
+        "assembly_STEP_solids": assembly_solids,
+    }
+    print("REPORT", json.dumps(report, ensure_ascii=False), flush=True)
+    (ROOT / "Kiem_Tra_V12.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+
+
+# ENTRY POINT
+run_v12()

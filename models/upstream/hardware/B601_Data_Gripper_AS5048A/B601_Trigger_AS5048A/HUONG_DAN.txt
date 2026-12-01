@@ -1,0 +1,38 @@
+ESP32 đọc cò trượt AS5048A cho B601
+
+Bản sketch dùng Arduino ESP32 và xuất CSV qua USB Serial 115200 baud.
+Mở B601_Trigger_AS5048A.ino trong Arduino IDE. Giữ TriggerMapping.h
+cùng thư mục. Chọn đúng loại ESP32. Chân mặc định dành cho ESP32 Dev Module.
+
+  AS5048A SCK  - ESP32 GPIO18
+  AS5048A MISO - ESP32 GPIO19
+  AS5048A MOSI - ESP32 GPIO23
+  AS5048A CSn  - ESP32 GPIO27
+  AS5048A GND  - ESP32 GND
+
+Đối chiếu sơ đồ và mức điện của breakout thực tế. Với IC mắc theo sơ đồ
+3,3 V của ams, VDD3V nối với VDD5V ở 3,3 V. Chân SPI của ESP32 dùng mức 3,3 V.
+
+Mở Serial Monitor, chọn kết thúc dòng Newline. Giữ từng vị trí khi gửi lệnh.
+
+  r                         Cò ở cữ nhả.
+  p                         Cò ở cữ bóp hết.
+  m <mở_rad> <đóng_rad>      Góc encoder motor RS00 đo tại hai vị trí thao tác.
+
+Tín hiệu hợp lệ có cột valid bằng 1. Cột trigger_fraction từ 0 đến 1.
+Góc đặt là q_mở + trigger_fraction × (q_đóng − q_mở). Hiệu chuẩn hai đầu
+giữ trong RAM. Khoảng đo danh nghĩa khoảng 95,5°, dưới nửa vòng, nên xử lý
+được cả trường hợp có điểm quấn 0/360° và trường hợp encoder đếm giảm.
+Mẫu lỗi parity, lỗi giao tiếp hoặc lỗi từ trường để trống góc đặt.
+
+Cò tịnh tiến 12 mm. Bánh răng cò module 0,8, 18 răng, vòng chia Ø14,4.
+Nam châm Ø6 × 3 mm từ hóa theo đường kính. Khe nam châm đến mặt trên IC
+trong CAD là 1,50 mm. Hai lỗ trên PCB Ø2,2 cách nhau 12 mm.
+Lò xo được dựng theo hành trình CAD. Chọn độ cứng và kiểm tra lực bóp trên mẫu.
+
+Sketch xuất vị trí đặt qua Serial ở chu kỳ danh nghĩa 10 ms. Việc gửi lệnh
+CAN, giới hạn tốc độ/lực kẹp và xử lý mất cảm biến thuộc vòng điều khiển RS00.
+Dùng phản hồi góc của RS00 để ghi vị trí kẹp thực khi thu dữ liệu.
+
+Tài liệu AS5048A
+https://look.ams-osram.com/m/287d7ad97d1ca22e/original/AS5048-DS000298%20Datasheet

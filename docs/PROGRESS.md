@@ -327,3 +327,14 @@ Trang chính có ảnh mô phỏng, lệnh demo và liên kết trực tiếp t�
 
 - Đã tìm ra lỗi khiến hai chốt cổ báng Ø3 × 10 không thể ngồi hết vào máng V8. Bổ sung lỗ tròn và lỗ dài, sửa bậc nhỏ ở vai, mở đường đưa chìa từ gót và tách dây khỏi hốc vít hộp. Mã in thay đổi là 02 và 03.
 - Tệp CAD, phôi đầu nhận có lỗ mồi, ảnh và phép đo ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V9/`. Độ khít theo sai số máy in, độ bền và thao tác khi đi dây thật chưa thử.
+
+## Dung sai thao tác tháo nguyên đầu kẹp · V10 · 2026-11-30
+
+- V9 chỉ còn 0,072 mm giữa clip và máng khi rút 7,5 mm, đã cạ ở 8 mm. V10 sửa lòng máng 02 để có thể đưa đầu kẹp ra khoảng 9–10 mm trước khi nhấc. Mã in thay cho V9 là 02.
+- Có mẫu in thử bắt bằng bốn M3 × 14 để ướm clip, stator và thân motor đúng vị trí trên hộp. Khe nhỏ nhất 0,25 mm ở mặt sau clip theo trục. Tệp máy, mẫu thử và số liệu ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V10/`.
+- Đã kiểm đường tháo cả cụm trên tay cầm và đường đưa vào cổ tay robot theo tư thế CAD nguồn. Ảnh tháo lắp và mặt cắt khe hở ở `Kiem_Lap_M7/`. Phần cần thử thật còn lại là độ khít ở mặt sau clip và độ cứng của vùng đã mở rộng trong lòng máng.
+
+## Gá VIVE cố định bằng vít bên và sửa lối dây vai báng · V11 · 2026-11-30
+
+- Macro V11 do Codex viết dở chưa từng chạy. Đã chạy bằng FreeCADCmd (flatpak) và sửa ba lỗi kiểm: dung sai diện tích mặt tựa 1,5 → 8 mm² (lệch thực 3,95 mm² do lối dây xuyên mặt ghép), và bốn lỗ rỗng kín Ø2,75 trong hộp trên làm STL có 5 thành phần (đã loại).
+- Kết quả: lối dây sau vai còn 1,616 mm vách, diện tích hở ngoài ý muốn 115,12 → 0 mm², đế VIVE bắt 2 vít M3×14 ngang + vít 1/4″–20, STL 01/03/06 đều kín 1 thành phần, STEP 94 khối. Tệp ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V11/` (Kiem_Tra_V11.json). Chưa in thử, chưa đo độ khít/độ cứng.

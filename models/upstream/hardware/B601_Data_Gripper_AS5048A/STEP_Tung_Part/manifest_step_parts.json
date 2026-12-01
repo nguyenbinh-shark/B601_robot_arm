@@ -1,0 +1,398 @@
+{
+  "01_Chi_Tiet_In_3D_Toa_Do_Lap_Ghep": [
+    {
+      "file": "01_IntegratedHandle.step",
+      "part": "IntegratedHandle",
+      "label": "02A · Thân chính in 3D · lỗ tự taro Ø2,75 liền khối",
+      "solids": 1
+    },
+    {
+      "file": "02_Grip.step",
+      "part": "Grip",
+      "label": "02B · Báng tay 36 mm · mộng âm dương · 2×M3×40",
+      "solids": 1
+    },
+    {
+      "file": "03_BackCover.step",
+      "part": "BackCover",
+      "label": "02C · Nắp sau có gờ định vị · 4×M3×10 âm đầu",
+      "solids": 1
+    },
+    {
+      "file": "04_TrackerMount.step",
+      "part": "TrackerMount",
+      "label": "04A · Đế VIVE Tracker 3.0 · đáy phẳng · 4×M3×12",
+      "solids": 1
+    },
+    {
+      "file": "05_TriggerPinion.step",
+      "part": "TriggerPinion",
+      "label": "03D · Bánh răng cò m0,8 · Z18 · vai chặn dọc trục",
+      "solids": 1
+    },
+    {
+      "file": "06_MagnetHub.step",
+      "part": "MagnetHub",
+      "label": "03E · Ổ nam châm Ø6×3 · lỗ D + lỗ tự taro M2×3",
+      "solids": 1
+    },
+    {
+      "file": "07_TriggerRack.step",
+      "part": "TriggerRack",
+      "label": "03B · Thanh răng cò m0,8 · dày 5,8 mm phẳng 2 mặt · 2×M2×10",
+      "solids": 1
+    },
+    {
+      "file": "08_SqueezePaddle.step",
+      "part": "SqueezePaddle",
+      "label": "03C · Cò bấm trượt · lỗ tự taro Ø1,75 kẹp thanh răng 2×M2×10",
+      "solids": 1
+    },
+    {
+      "file": "09_TriggerFrame.step",
+      "part": "TriggerFrame",
+      "label": "03A · Khung cò nguyên khối · tự taro M3/M2 · 4×M3×12",
+      "solids": 1
+    },
+    {
+      "file": "10_TriggerGuard.step",
+      "part": "TriggerGuard",
+      "label": "03F · Vành bảo vệ cò & khóa ty Ø3 · 2×M3×10 + 1×M3×30",
+      "solids": 1
+    },
+    {
+      "file": "11_EncoderHousing.step",
+      "part": "EncoderHousing",
+      "label": "03G · Vỏ bảo vệ AS5048A lưng kín · tự taro 2×M2×5 + 2×M2×8",
+      "solids": 1
+    },
+    {
+      "file": "12_D435OriginalMount.step",
+      "part": "D435OriginalMount",
+      "label": "Gá D435/Gemini2 · từ Assem1arm.STEP",
+      "solids": 1
+    },
+    {
+      "file": "13_FingerMountNegative.step",
+      "part": "FingerMountNegative",
+      "label": "Đế ngón mềm",
+      "solids": 1
+    },
+    {
+      "file": "14_FingerNegative.step",
+      "part": "FingerNegative",
+      "label": "Ngón mềm",
+      "solids": 1
+    },
+    {
+      "file": "15_FingerMountPositive.step",
+      "part": "FingerMountPositive",
+      "label": "Đế ngón mềm001",
+      "solids": 1
+    },
+    {
+      "file": "16_FingerPositive.step",
+      "part": "FingerPositive",
+      "label": "Ngón mềm001",
+      "solids": 1
+    }
+  ],
+  "02_Chi_Tiet_In_3D_Xoay_San_Ban_In": [
+    {
+      "file": "01_IntegratedHandle.step",
+      "part": "IntegratedHandle",
+      "label": "02A · Thân chính in 3D · lỗ tự taro Ø2,75 liền khối",
+      "solids": 1
+    },
+    {
+      "file": "02_Grip.step",
+      "part": "Grip",
+      "label": "02B · Báng tay 36 mm · mộng âm dương · 2×M3×40",
+      "solids": 1
+    },
+    {
+      "file": "03_BackCover.step",
+      "part": "BackCover",
+      "label": "02C · Nắp sau có gờ định vị · 4×M3×10 âm đầu",
+      "solids": 1
+    },
+    {
+      "file": "04_TrackerMount.step",
+      "part": "TrackerMount",
+      "label": "04A · Đế VIVE Tracker 3.0 · đáy phẳng · 4×M3×12",
+      "solids": 1
+    },
+    {
+      "file": "05_TriggerPinion.step",
+      "part": "TriggerPinion",
+      "label": "03D · Bánh răng cò m0,8 · Z18 · vai chặn dọc trục",
+      "solids": 1
+    },
+    {
+      "file": "06_MagnetHub.step",
+      "part": "MagnetHub",
+      "label": "03E · Ổ nam châm Ø6×3 · lỗ D + lỗ tự taro M2×3",
+      "solids": 1
+    },
+    {
+      "file": "07_TriggerRack.step",
+      "part": "TriggerRack",
+      "label": "03B · Thanh răng cò m0,8 · dày 5,8 mm phẳng 2 mặt · 2×M2×10",
+      "solids": 1
+    },
+    {
+      "file": "08_SqueezePaddle.step",
+      "part": "SqueezePaddle",
+      "label": "03C · Cò bấm trượt · lỗ tự taro Ø1,75 kẹp thanh răng 2×M2×10",
+      "solids": 1
+    },
+    {
+      "file": "09_TriggerFrame.step",
+      "part": "TriggerFrame",
+      "label": "03A · Khung cò nguyên khối · tự taro M3/M2 · 4×M3×12",
+      "solids": 1
+    },
+    {
+      "file": "10_TriggerGuard.step",
+      "part": "TriggerGuard",
+      "label": "03F · Vành bảo vệ cò & khóa ty Ø3 · 2×M3×10 + 1×M3×30",
+      "solids": 1
+    },
+    {
+      "file": "11_EncoderHousing.step",
+      "part": "EncoderHousing",
+      "label": "03G · Vỏ bảo vệ AS5048A lưng kín · tự taro 2×M2×5 + 2×M2×8",
+      "solids": 1
+    }
+  ],
+  "03_Linh_Kien_Co_Khi_Dien_Tu_Oc_Vit": [
+    {
+      "file": "01_Rail.step",
+      "part": "Rail",
+      "label": "Ray dẫn hướng",
+      "solids": 1
+    },
+    {
+      "file": "02_RailCarrier.step",
+      "part": "RailCarrier",
+      "label": "Giá ray trước",
+      "solids": 1
+    },
+    {
+      "file": "03_RailRear.step",
+      "part": "RailRear",
+      "label": "Tấm lưng ray",
+      "solids": 1
+    },
+    {
+      "file": "04_RotorAdapter.step",
+      "part": "RotorAdapter",
+      "label": "Đĩa dẫn động",
+      "solids": 1
+    },
+    {
+      "file": "05_Pinion.step",
+      "part": "Pinion",
+      "label": "Bánh răng chủ động001",
+      "solids": 1
+    },
+    {
+      "file": "06_SlideNegative.step",
+      "part": "SlideNegative",
+      "label": "Con trượt",
+      "solids": 5
+    },
+    {
+      "file": "07_SlideBridgeNegative.step",
+      "part": "SlideBridgeNegative",
+      "label": "Giá ngàm",
+      "solids": 1
+    },
+    {
+      "file": "08_RackNegative.step",
+      "part": "RackNegative",
+      "label": "Thanh răng",
+      "solids": 1
+    },
+    {
+      "file": "09_SlidePositive.step",
+      "part": "SlidePositive",
+      "label": "Con trượt001",
+      "solids": 5
+    },
+    {
+      "file": "10_SlideBridgePositive.step",
+      "part": "SlideBridgePositive",
+      "label": "Giá ngàm001",
+      "solids": 1
+    },
+    {
+      "file": "11_RackPositive.step",
+      "part": "RackPositive",
+      "label": "Thanh răng001",
+      "solids": 1
+    },
+    {
+      "file": "12_MotorPlugA.step",
+      "part": "MotorPlugA",
+      "label": "Giắc XT30 A",
+      "solids": 2
+    },
+    {
+      "file": "13_MotorPlugB.step",
+      "part": "MotorPlugB",
+      "label": "Giắc XT30 B",
+      "solids": 2
+    },
+    {
+      "file": "14_Tracker.step",
+      "part": "Tracker",
+      "label": "VIVE Tracker 3.0 · CAD HTC",
+      "solids": 1
+    },
+    {
+      "file": "15_ShaftBushingNear.step",
+      "part": "ShaftBushingNear",
+      "label": "Bạc lót đồng Ø4×Ø6×3.7 (Near)",
+      "solids": 1
+    },
+    {
+      "file": "16_ShaftBushingFar.step",
+      "part": "ShaftBushingFar",
+      "label": "Bạc lót đồng Ø4×Ø6×3.7 (Far)",
+      "solids": 1
+    },
+    {
+      "file": "17_SliderRailA.step",
+      "part": "SliderRailA",
+      "label": "Ty dẫn hướng thép Ø3×58 (A)",
+      "solids": 1
+    },
+    {
+      "file": "18_SliderRailB.step",
+      "part": "SliderRailB",
+      "label": "Ty dẫn hướng thép Ø3×58 (B)",
+      "solids": 1
+    },
+    {
+      "file": "19_SpringRod.step",
+      "part": "SpringRod",
+      "label": "Ty dẫn lò xo thép Ø3×41",
+      "solids": 1
+    },
+    {
+      "file": "20_DiametricMagnet.step",
+      "part": "DiametricMagnet",
+      "label": "Nam châm từ hóa đường kính Ø6 × 3 mm",
+      "solids": 1
+    },
+    {
+      "file": "21_CompressionSpring.step",
+      "part": "CompressionSpring",
+      "label": "Lò xo nén Ø9 × dây Ø0,8 × 36,4 mm",
+      "solids": 1
+    },
+    {
+      "file": "22_Motor_RS00.step",
+      "part": "Motor",
+      "label": "Động cơ RS00",
+      "solids": 10
+    },
+    {
+      "file": "23_Intel_RealSense_D435_Assembled.step",
+      "part": "Intel_RealSense_D435",
+      "label": "Intel RealSense D435 (Multibody Assembled)",
+      "solids": 8
+    },
+    {
+      "file": "24_AS5048A_Encoder_Assembled.step",
+      "part": "AS5048A",
+      "label": "Cảm biến từ AS5048A (Assembled)",
+      "solids": 26
+    },
+    {
+      "file": "25_Screws_D435_M3x6.step",
+      "part": "Screws_D435_M3x6",
+      "label": "2 × Ốc M3×6 (Bắt camera RealSense D435 bước lỗ 45 mm)",
+      "solids": 2
+    },
+    {
+      "file": "26_Screws_Motor_M3x14.step",
+      "part": "Screws_Motor_M3x14",
+      "label": "4 × Ốc M3×14 (Bắt vào ren kim loại motor RS00 PCD Ø38)",
+      "solids": 4
+    },
+    {
+      "file": "27_Screws_BackCover_M3x10.step",
+      "part": "Screws_BackCover_M3x10",
+      "label": "4 × Ốc M3×10 (Tự taro lỗ Ø2,75 nắp sau BackCover)",
+      "solids": 4
+    },
+    {
+      "file": "28_Screws_TrackerMount_M3x12.step",
+      "part": "Screws_TrackerMount_M3x12",
+      "label": "4 × Ốc M3×12 (Tự taro lỗ Ø2,75 đế VIVE Tracker)",
+      "solids": 4
+    },
+    {
+      "file": "29_Screws_TriggerFrame_M3x12.step",
+      "part": "Screws_TriggerFrame_M3x12",
+      "label": "4 × Ốc M3×12 (Tự taro lỗ Ø2,75 khung cò → thân)",
+      "solids": 4
+    },
+    {
+      "file": "30_Screws_GuardFront_M3x10.step",
+      "part": "Screws_GuardFront_M3x10",
+      "label": "2 × Ốc M3×10 (Tự taro lỗ Ø2,75 mũi vành cò)",
+      "solids": 2
+    },
+    {
+      "file": "31_Screws_Grip_M3x40.step",
+      "part": "Screws_Grip_M3x40",
+      "label": "2 × Ốc M3×40 (Xuyên ngang cổ mộng báng tay Grip)",
+      "solids": 2
+    },
+    {
+      "file": "32_Nuts_Grip_M3.step",
+      "part": "Nuts_Grip_M3",
+      "label": "2 × Đai ốc M3 DIN 934 (Giữ cổ báng tay chịu tải chính)",
+      "solids": 2
+    },
+    {
+      "file": "33_Screw_GuardRear_M3x30.step",
+      "part": "Screw_GuardRear_M3x30",
+      "label": "1 × Ốc M3×30 (Xuyên đuôi vành cò vào báng tay)",
+      "solids": 1
+    },
+    {
+      "file": "34_Nut_GuardRear_M3.step",
+      "part": "Nut_GuardRear_M3",
+      "label": "1 × Đai ốc M3 DIN 934 (Hốc lục giác dưới báng tay)",
+      "solids": 1
+    },
+    {
+      "file": "35_Screws_EncoderHousing_M2x8.step",
+      "part": "Screws_EncoderHousing_M2x8",
+      "label": "2 × Ốc M2×8 (Tự taro lỗ Ø1,75 vỏ AS5048A → khung cò)",
+      "solids": 2
+    },
+    {
+      "file": "36_Screws_AS5048A_M2x5.step",
+      "part": "Screws_AS5048A_M2x5",
+      "label": "2 × Ốc M2×5 (Tự taro lỗ mù Ø1,75 giữ PCB AS5048A)",
+      "solids": 2
+    },
+    {
+      "file": "37_Screws_Rack_M2x10.step",
+      "part": "Screws_Rack_M2x10",
+      "label": "2 × Ốc M2×10 (Tự taro lỗ Ø1,75 kẹp thanh răng vào cò)",
+      "solids": 2
+    },
+    {
+      "file": "38_SetScrew_MagnetHub_M2x3.step",
+      "part": "SetScrew_MagnetHub_M2x3",
+      "label": "1 × Vít trí M2×3 (Tự taro lỗ Ø1,75 hãm mặt vát D)",
+      "solids": 1
+    }
+  ]
+}

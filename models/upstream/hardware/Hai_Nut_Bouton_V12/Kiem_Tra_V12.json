@@ -1,0 +1,76 @@
+{
+  "grip": {
+    "heel_cyls": 0,
+    "shoulder_port_area_mm2": 150.21,
+    "heel_restored_mm3": 170.36,
+    "rear_wire_wall_mm": 1.616,
+    "wire_bore_to_pin_mm": 1.33,
+    "unintended_open_area_on_shoulder_mm2": 0.0
+  },
+  "case": {
+    "case_faces": 97,
+    "case_small_faces": 0,
+    "case_volume_mm3": 199447.79
+  },
+  "cradle": {
+    "cradle_faces": 280,
+    "cradle_trimmed_mm3": 133.58
+  },
+  "vive": {
+    "base_seat_mm2": 563.23,
+    "tracker_seat_mm2": 550.95,
+    "side_fasteners": "2 x M3 x 14, 2 x M3 nuts, spacing 15.4 mm",
+    "tripod": "1/4-20 UNC x 3/8 in, 10.3 x 3.5 mm head envelope",
+    "side_tool_diameter_mm": 6.2,
+    "vertical_assembly_samples_mm": [
+      0,
+      0.25,
+      0.5,
+      1,
+      2,
+      4,
+      8,
+      12,
+      18,
+      30,
+      60
+    ]
+  },
+  "seat_grip_cradle_mm2": 2087.33,
+  "seat_case_cradle_mm2": 1423.17,
+  "seat_backcover_mm2_V11_V12": [
+    911.93,
+    911.93
+  ],
+  "updated_parts": {
+    "01_Hop_Tren_V12": {
+      "volume_mm3": 199447.792,
+      "stl_triangles": 12576,
+      "print_dimensions_mm": [
+        77.5,
+        52.0,
+        96.5
+      ]
+    },
+    "02_Mang_Om_RS00_V12": {
+      "volume_mm3": 96942.513,
+      "stl_triangles": 21982,
+      "print_dimensions_mm": [
+        104.49,
+        71.2,
+        29.0
+      ]
+    },
+    "03_Than_Bang_V12": {
+      "volume_mm3": 81548.829,
+      "stl_triangles": 35230,
+      "print_dimensions_mm": [
+        113.52,
+        39.2,
+        67.49
+      ]
+    }
+  },
+  "stl_count": 6,
+  "assembly_STEP_solids": 94
+}
