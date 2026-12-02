@@ -407,3 +407,79 @@ Từ thư mục gốc, chạy ngoại tuyến `rtk .venv/bin/python -m b601.demo
 - Lượt mở lòng dài đầu tiên lấy 1.211 mm³. Giảm chiều dài, bo mép cuối và giới hạn theo hình chiếu vùng trước clip, lượng bỏ cuối 849 mm³. Tại X = 12 / 14 mm, tiết diện V10 còn 1.151 / 1.217 mm² so với 1.373 / 1.466 mm² trên V9. Hai mặt tựa và vành tỳ sáu vít được kiểm. Ở 13 mm rút ngang V10 còn giao 17,45 mm³, do đó chọn 7–12 mm để nhấc.
 - RS00 nhập từ STEP có cả vỏ hở. Cách chỉ dùng khối đặc bỏ sót các mặt, nên dùng hình trụ bảo thủ R28,57 mm, xác nhận mỗi vỏ có điểm trong trụ và khoảng hở tới mặt bên trụ là 0,070 mm. Mẫu thử được cắt từ máng, giữ 1.403,95 mm² mặt tỳ lên hộp và bốn chỗ bắt vít, thể tích mẫu bằng 51,2% máng đầy đủ. Chưa thử trên chi tiết thật.
 - Đã hoàn tất kiểm V10 với 29 chi tiết chuyển giữa hai cụm và 39 chi tiết cố định trên tay cầm. Kiểm 49 vị trí theo trục từ 0 đến 12 mm, cùng 14 cao độ khi nhấc từ 7 / 8 / 9 / 10 / 11 / 12 mm, không ghi nhận giao thể tích tại các vị trí thử. Với bản robot gốc ở tư thế STEP, xét 241 chi tiết còn lại, không phát hiện va chạm trong 18 vị trí đưa thẳng vào từ 35 mm hoặc ba đường chìa Ø5,2. STEP tổng V10 mở lại với 96 khối hợp lệ. Ảnh, STL mẫu và hai biên bản JSON nằm ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V10/Kiem_Lap_M7/`.
+
+## Nhận diện USB-CAN UTC-T01 · 2026-12-02
+
+- `rtk lsusb`, `rtk udevadm info --query=property --path=/sys/class/net/can0` và `rtk ethtool -i can0` xác nhận USB ID `0c72:000c` (PCAN-USB trong cơ sở dữ liệu USB), tên khai báo `XCAN-USB` và driver `peak_usb`. Cổng `/dev/ttyACM0` thuộc Horco CMSIS-DAP theo `/dev/serial/by-id`.
+- `rtk ip -details -statistics link show dev can0` báo MTU 16, trạng thái `DOWN/STOPPED`, RX/TX đều 0 khung. CLI `rtk .venv/bin/python -m b601.hw_probe check-iface` chạy thành công và thấy `can0`. `rtk sudo -n -l` báo cần mật khẩu. Chưa bật giao diện, chưa chạy thu khung và không phát lệnh CAN.
+
+## Thu CAN thụ động qua UTC-T01 · 2026-12-02
+
+- `can0` dùng `peak_usb`, CAN cổ điển MTU 16, `UP`, `LISTEN-ONLY`, 1 Mbit/s, điểm lấy mẫu 75%. Chạy `rtk .venv/bin/python -m b601.hw_probe passive-capture --iface can0 --duration 15` với đường dẫn xuất riêng. Bản ghi rỗng và công cụ báo `passed=false` vì thiếu phản hồi từ cả 6 khớp. Chưa xác nhận được ID kẹp.
+- RX packet/TX packet trước và sau đều 0, RX dropped 25 → 26, lỗi RX/TX báo 0. Giá trị tải 0 trong summary được tính từ bản ghi rỗng và chưa xác nhận tải bus. Phiên đo không gửi lệnh CAN. [Tóm tắt](../artifacts/hardware/utc_t01_20261202/passive_capture.summary.json), [bộ đếm trước](../artifacts/hardware/utc_t01_20261202/can0-before.txt), [bộ đếm sau](../artifacts/hardware/utc_t01_20261202/can0-after.txt)
+
+## Kiểm tra điều kiện thử riêng J7 · 2026-12-02
+
+- SocketCAN còn `LISTEN-ONLY` ở 1 Mbit/s, RX/TX packet 0. Netlink liệt kê hỗ trợ `ONE-SHOT`. `sudo -n -l` báo cần mật khẩu. Chưa phát CAN. [Ánh xạ motor Seeed](https://wiki.seeedstudio.com/rebot_arm_b601_rs_mit_control/#motor-mapping-in-this-project)
+- Đối chiếu codec ngoại tuyến xác nhận Type 0 GET_ID nhắm riêng ID 7. Hai bộ `test_robstride_can.py` và `test_hw_safety.py` đạt 10/10. `test_control_studio.py` dừng ở bước thu thập do `RealTasksTab` được import từ `b601.desktop_panels` nhưng thiếu trong module. Không dùng GUI để thử phần cứng.
+- Khi `can0` chuyển sang chế độ phát/nhận, gửi một GET_ID (Type 0) và năm READ_PARAMETER (Type 17) nhắm riêng ID 7. Nhận 6/6 phản hồi, RX/TX packet đều 6, lỗi báo 0. Các giá trị đọc gồm góc 0,000460 rad, tốc độ 0,0370 rad/s tại mẫu đọc, điện áp 48,18 V, `run_mode=0` và `canTimeout=0`. Chưa có phép đo độ mở cơ khí tương ứng với góc này. Chưa gửi lệnh chuyển động, ENABLE hoặc ghi tham số. [Số liệu](../artifacts/hardware/utc_t01_20261202/j7_readback.json), [Định nghĩa tham số RobStride](https://github.com/RobStride/Python_Sample/blob/main/robstride_dynamics/protocol.py)
+
+## Thử mở nhẹ kẹp J7 · 2026-12-02
+
+- Người dùng xác nhận kẹp ban đầu đóng hết, tay máy đã được đỡ, hai má kẹp trống và nút dừng trong tầm tay. Góc đóng đo từ ba lượt đọc, trung vị 0,000345 rad. Chiều đặt dương dựa trên dải góc J7 và ví dụ của B601-RS. [Ví dụ J7 của SDK](https://github.com/LAN-GER/rebot_control/blob/main/examples/single_joint_adjust.py)
+- Kiểm thử ngoại tuyến đường phản hồi bình thường và đường dừng khi tiêm lỗi. Khi thử thật, chỉ gửi CAN tới ID 7. Đọc lại watchdog tạm 200 ms theo thang firmware và giới hạn mô-men tạm 0,35 N·m trước ENABLE. Điểm đặt tăng tới 0,09 rad trong 0,65 s với zero tương đối theo góc đo ban đầu.
+- Nhận 32 mẫu điều khiển trước khi dừng ở 0,613 rad/s (ngưỡng 0,45 rad/s). Mô-men phản hồi đỉnh trong pha điều khiển 0,255 N·m, không có cờ lỗi motor. Sau STOP, góc ổn định tăng 0,03988 rad (2,29°) theo encoder. Chưa đo độ mở giữa hai má. Motor trả `RESET`, đọc lại mô-men giới hạn gốc 1,0 N·m và `canTimeout=0`. Phép thử chưa hoàn tất bước đặt do giới hạn tốc độ. [Log CAN](../artifacts/hardware/utc_t01_20261202/j7_open_trial.json), [tóm tắt](../artifacts/hardware/utc_t01_20261202/j7_open_summary.json)
+
+## Thử mở J7 với hành trình dễ quan sát · 2026-12-02
+
+- Nhằm tăng hành trình so với lượt MIT, xác minh đường dừng và khôi phục với phản hồi mô phỏng danh định và tiêm lỗi. Đặt tạm riêng J7 ở CSP (chế độ 5), tốc độ đặt tối đa 0,16 rad/s, dòng 0,40 A, mô-men 0,35 N·m và watchdog 200 ms. Lượt đầu dừng trước ENABLE vì sai số đọc lại `loc_ref` vượt dung sai (10^{-5}) rad trong RESET. Đọc lại xác nhận `loc_ref` bằng giá trị encoder ở RESET. [Lượt chuẩn bị](../artifacts/hardware/utc_t01_20261202/j7_open_csp_trial.json)
+- Lượt tiếp theo cho phép sai số 0,002 rad riêng khi kiểm điểm đặt ban đầu, rồi xác nhận lại các giới hạn sau ENABLE. Nhận 140 mẫu khi mở, bước góc đạt 0,32022 rad khi RUN, còn 0,31861 rad (18,25°) sau STOP. Đỉnh phản hồi 0,201 rad/s và 0,374 N·m vượt giá trị cài danh nghĩa nhưng dưới ngưỡng dừng ở máy chủ 0,45 rad/s và 0,45 N·m. [Log](../artifacts/hardware/utc_t01_20261202/j7_open_csp_retry.json)
+- J7 báo RESET sau STOP. Log tự động báo lỗi khôi phục điểm đặt cũ vì `loc_ref` trong RESET bám vị trí hiện tại. Đọc lại độc lập xác nhận chế độ MIT, giới hạn tốc độ, dòng, mô-men và watchdog đều về giá trị gốc. Mọi khung phát nhắm riêng ID 7. [Tóm tắt và đọc lại](../artifacts/hardware/utc_t01_20261202/j7_open_csp_summary.json)
+
+## Control Studio đọc encoder qua UTC-T01 · 2026-12-02
+
+- Sửa lỗi import do thiếu `RealTasksTab`. Chế độ `--monitor-real` truy vấn riêng thanh ghi góc `0x7019` bằng Type 17, không mở khóa phát lệnh điều khiển. Định vị mô hình bằng góc theo cấu hình và đồng bộ cả hai má kẹp trong MuJoCo.
+- Trên Ubuntu, socket độc lập ghi 119 yêu cầu và 119 phản hồi từ ID 1–7 trong cửa sổ thu khi khởi động. Không ghi nhận loại khung khác. Xác nhận cửa sổ X11 đang hiển thị `can0 · 7/7 encoder`, giá trị J1–J7 và khóa điều khiển. [Ảnh cửa sổ](../artifacts/hardware/utc_t01_20261202/control_studio-monitor.png), [gói CAN](../artifacts/hardware/utc_t01_20261202/control_studio-monitor_can.json)
+- `tests/test_control_studio.py`, `tests/test_robstride_can.py` và `tests/test_hw_safety.py` đạt 17/17. Ca hồi quy xác nhận loại phản hồi sai địa chỉ, thiếu dữ liệu và thao tác mở khóa lực, đồng thời kiểm tra ánh xạ cả hai má kẹp. Dấu/zero hiện vẫn theo cấu hình mặc định.
+
+## Kiểm tra trước điều khiển J1–J6 · 2026-12-02
+
+- Chỉ gửi Type 17 tới J1–J6 từ host chẩn đoán riêng. 36/36 phản hồi có đủ góc, tốc độ, điện áp, chế độ cấu hình, watchdog và giới hạn mô-men. Điện áp từng motor 47,37–48,40 V, CAN không tăng lỗi. Giá trị watchdog `canTimeout=0` trên cả 6 drive. Giá trị chế độ đọc từ thanh ghi là 0 (MIT).
+- Góc đọc gần 0 không xác định chiều và mốc cơ khí. Tất cả J1–J6 hiện `verified=false`. `HardwareSession._send_enable_frames` duyệt toàn bộ J1–J6, kể cả khi chọn profile thử một trục. Chưa mở cấp lực hoặc ghi tham số. [Số liệu](../artifacts/hardware/utc_t01_20261202/arm_j1_j6_readiness.json)
+
+## Kiểm thử chế độ Nhích khớp thật · 2026-12-02
+
+- Chế độ nhích dùng CSP qua RobStride Type 18. Điểm đặt ±1°, giới hạn tốc độ cấu hình tối đa 0,10 rad/s, mô-men thử theo profile 3,0/1,5 N·m hoặc thấp hơn nếu drive cấu hình thấp hơn. Watchdog tối đa 200 ms được đọc lại. Tạm dừng truy vấn encoder nền trong lúc nhích. Khi mất xác nhận STOP, khóa lần thử kế tiếp và không tiếp tục truy vấn. [RobStride Python SDK](https://github.com/RobStride/Python_Sample/blob/main/README.md#api-overview)
+- 21/21 đạt trong `tests/test_axis_jog.py`, `tests/test_control_studio.py`, `tests/test_robstride_can.py` và `tests/test_hw_safety.py`. Phản hồi mô phỏng kiểm tra địa chỉ một trục, dấu đảo, chặn khớp chưa hiệu chuẩn, hủy giữa bước, xác nhận STOP, khôi phục tham số và xử lý mất STOP.
+- Khi mở GUI trên Ubuntu với UTC-T01, ghi được 112 yêu cầu và 112 phản hồi góc, đủ ID 1–7, không có khung loại khác trong đoạn thu. Các nút bước hiện bị khóa do chưa xác minh dấu/zero J1–J6. Chưa kiểm chứng chuyển động của chế độ này trên robot thật. [Ảnh GUI](../artifacts/hardware/utc_t01_20261202/control_studio-real_jog.png), [gói CAN](../artifacts/hardware/utc_t01_20261202/control_studio-real_jog_can.json)
+
+## Kiểm thử lựa chọn HAC DE trong Control Studio · 2026-12-02
+
+- Trên giá đỡ, mô hình HAC danh nghĩa coi các khớp khác cố định, dùng luật khóa C++17 và không dùng bộ quan sát tải. Sau preflight, máy tính gửi Type 1 với Kp/Kd bằng 0. Dùng chung giao dịch watchdog, giới hạn, STOP và khôi phục tham số với Servo CSP. Kiểm tra độ mới phản hồi trong vòng HAC. [RobStride Python SDK](https://github.com/RobStride/Python_Sample/blob/main/README.md#api-overview)
+- Kiểm thử tập trung 22/22 đạt. Ca với lõi HAC/Pinocchio và drive CAN mô phỏng xác nhận mô-men khác 0 có đúng dấu của trục đảo, không vượt trần phát đã cấu hình ngoài sai số lượng tử, chỉ phát tới ID đã chọn, STOP và khôi phục sau khi hủy. Ca GUI xác nhận HAC cần dấu/zero đủ sáu khớp.
+- Khởi động GUI với HAC DE trên máy đang nối UTC-T01. Thu 154 yêu cầu đọc góc với 154 phản hồi từ ID 1–7. Không ghi nhận loại khung khác. Cả hai nút nhích khóa và thanh công cụ đồng bộ HAC DE. Chưa có kiểm thử chuyển động HAC DE trên robot thật. [Ảnh GUI](../artifacts/hardware/utc_t01_20261202/control_studio-hac_de.png), [đối chiếu CAN](../artifacts/hardware/utc_t01_20261202/control_studio-hac_de_can.json)
+
+### Lối tắt Desktop của Control Studio · 2026-12-02
+
+- Tệp `B601-RS-Control-Studio.desktop` trên Desktop đạt `desktop-file-validate`, có quyền thực thi và metadata `trusted` khi Desktop Icons NG đang hoạt động. Phép thử mở qua `gio launch` hiển thị cửa sổ Control Studio, nhận 203 phản hồi từ ID 1–7 và chỉ ghi nhận khung đọc encoder. Khóa phiên của lối tắt đang được giữ bởi app đang chạy.
+
+### Mẫu encoder J1 trước đối chiếu zero · 2026-12-02
+
+- Nghe độc lập trên can0 khi Control Studio chạy từ lối tắt. Nhận 12 mẫu J1 trong 1,2 s, trung vị +0,3699°, dải +0,3638° đến +0,3784°. Cả 168 khung quan sát đều là Type 17. Chưa xác minh tư thế cơ khí hoặc chiều quay, chưa sửa cấu hình khớp. [Số liệu J1](../artifacts/hardware/utc_t01_20261202/j1_calibration_baseline.json)
+
+## Kiểm tra thanh điều khiển robot thật · 2026-12-02
+
+Trước khi sửa, cửa sổ từ Desktop hiển thị “Chỉ đọc (Passive)” và khóa cả hai ô chọn dù thẻ nhích đang chọn J6/HAC. Sau khi sửa, kiểm tra sự kiện chọn trên các widget Tk của chính cửa sổ khởi động lại từ lối tắt. Chuyển qua lại Quan sát/Nhích, Servo/HAC, chọn J6, mở đúng trình sửa joint6 và kiểm tra nút Lưu nằm trong khung. Giữ dữ liệu hiệu chuẩn gốc. Trong phép thử ghi nhận 253 khung CAN, tất cả Type 17. GUI nhận 7/7 encoder và báo J6 chưa xác minh dấu/zero. Bộ kiểm thử GUI, jog, CAN codec và khóa phần cứng đạt 23/23. [Kết quả trên cửa sổ đang chạy](../artifacts/hardware/utc_t01_20261202/control_studio_toolbar.json)
+
+## Chẩn đoán và ổn định HAC DE phần cứng (`J2/J3`) · 2026-12-02
+
+- **Bối cảnh:** Khi thử chạy chế độ HAC DE trên tay máy thật, người dùng ghi nhận rung động mạnh và vận tốc tăng cao khiến `J2/J3` tự ngắt. Đồng thời rà soát tiến trình cho thấy `b601.desktop` đang chạy bản `15:59` trước khi vá debounce/banner lỗi và container `b601-real-ros` bị kẹt `HAC DE dừng do invalid_reference`.
+- **Thử nghiệm đối chiếu trên MuJoCo tắt ma sát khớp (`dof_damping = 0`, tải `0 kg`) + trễ vòng CAN mô phỏng:**
+  - *Cấu hình cũ* (`corr_scale=0.5`, `drive_kd=(3,3,3,0.8,0.6,0.5)`, `ramp_acc=4.0 rad/s²`, không LPF): tại tư thế gập `ZERO` với chu kỳ `12 ms` (`delay=2`), `tail_rms(J2,J3) = (0.057, 0.202) rad/s` (`max_all = 1.15 rad/s`); tại `16 ms` và `20 ms` (`delay=2`), vòng nổ thành `STOP(state_fault)` ở `t = 0.67 s` và `0.38 s` (`max_dq > 2.0 rad/s`). Khi mô phỏng `torque_cap = 2.6 N·m` (trước khi vá `0x7018`), rơi `STOP(state_fault)` sau `0.12 s` ở `J3 = 2.07 rad/s`.
+  - *Cấu hình mới trong [axis_jog.py](../b601/axis_jog.py)* (batch CAN TX→RX, `HOLD_HAC_RAMP_ACC_RAD_S2 = 1.2 rad/s²`, `HOLD_HAC_DRIVE_KD = (5.0, 7.0, 6.0, 1.8, 1.2, 0.8)`, `HOLD_HAC_CORR_SCALES = (0.38, 0.38, 0.30, 0.25, 0.35, 0.25)`, LPF vận tốc `τ = 12 ms`, slew `180/90 N·m/s`, và phanh động học mượt trong `freeze_all()`): được kiểm chứng ở chu kỳ `12 ms` trên mô hình MuJoCo tắt ma sát trong [test_axis_jog.py](../tests/test_axis_jog.py) (`max_dq < 0.60 rad/s`, `tail_rms(J2,J3) < 0.04 rad/s`, bám đích trong `0.015 rad`). Trước đó hai điểm quét lân cận `A`/`B` đạt `tail_rms <= (0.0121, 0.0063) rad/s` qua dải `4–20 ms`.
+- **Kết quả kiểm thử tự động (MuJoCo + giả lập CAN, chưa chạy lại có tải trên robot thật):** 7 bộ kiểm thử (`test_axis_jog.py`, `test_control_studio.py`, `test_real_trajectory.py`, `test_virtual_can_plant.py`, `test_hw_safety.py`, `test_robstride_can.py`, `test_sim_link.py`) đạt **56/56 ca** (`33.84 s`), gồm 2 ca mới trong [test_axis_jog.py](../tests/test_axis_jog.py) (`test_axis_hold_hac_de_batch_tx_rx_and_freeze_no_invalid_ref` và `test_axis_hold_hac_de_mujoco_delayed_j2_j3_no_oscillation`). Chưa chứng minh trực tiếp trên tay máy thật; không sửa `FROZEN_FILES` hoặc `configs/b601_rs_bringup.json`.
+
+## Thử nghiệm hiện trường & vá chính sách giữ khi lỗi CAN/mềm · 2026-12-02
+
+- **Hiện trường (`16:30:00–16:31:16`, [control_studio.log](../artifacts/hardware/control_studio.log)):** `ENABLED cả 6 khớp J1–J6 (HAC DE)` giữ thành công `52 s`, sau đó `J4 · CAN ID 4 không trả lời` (`16:30:52`) kích `_fault_release_axis` gửi `STOP` nhả trục và kéo theo `J2`/`J5`; ngay sau đó `HAC DE dừng do invalid_reference` (`16:30:53`) do độ võng `2,3° > 0,025 rad` trên `J3` đang gánh `+5,17 N·m`, làm tắt cả nhánh phát giữ lẫn poll `0x7019` (`can0` về `0 TX/RX`, `pcan_usb` ghi `RX dropped: 26`).
+- **Sửa lỗi & kiểm chứng giả lập:** bổ sung `HOLD_HAC_TX_GAP_S = 150 µs`, bỏ `_fault_release_axis()` (thay bằng `_latch_fault_hold()` giữ trọng lực + giảm chấn trong `MotorMode.RUN`, tuyệt đối không tự gửi `STOP`), bỏ `raise RuntimeError` khi `ArmLoop` báo `invalid_reference`, và tách poll `0x7019` độc lập khỏi lỗi step. Bộ 7 test suites sau sửa đạt **58/58 ca** (`31.98 s`); chưa thử lại trên tay máy thật.

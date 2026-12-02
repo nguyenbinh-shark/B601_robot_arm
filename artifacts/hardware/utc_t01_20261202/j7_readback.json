@@ -1,0 +1,40 @@
+{
+  "interface": "can0",
+  "bitrate": 1000000,
+  "motor_id": 7,
+  "get_id_reply_can_id": "0x000007fe",
+  "parameter_reads": {
+    "position_rad": {
+      "index": "0x7019",
+      "status": 0,
+      "reply_can_id": "0x110007fd",
+      "value": 0.0004601955588441342
+    },
+    "velocity_rad_s": {
+      "index": "0x701b",
+      "status": 0,
+      "reply_can_id": "0x110007fd",
+      "value": 0.0370388999581337
+    },
+    "bus_voltage_v": {
+      "index": "0x701c",
+      "status": 0,
+      "reply_can_id": "0x110007fd",
+      "value": 48.17747116088867
+    },
+    "run_mode": {
+      "index": "0x7005",
+      "status": 0,
+      "reply_can_id": "0x110007fd",
+      "value": 0
+    },
+    "can_timeout_raw": {
+      "index": "0x7028",
+      "status": 0,
+      "reply_can_id": "0x110007fd",
+      "value": 0
+    }
+  },
+  "motion_commands_sent": 0,
+  "parameter_writes_sent": 0
+}

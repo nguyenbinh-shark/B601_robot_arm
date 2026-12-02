@@ -1,0 +1,25 @@
+{
+  "joint1_start_rad": -2.0270887139418963e-08,
+  "joint1_target_rad": 0.11999997972911286,
+  "joint1_measured_rad": 0.12119786707818735,
+  "finger_target_m": 0.025,
+  "finger_measured_m": [
+    0.024061559189147666,
+    0.024061425571666073
+  ]
+}
+=== B601_MUJOCO LOGS ===
+[INFO] [1796191048.034959384] [rebotarm.b601_mujoco]: B601-RS MoveIt controller: hac_de
+[move_group-3] [INFO] [1796191056.748493089] [move_group.moveit.moveit.plugins.simple_controller_manager]: Added FollowJointTrajectory controller for rebotarm
+[move_group-3] [INFO] [1796191056.748622083] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1796191056.748642396] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1796191056.748868395] [move_group.moveit.moveit.ros.trajectory_execution_manager]: Trajectory execution is managing controllers
+[move_group-3] [INFO] [1796191057.063927016] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1796191057.063939159] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1796191057.075470503] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1796191057.075491542] [move_group.moveit.moveit.plugins.simple_controller_manager]: Returned 1 controllers in list
+[move_group-3] [INFO] [1796191057.075701302] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: sending trajectory to rebotarm
+[move_group-3] [INFO] [1796191057.077283170] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: rebotarm started execution
+[move_group-3] [INFO] [1796191057.077296142] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: Goal request accepted!
+[move_group-3] [INFO] [1796191058.635933826] [moveit.simple_controller_manager.follow_joint_trajectory_controller_handle]: Controller 'rebotarm' successfully finished
+[INFO] [1796191058.635056655] [rebotarm.b601_mujoco]: MoveIt [hac_de] done: final_err=0.0000 rad, peak_track_err=0.0006 rad, peak_tau=6.99 Nm

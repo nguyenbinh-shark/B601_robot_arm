@@ -4,7 +4,37 @@ Từ thư mục gốc, chạy `rtk .venv/bin/python -m b601.desktop`. Trên máy
 
 - **Mô phỏng MuJoCo:** chọn trực tiếp bộ điều khiển `Servo vị trí` hoặc `HAC DE C++17`, xem đơn hoặc **Xem ghép 2×2** (`Toàn cảnh 3D`, `Cổ tay D405`, `Trên cao D435i`, `Depth`), điều khiển thanh trượt & nhích từng độ (`±1°`), chạy đủ 5 backend demo và đồng bộ 2 chiều với `MoveIt 2 + RViz`.
 - **Giả lập Phần cứng (Loopback CAN):** chạy qua đúng lớp codec RobStride CAN 2.0 + `Pinocchio` + `HAC DE C++17` trên plant ảo để thử mọi chức năng debug và khóa an toàn trước khi cắm cáp.
-- **Robot Thật (CANable + RealSense):** luôn khởi động an toàn ở chế độ **`Chỉ đọc (Passive Only)`** (khóa TX, hiển thị mômen Shadow, bảng sức khỏe 7 khớp/nhiệt độ/cờ lỗi, 3D Digital Twin và luồng ảnh thật D405/D435i). Có nút **`DỪNG GIẢM CHẤN`** (`damped_hold`), công cụ 1 chạm cho `Quét CAN/USB`, `Thu log thụ động`, `Kiểm tra dấu`, `Shadow Replay`, `Benchmark RT`, `Quét D405/D435i`, `Chụp RGB-D` và `Hiệu chuẩn Tay–Mắt`.
+- **Robot thật (SocketCAN):** khi chuyển sang `Robot thật (SocketCAN)` hoặc mở qua lối tắt Desktop, app tự đọc encoder qua `can0` ở trạng thái **`DISABLED`** (an toàn, chưa cấp lực). Khớp hoặc kẹp chỉ chuyển động sau khi người vận hành bấm **`Enable`** tường minh (từng khớp, Kẹp J7 hoặc `Enable tất cả (J1–J6)`). Có chế độ `--monitor-real` để khóa đọc hoàn toàn.
+
+Để xem mô hình MuJoCo theo encoder của robot thật ở chế độ chỉ đọc cứng trên `can0`, chạy tại thư mục gốc:
+
+```sh
+rtk .venv/bin/python -m b601.desktop --monitor-real
+```
+
+Chế độ này chỉ truy vấn góc encoder và khóa mọi nút Enable động cơ. Thanh trạng thái hiển thị số encoder đang trả lời. Thẻ **Khớp đo (Chỉ đọc)** hiển thị góc J1–J6 và hành trình ước tính mỗi ngón từ encoder J7. Bản sao 3D dùng dấu và zero trong cấu hình, nên cần hiệu chuẩn để khớp chính xác với tư thế thật. Chọn **Mô phỏng MuJoCo** trên thanh công cụ để trở lại điều khiển mô phỏng.
+
+### Điều khiển Robot thật (Enable / Disable tường minh)
+
+```sh
+rtk .venv/bin/python -m b601.desktop
+```
+
+Hoặc mở thẳng chế độ robot thật bằng `--real-jog` (lối tắt Desktop **B601-RS Control Studio**). Tất cả điều khiển khớp thật được gộp trong một thẻ duy nhất **Động cơ & Khớp**:
+
+- **Trạng thái động cơ tường minh (`DISABLED` / `ENABLED`):** mỗi khớp `J1–J6` và **`Kẹp J7`** đều có nút `Enable` / `Disable` riêng, kèm hàng nút **`Enable tất cả (J1–J6)`**, **`Disable tất cả (STOP)`**, **`Dừng (Esc)`** và **`Xóa khóa / Kết nối lại`**.
+- **An toàn trước khi di chuyển:** thanh trượt và nút `−`/`+` bị khóa khi động cơ đang `DISABLED` (lỡ chạm thanh trượt không bao giờ tự cấp lực). Bấm **`Enable`** sẽ hỏi xác nhận an toàn 1 lần (đế kẹp chặt, có giá đỡ, E-stop 48 V trong tầm tay) và giữ nguyên động cơ tại góc đo hiện tại.
+- **Bộ điều khiển duy nhất:** chọn **`Servo vị trí (CSP)`** hoặc **`HAC DE (mô-men)`** trên thanh công cụ trên cùng (bị khóa khi có khớp `J1–J6` đang `ENABLED` — hãy `Disable` trước khi đổi). Với **HAC DE**, bộ điều khiển khởi tạo mô-men ban đầu bằng trọng lực tĩnh danh nghĩa và đọc góc đủ 6 khớp.
+- **Giới hạn mô-men xoắn phần cứng (`Nominal 11 / 5 N·m` ↔ `Peak 36 / 14 N·m`):** trong khung `Trạng thái động cơ (CAN)`, chọn mức mô-men trước khi `Enable`:
+  - **`Nominal (11 / 5 N·m)`** (mặc định): giới hạn định mức liên tục `11 N·m` cho `J1–J3` và `5 N·m` cho `J4–J7` (kẹp J7 đồng thời bị giới hạn bởi `max_torque_nm` trong cấu hình).
+  - **`Peak tối đa (36 / 14 N·m)`**: giới hạn đỉnh `36 N·m` cho `J1–J3` và `14 N·m` cho `J4–J7`. Khi vượt ngưỡng định mức `11 / 5 N·m`, giao diện và bảng **Chẩn đoán CAN & Khớp** hiển thị cảnh báo **`VƯỢT NOMINAL`** (màu vàng; đỏ khi gần `Peak`).
+- **Dừng & ngắt lực:**
+  - **`Dừng chuyển động (Esc)`**: dừng bám quỹ đạo ngay nhưng **giữ nguyên trạng thái `ENABLED`** (vẫn giữ lực đỡ tay máy).
+  - **`Disable` / `STOP · DISABLE TẤT CẢ`**: gửi lệnh `STOP` đưa drive về `RESET` và khôi phục tham số gốc. Hãy đỡ tay máy trước khi `Disable`.
+  - Khi gặp `JogLockout` hoặc mất kết nối `can0`, dùng nút **`Xóa khóa / Kết nối lại`** sau khi đã kiểm tra E-stop tại chỗ.
+- **Hiệu chuẩn:** bấm nút **`Hiệu chuẩn`** cạnh ô nhập bước để mở thẻ **Chẩn đoán CAN & Khớp**. Không cho phép lưu cấu hình dấu/zero mới khi đang có động cơ `ENABLED`.
+
+Trước mỗi lần bật Enable, xác nhận đế robot đã kẹp chặt, giá đỡ giữ được tay khi ngắt lực, vùng quét trống và E-stop trong tầm tay.
 
 Trong thẻ **Kịch bản Thực tế**, chọn T1–T8 và bộ điều khiển để chạy thử trong MuJoCo. [Video và kết quả mô phỏng](../../artifacts/real_tasks/)
 

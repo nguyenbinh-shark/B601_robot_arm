@@ -7,13 +7,27 @@ import mujoco as mj
 import numpy as np
 
 from .interface import CONTROL_PERIOD, TORQUE_LIMIT, TORQUE_RATE, Reference
-from .model import JOINTS, MJCF, URDF
+from .model import JOINTS, MJCF, URDF, make_model
 from .native_rt import load_locked_hac_de
-from .pinocchio_dynamics import SIM_DAMPING, make_pinocchio_pair
 from .runtime import ArmLoop, PositionServo
+from .sim import MuJoCoDynamics
 
 SCENE = MJCF.with_name("rs_grasp_scene.xml")
 STATE = mj.mjtState.mjSTATE_INTEGRATION
+
+
+class _MuJoCoNominalDynamics:
+    """Fallback 6-DOF nominal dynamics using MuJoCo when Pinocchio is unavailable."""
+
+    def __init__(self, payload_kg: float = 0.0):
+        model = make_model(payload=payload_kg)
+        self._dyn = MuJoCoDynamics(model)
+        self.bounds = model.jnt_range.copy()
+        self.damping = model.dof_damping.copy()
+
+    def terms(self, q, dq, desired_dq):
+        mass, bias = self._dyn.terms(q, dq, desired_dq)
+        return mass.copy(), bias.copy()
 
 
 class GraspSimulation:
@@ -57,7 +71,13 @@ class GraspSimulation:
 
     def _ensure_nominal(self) -> None:
         if self._hac_nominal is None:
-            nominal, unit = make_pinocchio_pair(damping=SIM_DAMPING)
+            try:
+                from .pinocchio_dynamics import SIM_DAMPING, make_pinocchio_pair
+            except ImportError:
+                nominal = _MuJoCoNominalDynamics(payload_kg=0.0)
+                unit = _MuJoCoNominalDynamics(payload_kg=1.0)
+            else:
+                nominal, unit = make_pinocchio_pair(damping=SIM_DAMPING)
             self._hac_nominal = nominal
             self._hac_unit = unit
 

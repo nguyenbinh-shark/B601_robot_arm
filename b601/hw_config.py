@@ -10,6 +10,13 @@ import numpy as np
 from .model import JOINTS, RATED, ROOT
 
 DEFAULT_CONFIG_PATH = ROOT / "configs" / "b601_rs_bringup.json"
+NOMINAL_TORQUE_NM = (11.0, 11.0, 11.0, 5.0, 5.0, 5.0)
+PEAK_TORQUE_NM = (36.0, 36.0, 36.0, 14.0, 14.0, 14.0)
+GRIPPER_NOMINAL_TORQUE_NM = 5.0
+GRIPPER_PEAK_TORQUE_NM = 14.0
+ALL_NOMINAL_TORQUE_NM = (*NOMINAL_TORQUE_NM, GRIPPER_NOMINAL_TORQUE_NM)
+ALL_PEAK_TORQUE_NM = (*PEAK_TORQUE_NM, GRIPPER_PEAK_TORQUE_NM)
+
 URDF_LIMITS = np.array([
     [-2.8, 2.8],
     [0.0, 3.14],
@@ -18,6 +25,22 @@ URDF_LIMITS = np.array([
     [-1.57, 1.57],
     [-3.14, 3.14],
 ], dtype=np.float64)
+
+
+class TorqueBudget(StrEnum):
+    NOMINAL = "nominal"
+    PEAK = "peak"
+
+
+def budget_torque_limits(budget: TorqueBudget) -> tuple[float, ...]:
+    """Return J1-J6 hardware torque caps (N·m) for nominal (11/5) or peak (36/14)."""
+    return PEAK_TORQUE_NM if budget == TorqueBudget.PEAK else NOMINAL_TORQUE_NM
+
+
+def budget_gripper_cap(budget: TorqueBudget, configured_max_nm: float) -> float:
+    """Return J7 gripper torque cap (N·m) bounded by nominal (5) or peak (14) and config."""
+    cap = GRIPPER_PEAK_TORQUE_NM if budget == TorqueBudget.PEAK else GRIPPER_NOMINAL_TORQUE_NM
+    return float(min(max(configured_max_nm, 0.0), cap))
 
 
 class BringupProfile(StrEnum):
@@ -185,6 +208,11 @@ def validate_hw_config(config: HardwareConfig) -> None:
     ):
         if len(seq) != 6 or any((not np.isfinite(v)) or v < 0.0 for v in seq):
             raise ValueError("safety vector limits must be 6 non-negative finite floats")
+    for idx in range(6):
+        if s.torque_limit_nm[idx] > PEAK_TORQUE_NM[idx] + 1e-9:
+            raise ValueError(f"torque_limit_nm[{idx}] exceeds hardware peak {PEAK_TORQUE_NM[idx]} N·m")
+        if s.damped_hold_torque_limit_nm[idx] > PEAK_TORQUE_NM[idx] + 1e-9:
+            raise ValueError(f"damped_hold_torque_limit_nm[{idx}] exceeds hardware peak {PEAK_TORQUE_NM[idx]} N·m")
     if s.max_temp_c <= 20.0 or not (0.0 < s.min_bus_voltage_v < s.max_bus_voltage_v):
         raise ValueError("invalid thermal or voltage limits")
     if s.state_timeout_s <= 0.0 or s.command_watchdog_s <= 0.0:
@@ -194,7 +222,8 @@ def validate_hw_config(config: HardwareConfig) -> None:
         raise ValueError("gripper.can_id must match gripper_can_id in 1..127")
     if g.sign not in (-1, 1):
         raise ValueError(f"gripper sign must be +1 or -1, got {g.sign}")
-    if not np.isfinite(g.zero_offset_rad) or g.pitch_radius_m <= 0.0 or g.max_opening_per_finger_m <= 0.0 or g.max_torque_nm < 0.0:
+    if (not np.isfinite(g.zero_offset_rad) or g.pitch_radius_m <= 0.0 or g.max_opening_per_finger_m <= 0.0
+            or g.max_torque_nm < 0.0 or g.max_torque_nm > GRIPPER_PEAK_TORQUE_NM + 1e-9):
         raise ValueError("invalid gripper parameters")
 
 

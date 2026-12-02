@@ -9,8 +9,18 @@ import numpy as np
 
 from .adaptive import knots, validate_bank
 from .hac import POSITION_DOMAIN, TORQUE_DOMAIN, VELOCITY_DOMAIN
-from .hac_refine import joint_knots
 from .model import ROOT
+
+_ALPHA_RANGE = (0.15, 0.75)
+
+
+def _joint_knots(alpha):
+    alpha_arr = np.asarray(alpha, dtype=np.float64)
+    if alpha_arr.shape != (6,) or not np.all((alpha_arr >= _ALPHA_RANGE[0]) & (alpha_arr <= _ALPHA_RANGE[1])):
+        raise ValueError("expected six bounded hedge weights")
+    very = alpha_arr * (2.0 - alpha_arr)
+    ones = np.ones(6, dtype=np.float64)
+    return np.column_stack((-ones, -very, -alpha_arr, np.zeros(6), alpha_arr, very, ones))
 
 DEFAULT_LIBRARY = ROOT / "artifacts" / "libb601_hac_rt.so"
 LOCKED_DE_PATH = ROOT / "artifacts" / "hac_optimize" / "locked.json"
@@ -186,8 +196,8 @@ class NativeRefinedHac:
         self.rules = bank[0]
         if len({table.tobytes() for table in self.rules}) != 6:
             raise ValueError("expected six distinct joint surfaces")
-        self.e = np.ascontiguousarray(joint_knots(parameters["alpha_e"]), dtype=np.float64)
-        self.de = np.ascontiguousarray(joint_knots(parameters["alpha_de"]), dtype=np.float64)
+        self.e = np.ascontiguousarray(_joint_knots(parameters["alpha_e"]), dtype=np.float64)
+        self.de = np.ascontiguousarray(_joint_knots(parameters["alpha_de"]), dtype=np.float64)
         self.surface = np.ascontiguousarray(knots(alpha_out, 7)[self.rules + 3], dtype=np.float64)
         self._pos_dom = np.ascontiguousarray(POSITION_DOMAIN, dtype=np.float64)
         self._vel_dom = np.ascontiguousarray(VELOCITY_DOMAIN, dtype=np.float64)

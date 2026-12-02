@@ -1,0 +1,54 @@
+{
+  "total_frames": 0,
+  "error_frames": 0,
+  "duration_s": 0.0,
+  "frames_per_s": 0.0,
+  "estimated_bus_load_pct": [
+    0.0,
+    0.0
+  ],
+  "theoretical_6_motor_budget_pct": [
+    39.300000000000004,
+    48.0
+  ],
+  "seen_ids": [],
+  "comm_types": {},
+  "missing_joints": [
+    "joint1",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6"
+  ],
+  "faulty_joints": [],
+  "overtemp_joints": [],
+  "decode_errors": [],
+  "joints": {
+    "joint1": {
+      "can_id": 1,
+      "count": 0
+    },
+    "joint2": {
+      "can_id": 2,
+      "count": 0
+    },
+    "joint3": {
+      "can_id": 3,
+      "count": 0
+    },
+    "joint4": {
+      "can_id": 4,
+      "count": 0
+    },
+    "joint5": {
+      "can_id": 5,
+      "count": 0
+    },
+    "joint6": {
+      "can_id": 6,
+      "count": 0
+    }
+  },
+  "passed": false
+}

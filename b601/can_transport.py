@@ -9,6 +9,8 @@ import struct
 import time
 from typing import Iterable
 
+from .robstride_can import encode_param_read
+
 CAN_EFF_FLAG = 0x80000000
 CAN_RTR_FLAG = 0x40000000
 CAN_ERR_FLAG = 0x20000000
@@ -116,7 +118,7 @@ class SocketCanBus:
             else:
                 raw = self._sock.recv(CAN_FRAME_SIZE)
                 ts = time.monotonic()
-        except TimeoutError:
+        except (BlockingIOError, TimeoutError):
             return None
         finally:
             if timeout is not None:
@@ -126,6 +128,12 @@ class SocketCanBus:
     def send(self, frame: CanFrame) -> None:
         if self.read_only:
             raise PermissionError("CAN bus is opened in read-only mode; transmission blocked")
+        self._sock.send(frame.to_raw_bytes())
+
+    def request_position(self, motor_id: int, host_id: int) -> None:
+        """Query the mechanical encoder without granting access to general CAN TX."""
+        arb_id, data = encode_param_read(motor_id, 0x7019, host_id)
+        frame = CanFrame(time.monotonic(), arb_id, data)
         self._sock.send(frame.to_raw_bytes())
 
     def close(self) -> None:

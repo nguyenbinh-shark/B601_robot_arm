@@ -6,7 +6,6 @@ from pathlib import Path
 
 import mujoco as mj
 import numpy as np
-from scipy.interpolate import CubicHermiteSpline
 import rclpy
 from control_msgs.action import FollowJointTrajectory, GripperCommand
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
@@ -16,6 +15,7 @@ from sensor_msgs.msg import JointState
 from std_msgs.msg import Header
 
 from .grasp_sim import GraspSimulation
+from .hermite import CubicHermiteSpline
 from .interface import CONTROL_PERIOD, VELOCITY
 from .model import JOINTS
 from .ros_cameras import SceneCameras
@@ -27,10 +27,11 @@ from .telemetry import SAMPLE_STEPS
 class SimulationNode(Node):
     def __init__(self):
         super().__init__("b601_mujoco", namespace="rebotarm")
-        ctrl_mode = os.environ.get("B601_ROS_CONTROLLER", "position")
+        ctrl_mode = os.environ.get("B601_ROS_CONTROLLER", "hac_de")
         if ctrl_mode not in ("position", "hac_de"):
-            ctrl_mode = "position"
+            ctrl_mode = "hac_de"
         self.sim = GraspSimulation(controller_mode=ctrl_mode)
+        self.get_logger().info(f"B601-RS MoveIt controller: {self.sim.controller_mode}")
         low, high = self.sim.limits[:6].T
         # Keep manual setpoints just inside the bounds used by MoveIt.
         self.manual_low, self.manual_high = low + .002, high - .002
@@ -51,6 +52,8 @@ class SimulationNode(Node):
         self.gripper_busy = False
         self.arm = None
         self.gripper = None
+        self._arm_peak_err = 0.0
+        self._arm_peak_tau = 0.0
         self.ticks = 0
         self.publisher = self.create_publisher(JointState, "joint_states", 10)
         self.scene_markers = SceneMarkers(self, self.sim) if self.link is not None else None
@@ -170,6 +173,8 @@ class SimulationNode(Node):
             slopes[-1] = 0.0
             spline = CubicHermiteSpline(times, points, slopes)
         self.arm = goal, future, self.sim.data.time, times, points, speeds, spline
+        self._arm_peak_err = 0.0
+        self._arm_peak_tau = 0.0
         self.running = True
         return await future
 
@@ -209,6 +214,10 @@ class SimulationNode(Node):
         if self.running:
             vel, acc = self.arm_velocity()
             self.sim.step(vel, acc)
+            if self.arm is not None:
+                q_cur = self.sim.data.qpos[self.sim.positions[:6]]
+                self._arm_peak_err = max(self._arm_peak_err, float(np.max(np.abs(self.sim.reference - q_cur))))
+                self._arm_peak_tau = max(self._arm_peak_tau, float(np.max(np.abs(self.sim.torque))))
             self.sample_phase = (self.sample_phase + 1) % SAMPLE_STEPS
             sample = self.sample_phase == 0
         if self.arm is not None:
@@ -240,6 +249,10 @@ class SimulationNode(Node):
             self.sim.target[:6] = self.sim.reference = np.clip(q, *self.sim.limits[:6].T)
             goal.canceled()
         elif elapsed >= times[-1] and error <= .02:
+            self.get_logger().info(
+                f"MoveIt [{self.sim.controller_mode}] done: final_err={error:.4f} rad, "
+                f"peak_track_err={self._arm_peak_err:.4f} rad, peak_tau={self._arm_peak_tau:.2f} Nm"
+            )
             goal.succeed()
         elif elapsed > times[-1] + 1.:
             result.error_code = result.GOAL_TOLERANCE_VIOLATED
@@ -249,6 +262,8 @@ class SimulationNode(Node):
             return
         self.arm = None
         self.arm_busy = False
+        self._arm_peak_err = 0.0
+        self._arm_peak_tau = 0.0
         future.set_result(result)
 
     def finish_gripper(self):

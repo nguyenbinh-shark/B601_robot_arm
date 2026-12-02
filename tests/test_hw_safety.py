@@ -125,3 +125,40 @@ def test_check_iface_and_rt_benchmark_smoke():
     rt = run_rt_benchmark(ticks=200)
     assert rt["ticks"] == 200
     assert rt["within_4ms_p99"] is True
+
+
+def test_hardware_torque_limits_nominal_and_peak_validation():
+    from b601.hw_config import (
+        ALL_NOMINAL_TORQUE_NM,
+        ALL_PEAK_TORQUE_NM,
+        GRIPPER_NOMINAL_TORQUE_NM,
+        GRIPPER_PEAK_TORQUE_NM,
+        NOMINAL_TORQUE_NM,
+        PEAK_TORQUE_NM,
+        TorqueBudget,
+        budget_gripper_cap,
+        budget_torque_limits,
+        validate_hw_config,
+    )
+
+    assert NOMINAL_TORQUE_NM == (11.0, 11.0, 11.0, 5.0, 5.0, 5.0)
+    assert PEAK_TORQUE_NM == (36.0, 36.0, 36.0, 14.0, 14.0, 14.0)
+    assert GRIPPER_NOMINAL_TORQUE_NM == 5.0
+    assert GRIPPER_PEAK_TORQUE_NM == 14.0
+    assert ALL_NOMINAL_TORQUE_NM == (11.0, 11.0, 11.0, 5.0, 5.0, 5.0, 5.0)
+    assert ALL_PEAK_TORQUE_NM == (36.0, 36.0, 36.0, 14.0, 14.0, 14.0, 14.0)
+    assert budget_torque_limits(TorqueBudget.NOMINAL) == NOMINAL_TORQUE_NM
+    assert budget_torque_limits(TorqueBudget.PEAK) == PEAK_TORQUE_NM
+    assert budget_gripper_cap(TorqueBudget.NOMINAL, 14.0) == 5.0
+    assert budget_gripper_cap(TorqueBudget.PEAK, 14.0) == 14.0
+
+    cfg = default_b601_rs_config()
+    bad_j1 = replace(cfg, safety=replace(cfg.safety, torque_limit_nm=(37.0, 11.0, 11.0, 5.0, 5.0, 5.0)))
+    with pytest.raises(ValueError, match="peak"):
+        validate_hw_config(bad_j1)
+    bad_j4 = replace(cfg, safety=replace(cfg.safety, damped_hold_torque_limit_nm=(11.0, 11.0, 11.0, 15.0, 5.0, 5.0)))
+    with pytest.raises(ValueError, match="peak"):
+        validate_hw_config(bad_j4)
+    bad_g = replace(cfg, gripper=replace(cfg.gripper, max_torque_nm=15.0))
+    with pytest.raises(ValueError, match="gripper"):
+        validate_hw_config(bad_g)

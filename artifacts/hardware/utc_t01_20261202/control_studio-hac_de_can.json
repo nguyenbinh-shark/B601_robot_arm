@@ -1,0 +1,36 @@
+{
+  "pid": 66136,
+  "process_alive": true,
+  "requests": {
+    "1": 22,
+    "2": 22,
+    "3": 22,
+    "4": 22,
+    "5": 22,
+    "6": 22,
+    "7": 22
+  },
+  "responses": {
+    "1": 22,
+    "2": 22,
+    "3": 22,
+    "4": 22,
+    "5": 22,
+    "6": 22,
+    "7": 22
+  },
+  "other_frames": {},
+  "ui": {
+    "controller": "hac_de",
+    "choices": [
+      "Servo vị trí (CSP)",
+      "HAC DE (mô-men)"
+    ],
+    "online_encoders": 7,
+    "available": false,
+    "buttons": [
+      "disabled",
+      "disabled"
+    ]
+  }
+}

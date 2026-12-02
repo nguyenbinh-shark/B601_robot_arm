@@ -1,0 +1,16 @@
+{
+  "profile": "Nhích khớp thật",
+  "controller": "HAC DE C++17",
+  "axis": "J6",
+  "encoder": "Encoder J6 · +0.0777 rad (+4.45°)",
+  "can_status": "can0 · 7/7 encoder · Dấu/zero theo cấu hình",
+  "motion_gate": "J6 chưa xác minh dấu và zero",
+  "motion_disabled": true,
+  "calibration_joint": "joint6",
+  "calibration_save_visible": true,
+  "workflow_round_trip": true,
+  "controller_round_trip": true,
+  "observed_can_types": {
+    "17": 253
+  }
+}

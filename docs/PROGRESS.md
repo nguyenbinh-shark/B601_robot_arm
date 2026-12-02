@@ -338,3 +338,112 @@ Trang chính có ảnh mô phỏng, lệnh demo và liên kết trực tiếp t�
 
 - Macro V11 do Codex viết dở chưa từng chạy. Đã chạy bằng FreeCADCmd (flatpak) và sửa ba lỗi kiểm: dung sai diện tích mặt tựa 1,5 → 8 mm² (lệch thực 3,95 mm² do lối dây xuyên mặt ghép), và bốn lỗ rỗng kín Ø2,75 trong hộp trên làm STL có 5 thành phần (đã loại).
 - Kết quả: lối dây sau vai còn 1,616 mm vách, diện tích hở ngoài ý muốn 115,12 → 0 mm², đế VIVE bắt 2 vít M3×14 ngang + vít 1/4″–20, STL 01/03/06 đều kín 1 thành phần, STEP 94 khối. Tệp ở `~/Downloads/B601_Data_Gripper/Hai_Nut_Bouton_V11/` (Kiem_Tra_V11.json). Chưa in thử, chưa đo độ khít/độ cứng.
+
+## Nhận diện USB-CAN UTC-T01 trên Ubuntu · 2026-12-02
+
+- Ubuntu tạo `can0` qua driver `peak_usb` cho bộ USB-CAN người dùng báo là UTC-T01. Thiết bị khai báo `XCAN-USB` với USB ID `0c72:000c`. Giao diện ở trạng thái `DOWN/STOPPED`. [Kết quả kiểm tra tại máy](EXPERIMENTS.md#nhận-diện-usb-can-utc-t01--2026-12-02)
+- Bước tiếp theo cần quyền quản trị Ubuntu để bật `can0` ở chế độ `listen-only`, 1 Mbit/s, rồi thu khung thụ động. Kết nối bus tới các motor chưa được xác minh.
+- Sau khi người dùng bật `can0`, xác nhận `UP`, `LISTEN-ONLY` ở 1 Mbit/s. Thu thụ động 15 giây được 0 khung và chưa thấy ID motor nào. Bộ đếm RX dropped tăng 25 → 26 giữa hai lần đọc trước và sau phép thu, RX/TX packet vẫn bằng 0. Chưa xác định nguyên nhân hoặc tải bus. [Kết quả và log](EXPERIMENTS.md#thu-can-thụ-động-qua-utc-t01--2026-12-02)
+
+## Chuẩn bị thử riêng kẹp J7 · 2026-12-02
+
+- Người dùng xác nhận đã cấp nguồn và yêu cầu thử riêng kẹp. Seeed xác định J7 là RS00, CAN ID 7. `HardwareSession` phát ENABLE đến J1–J6 khi mở profile điều khiển. Cấu hình J7 vẫn chưa xác minh dấu, zero và hành trình thật. Bước tiếp theo là đọc định danh riêng ID 7 sau khi chuyển SocketCAN khỏi `LISTEN-ONLY`. [Kiểm tra điều kiện](EXPERIMENTS.md#kiểm-tra-điều-kiện-thử-riêng-j7--2026-12-02)
+- Khi `can0` chuyển sang chế độ phát/nhận, J7 phản hồi GET_ID và 5 lượt đọc tham số. Đọc được 48,18 V, 0,000460 rad, `run_mode=0` (MIT), `canTimeout=0` (watchdog CAN của motor tắt theo tài liệu). Chưa cấp lực hoặc ghi tham số. Cần xác nhận khoảng hở cơ khí và phương án dừng tại chỗ trước phép thử chuyển động. [Đọc J7](../artifacts/hardware/utc_t01_20261202/j7_readback.json)
+- Sau xác nhận điều kiện tại chỗ, thử mở riêng J7 từ mốc đóng với bước đặt 0,09 rad. Góc motor sau khi dừng tăng 0,03988 rad (2,29°). Thử dừng ở mẫu phản hồi tốc độ 0,613 rad/s, vượt ngưỡng 0,45 rad/s. J7 xác nhận STOP ở `RESET`, đọc lại giới hạn mô-men và watchdog gốc. Tất cả khung phát nhắm ID 7. [Kết quả thử](EXPERIMENTS.md#thử-mở-nhẹ-kẹp-j7--2026-12-02)
+- Sau khi người dùng báo bước đầu khó quan sát, thử lại riêng J7 ở chế độ CSP với điểm đặt +0,32 rad. Encoder sau STOP tăng 0,31861 rad (18,25°), đỉnh tốc độ báo 0,201 rad/s. J7 xác nhận RUN và RESET, đọc lại chế độ và các giới hạn gốc. Chưa đo khe má kẹp. [Kết quả thử CSP](EXPERIMENTS.md#thử-mở-j7-với-hành-trình-dễ-quan-sát--2026-12-02)
+
+## Control Studio đọc encoder robot thật · 2026-12-02
+
+- Khôi phục tab Kịch bản Thực tế bị thiếu để mở GUI. Chạy `b601.desktop --monitor-real` trên Ubuntu, mô hình MuJoCo hiển thị số đo từ cả 7 encoder trên `can0` qua UTC-T01. Chế độ này khóa điều khiển motor. Dấu/zero chưa hiệu chuẩn trên robot thật. [Ảnh cửa sổ](../artifacts/hardware/utc_t01_20261202/control_studio-monitor.png), [đối chiếu CAN](../artifacts/hardware/utc_t01_20261202/control_studio-monitor_can.json), [hướng dẫn](guides/control-studio.md)
+
+## Chuẩn bị điều khiển J1–J6 từ Control Studio · 2026-12-02
+
+- Mở lại Control Studio và xác nhận người dùng muốn điều khiển tay máy thật, đã bắt cứng đế, có giá đỡ và E-stop. Đọc J1–J6 thành công 36/36 yêu cầu. Watchdog firmware đều tắt, dấu/zero chưa xác minh. Giữ chế độ quan sát trong khi lấy mốc hiệu chuẩn. Profile thử một trục hiện chưa có cơ chế chọn ID riêng và cần sửa trước khi thử từng trục. [Số liệu đọc](../artifacts/hardware/utc_t01_20261202/arm_j1_j6_readiness.json)
+
+## Chế độ Nhích khớp thật trong Control Studio · 2026-12-02
+
+- Mở GUI với `b601.desktop --real-jog`. Thẻ **Nhích khớp thật** chọn J1–J6, bước đặt ±1°, Dừng/Esc. Chỉ drive được chọn nhận lệnh. Giữ bước bị khóa khi chưa xác minh dấu/zero, thiếu encoder mới hoặc drive đang trong trạng thái khóa sau lỗi. [Hướng dẫn](guides/control-studio.md#nhích-từng-khớp-thật), [ảnh GUI](../artifacts/hardware/utc_t01_20261202/control_studio-real_jog.png)
+- Kiểm thử tập trung 21/21 đạt. GUI đang chạy thật ở trạng thái khóa phù hợp với cấu hình, nhận 7/7 encoder. Chưa chạy bước có cấp lực cho J1–J6. [Kiểm chứng](EXPERIMENTS.md#kiểm-thử-chế-độ-nhích-khớp-thật--2026-12-02)
+
+## HAC DE trong chế độ Nhích khớp thật · 2026-12-02
+
+- Thẻ **Nhích khớp thật** có **Servo vị trí (CSP)** và **HAC DE (mô-men)**. HAC DE dùng lõi C++17 và mô hình danh nghĩa Pinocchio cho bước ±1°, chỉ phát mô-men đến drive đã chọn. Dấu/zero và góc mới của cả sáu khớp là đầu vào của mô hình. Servo CSP vẫn kiểm khớp đang thử.
+- Đã mở GUI với HAC DE được chọn. 22 kiểm thử tập trung đạt. Ubuntu nhận 7/7 encoder, phần điều khiển vẫn khóa do chưa xác minh dấu/zero. Chưa cấp lực J1–J6 bằng HAC DE trên máy thật. [Ảnh GUI](../artifacts/hardware/utc_t01_20261202/control_studio-hac_de.png), [log CAN](../artifacts/hardware/utc_t01_20261202/control_studio-hac_de_can.json)
+
+- Đã thêm lối tắt **B601-RS Control Studio** trên Desktop Ubuntu. Lối tắt mở thẻ **Nhích khớp thật** và dùng khóa phiên để tránh mở trùng từ cùng biểu tượng.
+- Khi người dùng báo GUI chỉ đọc, xác nhận lối tắt mở đúng `--real-jog` và các trục vẫn chưa xác minh dấu/zero. Bắt đầu đối chiếu J1 bằng 12 mẫu encoder, trung vị +0,370°. Chờ đối chiếu vị trí cơ khí tại chỗ. [Số liệu J1](../artifacts/hardware/utc_t01_20261202/j1_calibration_baseline.json)
+
+## Kiểm tra thanh điều khiển robot thật · 2026-12-02
+
+Đã sửa ô **Robot thật** và ô **Điều khiển** trên thanh công cụ. Lối tắt Desktop mở bản đã sửa. Đã thử chuyển qua lại Quan sát/Nhích, Servo/HAC và mở cấu hình J6 ngay trong cửa sổ trên Ubuntu. CAN nhận 7/7 encoder. Bước ±1° còn khóa theo hiệu chuẩn thực tế. [Kết quả trên cửa sổ đang chạy](../artifacts/hardware/utc_t01_20261202/control_studio_toolbar.json)
+
+## Giữ vị trí liên tục & thanh trượt toàn dải trong Control Studio · 2026-12-02
+
+- **Nguyên nhân đã xác định:** (1) `AxisJog.run()` trước đây ngắt lực (`STOP` → `MotorMode.RESET`) ngay sau mỗi bước, làm tay máy mất mômen giữ; (2) kéo thanh trượt bị kẹp cứng `MAX_STEP_DEG = 15°` mỗi lượt và bật lại `.configure()` mỗi 25 ms làm đứt kéo; (3) giới hạn `3,0 N·m` ở J1–J3 và `1,5 N·m` ở J4–J6 nhỏ hơn mômen trọng lực tĩnh khi tay vươn (`~7,3 N·m` tại J3 theo Pinocchio), khiến lượt kéo thứ 2–3 bị chặn.
+- **Triển khai:** bổ sung [AxisHoldController](../b601/axis_jog.py) (`GRAVITY_HOLD` 11/11/11/5/5/5 N·m, ramp vận tốc `0,25 rad/s` theo CSP 50 Hz hoặc HAC DE 250 Hz, giữ liên tục sau khi tới đích), nối vào [HardwareSession](../b601/app_session.py) với truy vấn encoder thụ động cho các khớp chưa bật và ghi mẫu đồ thị 50 Hz, cùng nút `Dừng giữ`, `Thả khớp`, `Thả tất cả (STOP)` và kéo thanh trượt toàn dải trong [desktop.py](../b601/desktop.py) & [desktop_panels.py](../b601/desktop_panels.py).
+- **Kiểm chứng (giả lập bus CAN / GUI ngoại tuyến, chưa chạy trên tay máy thật):** bộ kiểm thử [test_axis_jog.py](../tests/test_axis_jog.py), [test_control_studio.py](../tests/test_control_studio.py), `test_sim_link.py`, `test_hw_safety.py`, `test_robstride_can.py` đạt **34/34 ca**. Việc thử trực tiếp trên robot thật cần người vận hành xác nhận giá đỡ và E-stop tại chỗ.
+
+## Chuyển bộ điều khiển MoveIt 2 sang HAC DE & kiểm chứng trong Docker · 2026-12-02
+
+- **Đổi mặc định MoveIt sang HAC DE:** đặt mặc định `B601_ROS_CONTROLLER="hac_de"` trong [ros_sim.py](../b601/ros_sim.py) và hàm `ros_command()` / `Desktop.open_ros()` của [desktop.py](../b601/desktop.py) (mount thêm `artifacts/` vào `/work/artifacts:ro` để nạp `libb601_hac_rt.so` và `hac_optimize/locked.json`).
+- **Tách phụ thuộc `scipy` / `pinocchio` cho container `b601-ros-sim:jazzy`:** thêm nội suy Hermite thuần NumPy tại [hermite.py](../b601/hermite.py), inlined `_joint_knots` trong [native_rt.py](../b601/native_rt.py) và thêm fallback `_MuJoCoNominalDynamics` trong [grasp_sim.py](../b601/grasp_sim.py) khi container ROS 2 không cài sẵn Pinocchio.
+- **Nghiệm thu E2E MoveIt 2 + HAC DE trong Docker:** chạy `ros2/start_sim.sh false` + `ros2/smoke.py` trong `b601-ros-sim:jazzy`. Kết quả đạt `MoveItErrorCodes.SUCCESS`, `final_err = 0.0000 rad`, `peak_track_err = 0.0006 rad`, `peak_tau = 6.99 N·m`, kẹp đạt `0.0241 m` (đích `0.025 m`). Xem [ros-hac-e2e.log](../artifacts/desktop/ros-hac-e2e.log).
+
+## Cầu nối MoveIt 2 -> CAN robot thật (`ros_real`) · 2026-12-02
+
+- **Thực thi quỹ đạo CAN cho tay máy thật:** thêm [real_trajectory.py](../b601/real_trajectory.py) (`RealTrajectoryExecutor` bọc `AxisHoldController`: kiểm tra 6 khớp đã xác minh, giới hạn `0,6 rad/s`, sai số bám `0,15 rad`, tự giữ 6 khớp sau khi chạy và `STOP`/khôi phục tham số khi kết thúc), node ROS 2 [ros_real.py](../b601/ros_real.py) (`CONTROL_PERIOD = 4 ms` cho HAC DE hoặc `20 ms` cho CSP, khóa an toàn `B601_REAL_CONFIRM=1`), và script [start_real.sh](../ros2/start_real.sh).
+- **Tương thích Docker `b601-ros-sim:jazzy`:** chuyển `pinocchio` và `scipy` trong [axis_jog.py](../b601/axis_jog.py) sang nạp lười với fallback `MuJoCoDynamics` không ma sát khi chạy HAC DE trong container không có Pinocchio.
+- **Kiểm chứng (giả lập CAN `FakeMultiBus` & nạp Docker ngoại tuyến, chưa cấp lực robot thật):** [test_real_trajectory.py](../tests/test_real_trajectory.py), [test_axis_jog.py](../tests/test_axis_jog.py), [test_sim_link.py](../tests/test_sim_link.py), [test_control_studio.py](../tests/test_control_studio.py) đạt **30/30 ca**; kiểm tra nạp `b601.ros_real` và khởi tạo vòng lặp HAC DE thành công trong `b601-ros-sim:jazzy`. Việc chạy trên tay máy thật cần `B601_REAL_CONFIRM=1`, giá đỡ và nút E-stop tại chỗ.
+
+## Đại tu quy trình điều khiển & trạng thái động cơ Enable/Disable trên Control Studio · 2026-12-02
+
+- **Khắc phục lỗi nền & hợp nhất luồng:**
+  - Gỡ bỏ sự phân nhánh giữa mở app mặc định và `--real-jog` (khi chọn `Robot thật (SocketCAN)` luôn poll encoder `0x7019` và cho phép điều khiển an toàn; giữ `--monitor-real` là chế độ chỉ đọc cứng).
+  - Sửa lỗi `_AxisCanChannel._exchange_for()` nuốt khung CAN của các khớp thụ động thông qua callback `on_unmatched` và poll xoay vòng toàn bộ slot chưa Enable mỗi 15 ms.
+  - Sửa `AxisHoldController.enable_axis()` chế độ `HAC DE` khởi tạo `previous_torque` theo trọng lực tĩnh `bias[axis]` thay vì `0,0 N·m`, đồng thời thêm `HOLD_REST_MARGIN_RAD` vào `_build_hold_hac_loop()`.
+  - Hỗ trợ `Enable` / `Disable` và điều khiển CSP cho **Kẹp J7 (ID 7)** trong [axis_jog.py](../b601/axis_jog.py) & [app_session.py](../b601/app_session.py), kèm `clear_lockout_and_reconnect()` và chặn `reload_hw_config()` khi đang có động cơ bật.
+- **Giao diện trạng thái động cơ tường minh ([desktop_panels.py](../b601/desktop_panels.py), [desktop.py](../b601/desktop.py)):**
+  - Gộp hai tab điều khiển khớp trùng lặp thành một thẻ **Động cơ & Khớp**, ẩn dropdown `An toàn HW` ở chế độ robot thật và giữ một bộ chọn `Bộ điều khiển` duy nhất (khóa đổi khi `J1–J6` đang `ENABLED`).
+  - Bổ sung trạng thái tường minh **`DISABLED` / `ENABLED`** cho từng khớp `J1–J6`, `Kẹp J7`, **`Enable tất cả (J1–J6)`**, **`Disable tất cả (STOP)`**, **`Dừng chuyển động (Esc)`**, **`Xóa khóa / Kết nối lại`**, xác nhận an toàn 1 lần khi `Enable` và cảnh báo đóng cửa sổ khi còn động cơ `ENABLED`. Thanh trượt và nút `±` chỉ mở sau khi `Enable` tường minh.
+- **Kiểm chứng (giả lập bus CAN / GUI Tk ngoại tuyến, chưa cấp lực trên robot thật):** [test_axis_jog.py](../tests/test_axis_jog.py), [test_control_studio.py](../tests/test_control_studio.py), [test_real_trajectory.py](../tests/test_real_trajectory.py), [test_virtual_can_plant.py](../tests/test_virtual_can_plant.py), [test_hw_safety.py](../tests/test_hw_safety.py), [test_robstride_can.py](../tests/test_robstride_can.py), [test_sim_link.py](../tests/test_sim_link.py) đạt **48/48 ca**. Việc vận hành trên tay máy thật vẫn yêu cầu người vận hành xác nhận giá đỡ và E-stop tại chỗ.
+
+## Chuẩn hóa giới hạn mô-men xoắn phần cứng (Peak 36/14 N·m & Nominal 11/5 N·m) · 2026-12-02
+
+- **Thông số & kiểm tra biên ([hw_config.py](../b601/hw_config.py)):** khai báo chuẩn `NOMINAL_TORQUE_NM = (11, 11, 11, 5, 5, 5)`, `PEAK_TORQUE_NM = (36, 36, 36, 14, 14, 14)`, `GRIPPER_NOMINAL_TORQUE_NM = 5,0`, `GRIPPER_PEAK_TORQUE_NM = 14,0`, enum `TorqueBudget` (`NOMINAL` / `PEAK`) và kiểm tra trần phần cứng trong `validate_hw_config()`. Giữ nguyên các tệp mô phỏng đã khóa trong `FROZEN_FILES`.
+- **Điều khiển & giao diện ([axis_jog.py](../b601/axis_jog.py), [app_session.py](../b601/app_session.py), [desktop_panels.py](../b601/desktop_panels.py), [desktop.py](../b601/desktop.py)):**
+  - `AxisHoldController` và `HardwareSession` hỗ trợ chuyển `TorqueBudget` khi động cơ đang `DISABLED`, áp dụng trần `11/5 N·m` hoặc `36/14 N·m` cho `J1–J6` và `min(max_torque_nm, 5/14 N·m)` cho `Kẹp J7`.
+  - Tách riêng mô-men motor `J7` (N·m) trên `JointHealth` khỏi lực kẹp (N) trên đồ thị. Bảng chẩn đoán thêm cột `Nom / Peak` (`11 / 36` cho `J1–J3`, `5 / 14` cho `J4–J7`), cảnh báo màu khi vượt `Nominal` hoặc gần `Peak`, ô chỉnh `Max J7 (N·m)` trong cấu hình, và thanh chọn giới hạn mô-men trong khung `Trạng thái động cơ (CAN)`.
+- **Kiểm chứng (giả lập CAN / Tk GUI ngoại tuyến):** chạy lại toàn bộ 7 bộ kiểm thử (`test_axis_jog.py`, `test_control_studio.py`, `test_real_trajectory.py`, `test_virtual_can_plant.py`, `test_hw_safety.py`, `test_robstride_can.py`, `test_sim_link.py`) đạt **51/51 ca** (`27.93 s`). Chưa cấp lực chạy trên robot thật.
+
+## Sửa giới hạn dòng `0x7018` (`limit_cur`) và trần `0x700B` theo `TorqueBudget` · 2026-12-02
+
+- **Chẩn đoán trực tiếp từ `can0` (chỉ đọc `PARAM_READ`):** đọc 7 drive thật cho thấy `J1–J3` có `0x700B = 36,0 N·m` nhưng **`0x7018 (limit_cur) = 3,6 A`** (~`2,6 N·m`), còn `J4–J7` có `0x700B = 4,0 / 2,0 / 1,0 / 1,0 N·m` và `0x7018 = 2,4 / 1,2 / 0,67 / 0,67 A`.
+- **Khắc phục ([axis_jog.py](../b601/axis_jog.py)):** thêm `CURRENT_LIMIT = 0x7018` và `torque_to_current_limit_a()` (`RS06`: `11 N·m → 14,3 A`, `36 N·m → 50,0 A`; `RS00`: `5 N·m → 4,7 A`, `14 N·m → 15,5 A`), bỏ kẹp theo `old_torque` thấp hơn trên drive trong `AxisHoldController._arm_drive()`, và tự động khôi phục cả `0x700B` lẫn `0x7018` về giá trị gốc khi `Disable`/`STOP`.
+- **Kiểm chứng (giả lập CAN `FakeJoint` & GUI ngoại tuyến, chưa cấp lực trên robot thật):** 7 bộ kiểm thử (`test_axis_jog.py`, `test_control_studio.py`, `test_real_trajectory.py`, `test_virtual_can_plant.py`, `test_hw_safety.py`, `test_robstride_can.py`, `test_sim_link.py`) đạt **52/52 ca** (`29.12 s`).
+
+## Chống rung ramp CSP, debounce tốc độ & hiển thị lỗi tự ngắt khớp · 2026-12-02
+
+- **Làm mượt ramp CSP & lọc xung tốc độ ([axis_jog.py](../b601/axis_jog.py)):** chuyển `_step_csp()` sang chu kỳ `100 Hz` (`HOLD_CSP_INTERVAL_S = 0,010 s`) với hồ sơ vận tốc hình thang giới hạn gia tốc (`HOLD_CSP_RAMP_ACC_RAD_S2 = 1,2 rad/s²`) thay cho bước nhảy tốc độ tức thời ở `50 Hz`; nâng ngưỡng cắt tốc độ lên `1,50 rad/s` kèm bộ lọc `3` mẫu liên tiếp (`HOLD_FAULT_DEBOUNCE_SAMPLES = 3`) cho tốc độ/mô-men (vẫn ngắt ngay khi góc ngoài giới hạn hoặc mất `RUN`).
+- **Lưu và hiển thị nguyên nhân tự ngắt ([app_session.py](../b601/app_session.py), [desktop.py](../b601/desktop.py)):** bổ sung `axis_fault_reasons` trên `SessionTelemetry`, bỏ bộ lọc từ khóa bỏ sót thông báo worker, hiển thị cảnh báo đỏ **`TỰ NGẮT: <lý do>`** ngay dưới dòng khớp bị tắt cho tới khi bấm `Enable` lại, và ghi log sự kiện phần cứng ra `artifacts/hardware/control_studio.log`.
+- **Kiểm chứng (giả lập CAN & GUI Tk ngoại tuyến, chưa cấp lực trên robot thật):** 7 bộ kiểm thử (`test_axis_jog.py`, `test_control_studio.py`, `test_real_trajectory.py`, `test_virtual_can_plant.py`, `test_hw_safety.py`, `test_robstride_can.py`, `test_sim_link.py`) đạt **54/54 ca** (`30.17 s`).
+
+## Ổn định vòng HAC DE trên phần cứng & pipeline CAN TX→RX · 2026-12-02
+
+- **Nguyên nhân rung mạnh / tự ngắt tốc độ khi chạy HAC DE trên `J2/J3` ([axis_jog.py](../b601/axis_jog.py)):**
+  - `_step_hac()` trước đó gọi `_feedback_for()` tuần tự từng trục, khiến 6 trục bị trễ vòng (`9–15 ms` + `1–2` tick), làm sụt dự trữ pha của khâu vi phân phía host (`Kp_J3 ≈ 175 N·m/rad`, `Kp_J4 ≈ 179 N·m/rad` quanh 0, `ζ_hac ≈ 0,20` ở `scale=0,5`) và kích thích dao động tự kích trên `J2/J3/J4` khi `drive_kd = (3, 3, 3, 0.8, 0.6, 0.5)`.
+  - `_step_hac()` vẫn dùng `HOLD_RAMP_ACC_RAD_S2 = 4,0 rad/s²` gây giật `M @ ddq_ref` qua khớp ghép `J2/J3`, chưa lọc thông thấp vận tốc `dq_full` đưa vào HAC DE, và `freeze_all()` cắt ngay `dq_ref_urdf = 0` nên làm `CommandGuard` trong `b601-real-ros` mắc kẹt lỗi `invalid_reference`. Ngoài ra tiến trình `b601.desktop` chạy từ `15:59` vẫn mang ngưỡng cắt tốc độ cũ (`0,775 rad/s` 1 mẫu, chưa có `axis_fault_reasons` và log).
+- **Khắc phục ([axis_jog.py](../b601/axis_jog.py)):**
+  - Chuyển `_step_hac()` sang **gửi–nhận CAN theo lô (batch TX→RX)** để giữ chu kỳ vòng 6 trục sát 250 Hz và forward khung không khớp cho passive encoder listener.
+  - Dùng hồ sơ gia tốc mượt `HOLD_HAC_RAMP_ACC_RAD_S2 = 1,2 rad/s²`, tăng giảm chấn nội bộ không độ trễ tại drive `HOLD_HAC_DRIVE_KD = (5.0, 7.0, 6.0, 1.8, 1.2, 0.8)`, điều chỉnh hệ số sửa host theo khớp `HOLD_HAC_CORR_SCALES = (0.38, 0.38, 0.30, 0.25, 0.35, 0.25)`, thêm bộ lọc thông thấp bậc 1 (`τ = 12 ms`) trên `filtered_dq_urdf` đưa vào HAC DE (giữ nguyên đọc `dq_motor_rad_s` thô để kiểm tra an toàn), nâng slew `HOLD_HAC_TORQUE_RATE_NM_S = (180, 180, 180, 90, 90, 90)`, và cập nhật `freeze_all()` cho HAC DE giảm tốc động học mượt kèm đặt lại `guard` khi fault.
+- **Kiểm chứng (MuJoCo + giả lập CAN ngoại tuyến, chưa cấp lực lại trên robot thật):** [test_axis_jog.py](../tests/test_axis_jog.py) thêm ca kiểm batch 6 trục + `freeze_all()` không `invalid_reference` và ca vòng kín MuJoCo tắt ma sát với chu kỳ `12 ms` (`J2/J3` đỉnh tốc `< 0,60 rad/s`, tail RMS `< 0,04 rad/s`). Tổng 7 bộ kiểm thử (`test_axis_jog.py`, `test_control_studio.py`, `test_real_trajectory.py`, `test_virtual_can_plant.py`, `test_hw_safety.py`, `test_robstride_can.py`, `test_sim_link.py`) đạt **56/56 ca** (`33,84 s`). Chưa kiểm chứng lại trên robot thật; không thay đổi các tệp trong `FROZEN_FILES` hay `configs/b601_rs_bringup.json`.
+
+## Chính sách giữ vị trí an toàn khi lỗi — không tự gửi lệnh `STOP` & sửa tắc CAN · 2026-12-02
+
+- **Chẩn đoán sự cố thực tế tại `16:30:52–53` ([control_studio.log](../artifacts/hardware/control_studio.log) & `ip -s link show can0`):**
+  - `pcan_usb` (`qlen = 10`) rớt gói RX của `J4` khi 6 drive phản hồi đồng thời (`RX dropped: 26`), khiến nhánh `_fault_release_axis()` cũ tự gửi `STOP` nhả `J4` và chặn khôi phục tham số làm đói nhịp `J2`/`J5`.
+  - Ngay sau đó độ võng trọng lực `+5,17 N·m` (`~2,3° > RESUME_POSITION_RAD 0,025 rad`) kích `HAC DE dừng do invalid_reference` bên trong `_step_hac()`, ngắt cả phần phát lệnh giữ lẫn vòng đọc encoder thụ động `0x7019` khiến `can0` mất hoàn toàn lưu lượng `TX/RX`.
+- **Khắc phục ([axis_jog.py](../b601/axis_jog.py), [app_session.py](../b601/app_session.py), [desktop.py](../b601/desktop.py)):**
+  - **Không bao giờ tự gửi `STOP` khi có lỗi:** thay toàn bộ `_fault_release_axis()` bằng `_latch_fault_hold()` (dừng chuyển động và chuyển sang giữ trọng lực + giảm chấn `dq = 0` trong khi giữ nguyên `MotorMode.RUN`); chỉ gửi `STOP` khi người vận hành bấm `Disable` / `Disable tất cả (STOP)` hoặc đóng app. Nếu drive tự rơi về `RESET` (ví dụ ngắt nguồn/E-stop), `_handle_external_reset()` ghi nhận lỗi mà không gửi `STOP` và hoãn khôi phục tham số cho tới khi không còn trục nào đang giữ.
+  - **Chống tắc & rớt gói CAN:** giãn nhịp phát lô `HOLD_HAC_TX_GAP_S = 150 µs` trên SocketCAN thật, pre-drain RX trước mỗi chu kỳ, dung thứ tới `4` nhịp rớt phản hồi (`HOLD_CAN_MISS_WARN_SAMPLES = 5`) mà vẫn phát lệnh giữ liên tục, xử lý `result.status != Status.TRACKING` bằng tính trực tiếp hoặc bù trọng lực thay vì ném ngoại lệ chặn CAN, và luôn giữ vòng poll thụ động `0x7019` chạy kể cả khi step gặp lỗi.
+  - **Hiển thị UI:** khớp đang giữ khi có cảnh báo hiển thị **`ENABLED (GIỮ AN TOÀN) · ... · ⚠ <lý do>`** màu đỏ và vẫn giữ nút `Disable`.
+- **Kiểm chứng (giả lập CAN & GUI Tk ngoại tuyến, chưa cấp lực lại trên robot thật):** [test_axis_jog.py](../tests/test_axis_jog.py) thêm 2 ca (`test_axis_hold_never_sends_stop_on_can_timeout_or_soft_fault`, `test_axis_hold_hac_de_recovers_from_gravity_sag_without_invalid_ref_lockout`) và [test_control_studio.py](../tests/test_control_studio.py) kiểm nhãn `ENABLED (GIỮ AN TOÀN)`. Cả 7 bộ kiểm thử đạt **58/58 ca** (`31,98 s`).

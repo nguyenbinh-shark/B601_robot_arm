@@ -1,0 +1,37 @@
+[2026-12-02 16:29:49] Đã chuyển sang chế độ: Robot thật (SocketCAN)
+[2026-12-02 16:29:54] Đã chuyển bộ điều khiển sang: Servo vị trí (CSP)
+[2026-12-02 16:29:55] Đã chuyển bộ điều khiển sang: HAC DE (mô-men)
+[2026-12-02 16:30:00] Đang Enable cả 6 khớp J1–J6 (HAC DE)...
+[2026-12-02 16:30:00] ENABLED cả 6 khớp J1–J6 (HAC DE)
+[2026-12-02 16:30:05] Đưa J1, J2, J3, J4, J5, J6 về tư thế HOME
+[2026-12-02 16:30:05] HAC DE · J6 → +0.0°
+[2026-12-02 16:30:52] J4 · CAN ID 4 không trả lời
+[2026-12-02 16:30:53] HAC DE dừng do invalid_reference
+[2026-12-02 16:31:16] J2 chưa có encoder mới
+[2026-12-02 16:31:16] J2 chưa có encoder mới
+[2026-12-02 16:31:16] J2 chưa có encoder mới
+[2026-12-02 16:42:09] Đã chuyển sang chế độ: Robot thật (SocketCAN)
+[2026-12-02 16:42:12] Đang Enable cả 6 khớp J1–J6 (CSP)...
+[2026-12-02 16:42:12] ENABLED cả 6 khớp J1–J6 (CSP)
+[2026-12-02 16:42:15] Đang STOP · Disable tất cả động cơ
+[2026-12-02 16:42:15] Đã STOP · Disable tất cả động cơ
+[2026-12-02 16:42:17] Đã chuyển bộ điều khiển sang: HAC DE (mô-men)
+[2026-12-02 16:42:19] Đang Enable cả 6 khớp J1–J6 (HAC DE)...
+[2026-12-02 16:42:19] Drive chưa đứng yên tại góc đo ban đầu
+[2026-12-02 16:42:21] Đang Enable J2 (HAC DE)...
+[2026-12-02 16:42:21] ENABLED J2 (HAC DE) tại +0.0°
+[2026-12-02 16:42:22] Đang Disable (STOP) J2...
+[2026-12-02 16:42:22] Đã Disable (STOP) J2
+[2026-12-02 16:42:25] Đưa J1 về tư thế HOME
+[2026-12-02 16:42:25] HAC DE · J1 → +0.0°
+[2026-12-02 16:42:32] Đang Enable cả 6 khớp J1–J6 (HAC DE)...
+[2026-12-02 16:42:32] ENABLED cả 6 khớp J1–J6 (HAC DE)
+[2026-12-02 16:42:34] Đưa J1, J2, J3, J4, J5, J6 về tư thế HOME
+[2026-12-02 16:42:34] HAC DE · J6 → +0.0°
+[2026-12-02 16:44:14] J3 · Drive báo RESET, cần RUN
+[2026-12-02 16:44:14] J1 · Drive báo RESET, cần RUN
+[2026-12-02 18:26:55] Đang Enable cả 6 khớp J1–J6 (HAC DE)...
+[2026-12-02 18:26:55] ENABLED cả 6 khớp J1–J6 (HAC DE)
+[2026-12-02 18:26:57] Đưa J1, J2, J3, J4, J5, J6 về tư thế HOME
+[2026-12-02 18:26:57] HAC DE · J6 → +0.0°
+[2026-12-02 18:27:57] J1 · Drive báo RESET, cần RUN

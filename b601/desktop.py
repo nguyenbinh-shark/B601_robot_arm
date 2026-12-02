@@ -1,7 +1,9 @@
 """B601-RS Control Studio: unified MuJoCo, Loopback CAN, and Real Hardware GUI."""
 
+import argparse
 from collections import deque
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -18,11 +20,15 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 import numpy as np
 
 from .app_session import HardwareSession, MuJoCoSimSession, SessionMode
+from .axis_jog import HOLD_STEP_MAX_DEG, MIN_STEP_DEG, JogController
 from .camera_config import DEFAULT_CAMERA_CONFIG_PATH, CameraRole
 from .desktop_panels import (
+    CAMERA_LAYOUTS,
     CONTROLLER_TO_LABEL,
     MODE_TO_LABEL,
     PROFILE_TO_LABEL,
+    TORQUE_BUDGET_LABELS,
+    TORQUE_BUDGET_TO_LABEL,
     CameraCalibrationTab,
     HardwareDiagnosticsTab,
     LogDrawer,
@@ -32,7 +38,14 @@ from .desktop_panels import (
 )
 from .desktop_plots import DEMO, LIVE, JointPlots
 from .hw_camera_probe import check_pointcloud_npz, discover_devices, run_calibrate_cli
-from .hw_config import DEFAULT_CONFIG_PATH, BringupProfile
+from .hw_config import (
+    ALL_NOMINAL_TORQUE_NM,
+    DEFAULT_CONFIG_PATH,
+    BringupProfile,
+    TorqueBudget,
+    budget_gripper_cap,
+    budget_torque_limits,
+)
 from .hw_probe import inspect_interfaces, run_rt_benchmark
 from .interface import CONTROL_PERIOD
 from .model import HOME, ROOT
@@ -53,7 +66,7 @@ BACKENDS = {
 TRAJECTORIES = {"Chuyển đoạn khớp": "joint", "Đường thẳng TCP": "cartesian", "Bước mượt": "step"}
 
 
-def ros_command(with_rviz=True, session=None):
+def ros_command(with_rviz=True, session=None, controller="hac_de"):
     command = [
         "docker", "run", "--rm", "--init", "--network", "none",
         "--name", SHARED_ROS_CONTAINER if session is not None else "b601-mujoco-ros",
@@ -61,8 +74,9 @@ def ros_command(with_rviz=True, session=None):
         "--env", "ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST",
         "--env", "ROS_LOG_DIR=/tmp/b601-ros-logs",
         "--env", "PYTHONDONTWRITEBYTECODE=1",
+        "--env", f"B601_ROS_CONTROLLER={controller}",
     ]
-    for directory in ("b601", "models", "ros2"):
+    for directory in ("b601", "models", "ros2", "artifacts"):
         command += ["--volume", f"{ROOT / directory}:/work/{directory}:ro"]
     if session is not None:
         command += ["--volume", f"{session.directory}:/work/desktop-session:rw",
@@ -79,11 +93,18 @@ def ros_command(with_rviz=True, session=None):
 
 
 class Desktop:
-    def __init__(self, window, initial_mode: SessionMode = SessionMode.MUJOCO_SIM):
+    def __init__(self, window, initial_mode: SessionMode = SessionMode.MUJOCO_SIM, *,
+                 monitor_real: bool = False, real_jog: bool = False):
         self.window = window
+        self.readonly_monitor = bool(monitor_real and not real_jog)
+        self.monitor_real = True
+        self.real_jog = not self.readonly_monitor
+        self._hw_safety_acknowledged = False
+        self._last_jog_blocked = False
+        self._last_worker_msg = ""
         window.title("B601-RS Control Studio · Mô phỏng & Robot thật")
-        window.geometry("1260x820")
-        window.minsize(920, 620)
+        window.geometry("1280x840")
+        window.minsize(940, 620)
         window.configure(background="#edf2f6")
         window.protocol("WM_DELETE_WINDOW", self.close)
 
@@ -97,10 +118,14 @@ class Desktop:
         style.configure("Section.TLabel", font=("DejaVu Sans", 11, "bold"))
         style.configure("Badge.TLabel", background="#dbe7f0", foreground="#0f2940", padding=(8, 2),
                         font=("DejaVu Sans Mono", 9))
-        style.configure("TButton", padding=(8, 5), font=("DejaVu Sans", 9))
+        style.configure("TButton", padding=(6, 4), font=("DejaVu Sans", 9))
         style.configure("Primary.TButton", background="#145a78", foreground="white")
         style.map("Primary.TButton", background=[("active", "#1b7591"), ("disabled", "#8498a6")],
                   foreground=[("disabled", "#e0e7eb")])
+        style.configure("Enabled.TButton", background="#15803d", foreground="white", font=("DejaVu Sans", 8, "bold"))
+        style.map("Enabled.TButton", background=[("active", "#16a34a"), ("disabled", "#86efac")],
+                  foreground=[("disabled", "#f0fdf4")])
+        style.configure("MotorOff.TButton", padding=(4, 2), font=("DejaVu Sans", 8))
         style.configure("Danger.TButton", background="#b91c1c", foreground="white", font=("DejaVu Sans", 9, "bold"))
         style.map("Danger.TButton", background=[("active", "#dc2626"), ("disabled", "#fca5a5")])
 
@@ -124,13 +149,25 @@ class Desktop:
         self.sliders = []
         self.tracking = []
         self.scales = []
+        self.motor_buttons = []
+        self.row_jog_buttons = []
+        self.row_status = []
+        self._row_scale_states = ["normal"] * 7
+        self._row_jog_states = ["normal"] * 7
+        self._motor_btn_cache: list[tuple[str, str, str] | None] = [None] * 7
+        self._row_status_cache: list[tuple[str, str] | None] = [None] * 7
+        self._real_ctrl_cache: tuple | None = None
+        self._last_logged_text = ""
+        self._dragging_row: int | None = None
+        self.joint_step_var = tk.StringVar(value="1.0")
+        self.gripper_step_var = tk.StringVar(value="2.0")
         self.job_status = tk.StringVar(value="Sẵn sàng")
         self.record_status = tk.StringVar(value="CSV · Phiên đang chọn")
 
         view = ttk.Frame(window, padding=(14, 10))
         view.pack(fill="both", expand=True)
-        view.columnconfigure(0, weight=4, minsize=500)
-        view.columnconfigure(1, weight=1, minsize=310)
+        view.columnconfigure(0, weight=4, minsize=480)
+        view.columnconfigure(1, weight=1, minsize=345)
         view.rowconfigure(1, weight=1)
 
         self.top_bar = TopModeBar(
@@ -138,8 +175,9 @@ class Desktop:
             on_mode=self.switch_mode,
             on_controller=self.switch_controller,
             on_profile=self.switch_profile,
-            on_soft_stop=self.soft_stop,
+            on_soft_stop=self.on_top_stop,
             on_toggle_log=self.toggle_log_drawer,
+            on_hold=self.hold_real_motion,
         )
         self.top_bar.grid(row=0, columnspan=2, sticky="ew")
 
@@ -162,6 +200,8 @@ class Desktop:
             self.tabs,
             on_action=self.run_diagnostic_action,
             on_config_saved=self.on_hw_config_saved,
+            config_path=DEFAULT_CONFIG_PATH,
+            can_save=self._can_save_hw_config,
         )
         self.tabs.add(self.hw_diag, text="Chẩn đoán CAN & Khớp")
 
@@ -180,49 +220,150 @@ class Desktop:
         self.tabs.add(self.real_tasks, text="Kịch bản Thực tế")
         self.tabs.bind("<<NotebookTabChanged>>", self.view_changed)
 
-        # Right control dock
+        # Right control dock (2 unified tabs: Điều khiển khớp & Demo/MoveIt)
         right = ttk.Notebook(view)
         right.grid(row=1, column=1, sticky="nsew")
 
-        panel = ttk.Frame(right, padding=10)
+        panel = ttk.Frame(right, padding=8)
+        self.joint_panel = panel
         right.add(panel, text="Điều khiển khớp")
-        panel.columnconfigure(1, weight=1)
-        ttk.Label(panel, text="Điểm đặt khớp & Nhích an toàn", style="Section.TLabel").grid(
-            row=0, columnspan=5, sticky="w")
-        ttk.Label(panel, text="Góc (°) và hành trình mỗi ngón kẹp (mm)").grid(
-            row=1, columnspan=5, sticky="w", pady=(0, 6))
+        self.joint_tabs = right
+        panel.columnconfigure(2, weight=1)
+        self.joint_title = ttk.Label(panel, text="Điểm đặt khớp & Nhích an toàn", style="Section.TLabel")
+        self.joint_title.grid(row=0, columnspan=6, sticky="w")
+        self.joint_subtitle = ttk.Label(panel, text="Góc (°) và hành trình mỗi ngón kẹp (mm)")
+        self.joint_subtitle.grid(row=1, columnspan=6, sticky="w", pady=(0, 4))
+
+        # Motor enable/disable control block (visible only in REAL_HARDWARE)
+        self.motor_status_frame = ttk.LabelFrame(panel, text="Trạng thái động cơ (CAN)", padding=(6, 4))
+        self.motor_status_frame.grid(row=2, columnspan=6, sticky="ew", pady=(0, 6))
+        self.motor_summary_var = tk.StringVar(value="Tất cả động cơ: DISABLED")
+        self.motor_summary_label = ttk.Label(
+            self.motor_status_frame, textvariable=self.motor_summary_var, font=("DejaVu Sans", 9, "bold"),
+        )
+        self.motor_summary_label.pack(anchor="w", pady=(0, 4))
+        motor_row1 = ttk.Frame(self.motor_status_frame)
+        motor_row1.pack(fill="x", pady=(0, 3))
+        self.enable_all_btn = ttk.Button(
+            motor_row1, text="Enable tất cả (J1–J6)", style="Primary.TButton",
+            command=self.enable_all_real_axes,
+        )
+        self.enable_all_btn.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        self.disable_all_btn = ttk.Button(
+            motor_row1, text="Disable tất cả (STOP)", style="Danger.TButton",
+            command=self.disable_all_real_axes,
+        )
+        self.disable_all_btn.pack(side="left", fill="x", expand=True)
+
+        motor_row2 = ttk.Frame(self.motor_status_frame)
+        motor_row2.pack(fill="x")
+        self.hold_motion_btn = ttk.Button(
+            motor_row2, text="Dừng (Esc)", command=self.hold_real_motion,
+        )
+        self.hold_motion_btn.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        self.reconnect_btn = ttk.Button(
+            motor_row2, text="Xóa khóa / Kết nối lại", command=self.reconnect_real_can,
+        )
+        self.reconnect_btn.pack(side="left", fill="x", expand=True)
+
+        budget_row = ttk.Frame(self.motor_status_frame)
+        budget_row.pack(fill="x", pady=(4, 0))
+        ttk.Label(budget_row, text="Giới hạn mô-men:", font=("DejaVu Sans", 8)).pack(side="left", padx=(0, 4))
+        self.torque_budget_var = tk.StringVar(value=TORQUE_BUDGET_TO_LABEL[TorqueBudget.NOMINAL])
+        self.torque_budget_box = ttk.Combobox(
+            budget_row, textvariable=self.torque_budget_var, values=tuple(TORQUE_BUDGET_LABELS),
+            state="readonly", width=23,
+        )
+        self.torque_budget_box.pack(side="left", fill="x", expand=True)
+        self.torque_budget_box.bind("<<ComboboxSelected>>", lambda _e: self.switch_torque_budget())
+
+        ttk.Label(
+            self.motor_status_frame,
+            text="Bật Enable từng khớp hoặc tất cả trước khi kéo thanh trượt / bấm ±.",
+            font=("DejaVu Sans", 8), foreground="#475569", wraplength=315,
+        ).pack(anchor="w", pady=(3, 0))
+        self.motor_status_frame.grid_remove()
+
+        step_bar = ttk.Frame(panel)
+        step_bar.grid(row=3, columnspan=6, sticky="ew", pady=(0, 4))
+        ttk.Label(step_bar, text="Bước (°):").pack(side="left")
+        self.joint_step_entry = ttk.Entry(step_bar, textvariable=self.joint_step_var, width=5)
+        self.joint_step_entry.pack(side="left", padx=(3, 8))
+        ttk.Label(step_bar, text="Kẹp (mm):").pack(side="left")
+        self.gripper_step_entry = ttk.Entry(step_bar, textvariable=self.gripper_step_var, width=5)
+        self.gripper_step_entry.pack(side="left", padx=(3, 6))
+        self.calib_shortcut_btn = ttk.Button(
+            step_bar, text="Hiệu chuẩn", command=self.open_calibration_tab,
+        )
+        self.calib_shortcut_btn.pack(side="right")
 
         for i, (low, high) in enumerate(self.active_session.limits):
+            row_base = 2 * i + 4
             scale = 180.0 / np.pi if i < 6 else 1000.0
             variable = tk.DoubleVar(value=0.0)
             text = tk.StringVar(value="0.0")
             self.sliders.append(variable)
             self.tracking.append(text)
-            ttk.Label(panel, text=f"J{i + 1}" if i < 6 else "Kẹp").grid(row=i + 2, column=0, sticky="w")
+            ttk.Label(panel, text=f"J{i + 1}" if i < 6 else "Kẹp", width=4).grid(row=row_base, column=0, sticky="w")
+            m_btn = ttk.Button(
+                panel, text="Enable", width=7, style="MotorOff.TButton",
+                command=lambda idx=i: self.toggle_real_motor(idx),
+            )
+            m_btn.grid(row=row_base, column=1, padx=(0, 4))
+            m_btn.grid_remove()
+            self.motor_buttons.append(m_btn)
+
             slider = ttk.Scale(panel, from_=low * scale, to=high * scale, variable=variable,
                                command=lambda value, label=text: label.set(f"{float(value):.1f}"))
-            slider.grid(row=i + 2, column=1, sticky="ew", padx=6, pady=3)
+            slider.grid(row=row_base, column=2, sticky="ew", padx=4, pady=1)
+            slider.bind("<ButtonPress-1>", lambda _e, idx=i: self._start_row_drag(idx))
+            slider.bind("<ButtonRelease-1>", lambda _e, idx=i: self._release_row_slider(idx))
             self.scales.append(slider)
-            ttk.Label(panel, width=6, textvariable=text).grid(row=i + 2, column=2, sticky="e")
-            step_amt = 1.0 if i < 6 else 2.0
-            ttk.Button(panel, text="-", width=2, command=lambda idx=i, d=-step_amt: self.jog_joint(idx, d)).grid(
-                row=i + 2, column=3, padx=(4, 1))
-            ttk.Button(panel, text="+", width=2, command=lambda idx=i, d=step_amt: self.jog_joint(idx, d)).grid(
-                row=i + 2, column=4, padx=(1, 0))
+            reason = ttk.Label(panel, wraplength=280, font=("DejaVu Sans", 8), foreground="#475569")
+            self.row_status.append(reason)
+            ttk.Label(panel, width=6, textvariable=text, anchor="e").grid(row=row_base, column=3, sticky="e")
+            buttons = []
+            for column, (label, direction) in enumerate((("−", -1), ("+", 1)), 4):
+                button = ttk.Button(panel, text=label, width=2,
+                                    command=lambda idx=i, d=direction: self.jog_joint(idx, d))
+                button.grid(row=row_base, column=column, padx=1)
+                buttons.append(button)
+            self.row_jog_buttons.append(buttons)
 
         action_row = ttk.Frame(panel)
-        action_row.grid(row=9, columnspan=5, sticky="ew", pady=(10, 4))
+        action_row.grid(row=18, columnspan=6, sticky="ew", pady=(8, 4))
         self.apply_button = ttk.Button(action_row, text="Áp dụng điểm đặt", style="Primary.TButton",
                                        command=self.apply_target)
         self.apply_button.pack(side="left", padx=(0, 6))
         ttk.Button(action_row, text="Đồng bộ = Góc đo", command=self.sync_sliders_to_measured).pack(side="left")
 
         preset_row = ttk.Frame(panel)
-        preset_row.grid(row=10, columnspan=5, sticky="ew", pady=(4, 0))
+        self.setpoint_rows = (action_row, preset_row)
+        preset_row.grid(row=19, columnspan=6, sticky="ew", pady=(2, 0))
         ttk.Button(preset_row, text="Về tư thế HOME", command=self.set_home_sliders).pack(side="left", padx=(0, 6))
         ttk.Button(preset_row, text="Mở kẹp 25 mm", command=lambda: self.set_gripper_slider(25.0)).pack(
             side="left", padx=(0, 6))
         ttk.Button(preset_row, text="Khép kẹp 3 mm", command=lambda: self.set_gripper_slider(3.0)).pack(side="left")
+
+        self.real_quick_row = ttk.Frame(panel)
+        self.real_quick_row.grid(row=20, columnspan=6, sticky="ew", pady=(6, 0))
+        self.real_home_btn = ttk.Button(
+            self.real_quick_row, text="Về HOME (khớp Enable)", state="disabled", command=self.move_enabled_to_home,
+        )
+        self.real_home_btn.pack(side="left", padx=(0, 4))
+        self.real_open_grip_btn = ttk.Button(
+            self.real_quick_row, text="Mở kẹp 25 mm", state="disabled",
+            command=lambda: self.command_real_gripper(25.0),
+        )
+        self.real_open_grip_btn.pack(side="left", padx=(0, 4))
+        self.real_close_grip_btn = ttk.Button(
+            self.real_quick_row, text="Khép kẹp 3 mm", state="disabled",
+            command=lambda: self.command_real_gripper(3.0),
+        )
+        self.real_close_grip_btn.pack(side="left")
+        self.real_quick_row.grid_remove()
+
+        window.bind("<Escape>", lambda _event: self.on_escape())
 
         jobs = ttk.Frame(right, padding=10)
         right.add(jobs, text="Demo & MoveIt")
@@ -243,7 +384,7 @@ class Desktop:
 
         ttk.Separator(jobs).pack(fill="x", pady=(0, 9))
         ttk.Label(jobs, text="MoveIt 2 và RViz2 (Docker)", style="Section.TLabel").pack(anchor="w")
-        self.ros_button = ttk.Button(jobs, text="Mở MoveIt + RViz", style="Primary.TButton", command=self.open_ros)
+        self.ros_button = ttk.Button(jobs, text="Mở MoveIt + RViz (MuJoCo)", style="Primary.TButton", command=self.open_ros)
         self.ros_button.pack(anchor="w", pady=(6, 5))
         job_buttons = ttk.Frame(jobs)
         job_buttons.pack(anchor="w")
@@ -261,8 +402,9 @@ class Desktop:
 
         self.log_drawer = LogDrawer(view)
         self.log_drawer.grid(row=3, columnspan=2, sticky="ew")
+        self.real_tasks.refresh_summary()
 
-        self.log_event("Khởi động B601-RS Control Studio · mặc định Mô phỏng MuJoCo")
+        self.log_event(f"Khởi động B601-RS Control Studio · {MODE_TO_LABEL[initial_mode]}")
         if initial_mode != SessionMode.MUJOCO_SIM:
             self.switch_mode(initial_mode)
         else:
@@ -270,7 +412,20 @@ class Desktop:
         self.update()
 
     def log_event(self, text: str) -> None:
+        self._last_logged_text = text
         self.log_drawer.append(text)
+        if (
+            isinstance(getattr(self, "active_session", None), HardwareSession)
+            and self.active_session.mode == SessionMode.REAL_HARDWARE
+            and not os.environ.get("PYTEST_CURRENT_TEST")
+        ):
+            try:
+                HARDWARE_OUTPUT.mkdir(parents=True, exist_ok=True)
+                stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+                with (HARDWARE_OUTPUT / "control_studio.log").open("a", encoding="utf-8") as fh:
+                    fh.write(f"[{stamp}] {text}\n")
+            except OSError:
+                pass
 
     def toggle_log_drawer(self, visible: bool) -> None:
         if visible:
@@ -281,15 +436,27 @@ class Desktop:
     def switch_mode(self, mode: SessionMode) -> None:
         if mode == self.active_session.mode:
             return
+        cur_tel = self.active_session.telemetry()
+        if cur_tel.mode == SessionMode.REAL_HARDWARE and (cur_tel.held_axes or cur_tel.gripper_held):
+            self.top_bar.mode_var.set(MODE_TO_LABEL[cur_tel.mode])
+            self.log_event("Hãy Disable tất cả động cơ trước khi chuyển chế độ")
+            return
         if self.ros_session is not None:
             self.stop_job()
         self.stop_recording()
-        prev_ctrl = self.active_session.telemetry().controller_mode
+        prev_ctrl = cur_tel.controller_mode
         try:
             self.active_session.soft_stop()
         except Exception:
             pass
         self.active_session.close()
+
+        self._hw_safety_acknowledged = False
+        self._last_jog_blocked = False
+        self._last_worker_msg = ""
+        self._real_ctrl_cache = None
+        self._motor_btn_cache = [None] * 7
+        self._row_status_cache = [None] * 7
 
         if mode == SessionMode.MUJOCO_SIM:
             self.active_session = MuJoCoSimSession(controller_mode=prev_ctrl)
@@ -299,20 +466,295 @@ class Desktop:
                 hw_config_path=DEFAULT_CONFIG_PATH,
                 cam_config_path=DEFAULT_CAMERA_CONFIG_PATH,
                 controller_mode=prev_ctrl,
+                position_monitor=(mode == SessionMode.REAL_HARDWARE),
+                axis_jog_enabled=(mode == SessionMode.REAL_HARDWARE and not self.readonly_monitor),
             )
         self.live_samples.clear()
         self.top_bar.mode_var.set(MODE_TO_LABEL[mode])
         self.top_bar.ctrl_var.set(CONTROLLER_TO_LABEL[self.active_session.telemetry().controller_mode])
+        self.configure_position_monitor(mode == SessionMode.REAL_HARDWARE)
         self.sync_sliders_to_measured()
         self.paint()
-        self.log_event(f"Đã chuyển sang chế độ: {MODE_TO_LABEL[mode]} (an toàn mặc định: Passive nếu là phần cứng)")
+        self.log_event(f"Đã chuyển sang chế độ: {MODE_TO_LABEL[mode]}")
+
+    def configure_position_monitor(self, enabled: bool) -> None:
+        self.plots.encoder_monitor = enabled
+        if enabled:
+            self.joint_title.configure(text="Điều khiển khớp & Trạng thái động cơ")
+            self.joint_subtitle.configure(
+                text="Chế độ chỉ đọc encoder CAN (--monitor-real)"
+                if self.readonly_monitor
+                else "Bật Enable để cấp lực giữ · Góc (°) & kẹp (mm)"
+            )
+            self.joint_tabs.tab(self.joint_panel, text="Khớp đo (Chỉ đọc)" if self.readonly_monitor else "Động cơ & Khớp")
+            self.motor_status_frame.grid()
+            self.real_quick_row.grid()
+            for row in self.setpoint_rows:
+                row.grid_remove()
+            for m_btn in self.motor_buttons:
+                m_btn.grid()
+            for idx, (scale, reason) in enumerate(zip(self.scales, self.row_status, strict=True)):
+                scale.configure(state="disabled")
+                self._row_scale_states[idx] = "disabled"
+                for btn in self.row_jog_buttons[idx]:
+                    btn.grid()
+                    btn.configure(state="disabled")
+                self._row_jog_states[idx] = "disabled"
+                reason.grid(row=2 * idx + 5, column=1, columnspan=5, sticky="w", padx=4, pady=(0, 2))
+            self.joint_step_entry.configure(state="disabled" if self.readonly_monitor else "normal")
+            self.gripper_step_entry.configure(state="disabled" if self.readonly_monitor else "normal")
+            self.camera_view.set_monitor_layout(True)
+            self.camera_view.layout_var.set(CAMERA_LAYOUTS[1])
+        else:
+            self.joint_title.configure(text="Điểm đặt khớp & Nhích an toàn")
+            self.joint_subtitle.configure(text="Góc (°) và hành trình mỗi ngón kẹp (mm)")
+            self.joint_tabs.tab(self.joint_panel, text="Điều khiển khớp")
+            self.motor_status_frame.grid_remove()
+            self.real_quick_row.grid_remove()
+            for row in self.setpoint_rows:
+                row.grid()
+            for m_btn in self.motor_buttons:
+                m_btn.grid_remove()
+            for idx, (scale, reason) in enumerate(zip(self.scales, self.row_status, strict=True)):
+                scale.configure(state="normal")
+                self._row_scale_states[idx] = "normal"
+                for btn in self.row_jog_buttons[idx]:
+                    btn.grid()
+                    btn.configure(state="normal")
+                self._row_jog_states[idx] = "normal"
+                reason.grid_remove()
+            self.joint_step_entry.configure(state="normal")
+            self.gripper_step_entry.configure(state="normal")
+            self.apply_button.configure(state="normal")
+            self.camera_view.set_monitor_layout(False)
+
+    def _selected_jog_controller(self) -> JogController:
+        ctrl_mode = self.active_session.telemetry().controller_mode
+        return JogController.HAC_DE if ctrl_mode == "hac_de" else JogController.CSP
+
+    def open_calibration_tab(self) -> None:
+        self.tabs.select(self.hw_diag)
+
+    def open_joint_calibration(self, axis: int) -> None:
+        if 0 <= axis < 6:
+            self.hw_diag.edit_joint.set(self.active_session.hw_config.joints[axis].name)
+        else:
+            self.hw_diag.edit_joint.set("gripper")
+        self.hw_diag.load_selected_joint()
+        self.tabs.select(self.hw_diag)
+
+    def _can_save_hw_config(self) -> tuple[bool, str]:
+        if isinstance(self.active_session, HardwareSession):
+            tel = self.active_session.telemetry()
+            if tel.held_axes or tel.gripper_held:
+                return False, "Hãy Disable tất cả động cơ trước khi lưu cấu hình dấu/zero mới."
+        return True, ""
+
+    def _ensure_hw_safety_confirmed(self) -> bool:
+        if self.readonly_monitor:
+            self.log_event("Đang ở chế độ chỉ đọc (--monitor-real), không cho phép Enable động cơ")
+            return False
+        if not isinstance(self.active_session, HardwareSession):
+            return False
+        tel = self.active_session.telemetry()
+        if self._hw_safety_acknowledged or tel.held_axes or tel.gripper_held:
+            return True
+        confirmed = messagebox.askyesno(
+            "Xác nhận an toàn cấp lực robot thật",
+            "Bạn sắp gửi lệnh ENABLE tới động cơ B601-RS.\n\n"
+            "Vui lòng xác nhận tại chỗ:\n"
+            "1. Đế robot đã bắt cứng xuống bàn và vùng quét trống.\n"
+            "2. Có giá đỡ / đệm chống rơi tay máy.\n"
+            "3. Nút dừng khẩn cấp E-stop nguồn 48 V ngay tầm tay.\n\n"
+            "Động cơ sẽ giữ nguyên tại góc đo hiện tại cho tới khi bạn điều khiển hoặc Disable.",
+            parent=self.window,
+        )
+        if confirmed:
+            self._hw_safety_acknowledged = True
+        return bool(confirmed)
+
+    def _parse_step(self, var: tk.StringVar, *, min_val: float, max_val: float, unit: str) -> float | None:
+        try:
+            step = float(var.get().strip().replace(",", "."))
+            if not np.isfinite(step) or not (min_val - 1e-9 <= step <= max_val + 1e-9):
+                raise ValueError
+            return step
+        except ValueError:
+            self.log_event(f"Bước không hợp lệ (cần {min_val:g}–{max_val:g} {unit})")
+            return None
+
+    def _start_row_drag(self, idx: int) -> None:
+        if self.scales[idx].instate(["!disabled"]):
+            self._dragging_row = idx
+
+    def _release_row_slider(self, idx: int) -> None:
+        if self._dragging_row != idx:
+            return
+        self._dragging_row = None
+        if not (isinstance(self.active_session, HardwareSession) and self.active_session.position_monitor):
+            return
+        if not self.active_session.axis_jog_enabled:
+            return
+        tel = self.active_session.telemetry()
+        if idx < 6:
+            if idx not in tel.held_axes:
+                return
+            target_deg = float(self.sliders[idx].get())
+            self.request_real_target(idx, target_deg, self._selected_jog_controller())
+        else:
+            if not tel.gripper_held:
+                return
+            self.command_real_gripper(float(self.sliders[6].get()))
+
+    def toggle_real_motor(self, idx: int) -> None:
+        if not isinstance(self.active_session, HardwareSession):
+            return
+        tel = self.active_session.telemetry()
+        is_enabled = (idx in tel.held_axes) if idx < 6 else tel.gripper_held
+        if is_enabled:
+            _, message = self.active_session.disable_axis(idx)
+            self.log_event(message)
+            return
+        if not self._ensure_hw_safety_confirmed():
+            return
+        _, message = self.active_session.enable_axis(
+            idx, operator_confirmed=True, controller=self._selected_jog_controller(),
+        )
+        self.log_event(message)
+
+    def enable_all_real_axes(self) -> None:
+        if not isinstance(self.active_session, HardwareSession):
+            return
+        if not self._ensure_hw_safety_confirmed():
+            return
+        _, message = self.active_session.enable_all_axes(
+            operator_confirmed=True, controller=self._selected_jog_controller(),
+        )
+        self.log_event(message)
+
+    def disable_all_real_axes(self) -> None:
+        if isinstance(self.active_session, HardwareSession):
+            _, message = self.active_session.disable_all_axes()
+            self._hw_safety_acknowledged = False
+            self.log_event(message)
+
+    def hold_real_motion(self) -> None:
+        if isinstance(self.active_session, HardwareSession):
+            _, message = self.active_session.hold_motion()
+            self.log_event(message)
+
+    def reconnect_real_can(self) -> None:
+        if isinstance(self.active_session, HardwareSession):
+            ok, message = self.active_session.clear_lockout_and_reconnect()
+            if ok:
+                self._hw_safety_acknowledged = False
+            self.log_event(message)
+
+    def move_enabled_to_home(self) -> None:
+        if not isinstance(self.active_session, HardwareSession):
+            return
+        tel = self.active_session.telemetry()
+        if not tel.held_axes:
+            self.log_event("Chưa có khớp J1–J6 nào đang ENABLED để về HOME")
+            return
+        ctrl = self._selected_jog_controller()
+        moved = []
+        for ax in tel.held_axes:
+            ok, msg = self.active_session.request_axis_target(
+                ax, float(np.rad2deg(HOME[ax])), operator_confirmed=True, controller=ctrl, auto_enable=False,
+            )
+            if ok:
+                moved.append(f"J{ax + 1}")
+            else:
+                self.log_event(msg)
+        if moved:
+            self.log_event(f"Đưa {', '.join(moved)} về tư thế HOME")
+
+    def command_real_gripper(self, opening_mm: float) -> None:
+        if not isinstance(self.active_session, HardwareSession):
+            return
+        _, message = self.active_session.request_gripper_target(
+            opening_mm, operator_confirmed=True, auto_enable=False,
+        )
+        self.log_event(message)
+
+    def request_real_target(self, axis: int, target_deg: float, controller: JogController) -> None:
+        if not isinstance(self.active_session, HardwareSession):
+            return
+        ready, _, message = self.active_session.axis_jog_state(axis, controller)
+        if not ready:
+            self.log_event(message)
+            return
+        _, message = self.active_session.request_axis_target(
+            axis, target_deg, operator_confirmed=True, controller=controller, auto_enable=False,
+        )
+        self.log_event(message)
+
+    def request_real_jog(self, axis: int, direction: int, controller: JogController,
+                         step_deg: float | None = None) -> None:
+        if not isinstance(self.active_session, HardwareSession):
+            return
+        if step_deg is None:
+            step_deg = self._parse_step(self.joint_step_var, min_val=MIN_STEP_DEG, max_val=HOLD_STEP_MAX_DEG, unit="°")
+            if step_deg is None:
+                return
+        ready, _, message = self.active_session.axis_jog_state(axis, controller)
+        if not ready:
+            self.log_event(message)
+            return
+        _, message = self.active_session.request_axis_jog(
+            axis, direction, operator_confirmed=True, controller=controller, step_deg=step_deg, auto_enable=False,
+        )
+        self.log_event(message)
+
+    def stop_real_jog(self) -> None:
+        self.hold_real_motion()
+
+    def release_real_axis(self, axis: int) -> None:
+        if isinstance(self.active_session, HardwareSession):
+            _, message = self.active_session.disable_axis(axis)
+            self.log_event(message)
+
+    def release_all_real_axes(self) -> None:
+        self.disable_all_real_axes()
+
+    def on_top_stop(self) -> None:
+        if isinstance(self.active_session, HardwareSession) and self.active_session.position_monitor:
+            self.disable_all_real_axes()
+        else:
+            self.soft_stop()
+
+    def on_escape(self) -> None:
+        if isinstance(self.active_session, HardwareSession) and self.active_session.position_monitor:
+            tel = self.active_session.telemetry()
+            if tel.held_axes or tel.gripper_held:
+                self.hold_real_motion()
+        else:
+            self.soft_stop()
 
     def switch_controller(self, ctrl_mode: str) -> None:
+        if isinstance(self.active_session, HardwareSession) and self.active_session.position_monitor:
+            tel = self.active_session.telemetry()
+            if tel.held_axes:
+                self.top_bar.ctrl_var.set(CONTROLLER_TO_LABEL[tel.controller_mode])
+                self.log_event("Hãy Disable tất cả khớp J1–J6 trước khi đổi bộ điều khiển")
+                return
         self.active_session.set_controller(ctrl_mode)
         self.log_event(f"Đã chuyển bộ điều khiển sang: {CONTROLLER_TO_LABEL[ctrl_mode]}")
 
-    def switch_profile(self, profile: BringupProfile) -> None:
+    def switch_torque_budget(self) -> None:
         if not isinstance(self.active_session, HardwareSession):
+            return
+        budget = TORQUE_BUDGET_LABELS[self.torque_budget_var.get()]
+        ok, msg = self.active_session.set_torque_budget(budget)
+        if not ok:
+            self.torque_budget_var.set(TORQUE_BUDGET_TO_LABEL[self.active_session.torque_budget])
+        self.log_event(msg)
+        if ok and budget == TorqueBudget.PEAK:
+            self.log_event("Lưu ý: mức Peak (36/14 N·m) cấp dòng lớn, chú ý giá đỡ và nguồn 48 V nếu có rung động.")
+
+    def switch_profile(self, profile: BringupProfile) -> None:
+        if not isinstance(self.active_session, HardwareSession) or self.active_session.position_monitor:
             return
         if profile == BringupProfile.PASSIVE_ONLY:
             ok, msg = self.active_session.set_safety_profile(profile)
@@ -342,12 +784,19 @@ class Desktop:
             self.sync_sliders_to_measured()
         self.log_event(msg)
 
-    def on_hw_config_saved(self, msg: str) -> None:
+    def on_hw_config_saved(self, msg: str) -> tuple[bool, str]:
         if isinstance(self.active_session, HardwareSession):
-            self.active_session.reload_hw_config()
+            ok, reload_msg = self.active_session.reload_hw_config()
+            if not ok:
+                self.log_event(reload_msg)
+                return False, reload_msg
         self.log_event(msg)
+        return True, msg
 
     def soft_stop(self) -> None:
+        if isinstance(self.active_session, HardwareSession) and self.active_session.position_monitor:
+            self.hold_real_motion()
+            return
         self.active_session.soft_stop()
         self.sync_sliders_to_measured()
         self.log_event("KÍCH HOẠT DỪNG GIẢM CHẤN (damped_hold / giữ tại vị trí hiện tại)")
@@ -365,7 +814,28 @@ class Desktop:
         self.sliders[6].set(clamped)
         self.tracking[6].set(f"{clamped:.1f}")
 
-    def jog_joint(self, idx: int, delta_unit: float) -> None:
+    def jog_joint(self, idx: int, direction: int) -> None:
+        if isinstance(self.active_session, HardwareSession) and self.active_session.position_monitor:
+            if not self.active_session.axis_jog_enabled:
+                return
+            if idx < 6:
+                self.request_real_jog(idx, int(direction), self._selected_jog_controller())
+            else:
+                step_mm = self._parse_step(self.gripper_step_var, min_val=0.1, max_val=25.0, unit="mm")
+                if step_mm is None:
+                    return
+                _, message = self.active_session.request_gripper_jog(
+                    int(direction), step_mm, operator_confirmed=True, auto_enable=False,
+                )
+                self.log_event(message)
+            return
+        if idx < 6:
+            step = self._parse_step(self.joint_step_var, min_val=0.05, max_val=90.0, unit="°")
+        else:
+            step = self._parse_step(self.gripper_step_var, min_val=0.1, max_val=25.0, unit="mm")
+        if step is None:
+            return
+        delta_unit = float(direction) * step
         low, high = self.active_session.limits[idx]
         scale = 180.0 / np.pi if idx < 6 else 1000.0
         nxt = float(np.clip(self.sliders[idx].get() + delta_unit, low * scale, high * scale))
@@ -537,7 +1007,8 @@ class Desktop:
             self.stop_recording(error)
             return
         self.record_button.configure(text="Dừng và lưu CSV")
-        self.record_status.set(f"Đang ghi · {path.name} · 50 Hz")
+        source = "encoder CAN" if self.active_session.telemetry().position_monitor else "50 Hz"
+        self.record_status.set(f"Đang ghi · {path.name} · {source}")
 
     def stop_recording(self, error=None) -> None:
         recording, self.recording = self.recording, None
@@ -568,6 +1039,8 @@ class Desktop:
     def _record_samples(self, samples: list[Sample]) -> None:
         for sample in samples:
             self.live_samples.append(sample)
+            while self.live_samples and sample.time - self.live_samples[0].time > 15.0:
+                self.live_samples.popleft()
             if self.recording is not None:
                 try:
                     self.recording.append(sample)
@@ -636,7 +1109,169 @@ class Desktop:
                 changed = True
 
         tel = self.active_session.telemetry()
-        self.top_bar.update_telemetry(tel)
+        jog_selected = tel.position_monitor and self.active_session.axis_jog_enabled
+        self.top_bar.update_telemetry(tel, jog_available=self.real_jog, jog_selected=jog_selected)
+        if tel.position_monitor:
+            jog_controller = self._selected_jog_controller()
+            held_axes, _hold_kind, held_goals = self.active_session.held_axes_info()
+            any_enabled = bool(held_axes) or tel.gripper_held
+            if tel.jog_blocked and not self._last_jog_blocked:
+                self._hw_safety_acknowledged = False
+                self.log_event(f"CẢNH BÁO KHÓA AN TOÀN: {tel.jog_message}")
+            elif tel.jog_message and tel.jog_message != self._last_worker_msg and tel.jog_message != self._last_logged_text:
+                self.log_event(tel.jog_message)
+            self._last_jog_blocked = tel.jog_blocked
+            self._last_worker_msg = tel.jog_message
+
+            if tel.jog_blocked:
+                summary_txt = "KHÓA AN TOÀN — kiểm tra E-stop & bấm Xóa khóa"
+                summary_fg = "#b91c1c"
+            elif any_enabled:
+                parts = [f"{len(held_axes)}/6 khớp"] if held_axes else []
+                if tel.gripper_held:
+                    parts.append("Kẹp J7")
+                summary_txt = f"Đang ENABLE: {' + '.join(parts)}"
+                summary_fg = "#15803d"
+            elif self.readonly_monitor:
+                summary_txt = "Chế độ chỉ đọc encoder CAN"
+                summary_fg = "#475569"
+            else:
+                summary_txt = "Tất cả động cơ: DISABLED (Chỉ đọc)"
+                summary_fg = "#192e45"
+
+            all_ready = (not self.readonly_monitor) and not tel.jog_blocked and all(
+                self.active_session.axis_jog_state(i, jog_controller)[0] for i in range(6)
+            )
+            can_reconnect = (not self.readonly_monitor) and not any_enabled and (
+                tel.jog_blocked or self.active_session._bus is None or self.active_session._bus_error is not None
+            )
+            budget = TorqueBudget(tel.torque_budget)
+            arm_caps = budget_torque_limits(budget)
+            grip_cap = budget_gripper_cap(budget, self.active_session.hw_config.gripper.max_torque_nm)
+            budget_label = TORQUE_BUDGET_TO_LABEL[budget]
+            if self.torque_budget_var.get() != budget_label:
+                self.torque_budget_var.set(budget_label)
+
+            real_cache = (
+                summary_txt, summary_fg,
+                "normal" if (all_ready and len(held_axes) < 6) else "disabled",
+                "normal" if any_enabled else "disabled",
+                "normal" if any_enabled else "disabled",
+                "normal" if can_reconnect else "disabled",
+                "normal" if held_axes else "disabled",
+                "normal" if tel.gripper_held else "disabled",
+                "disabled" if (self.readonly_monitor or any_enabled) else "readonly",
+            )
+            if self._real_ctrl_cache != real_cache:
+                self._real_ctrl_cache = real_cache
+                self.motor_summary_var.set(real_cache[0])
+                self.motor_summary_label.configure(foreground=real_cache[1])
+                self.enable_all_btn.configure(state=real_cache[2])
+                self.disable_all_btn.configure(state=real_cache[3])
+                self.hold_motion_btn.configure(state=real_cache[4])
+                self.reconnect_btn.configure(state=real_cache[5])
+                self.real_home_btn.configure(state=real_cache[6])
+                self.real_open_grip_btn.configure(state=real_cache[7])
+                self.real_close_grip_btn.configure(state=real_cache[7])
+                self.torque_budget_box.configure(state=real_cache[8])
+
+            for idx, (slider, text, health) in enumerate(zip(self.sliders, self.tracking, tel.joint_health, strict=True)):
+                is_enabled = (idx in held_axes) if idx < 6 else tel.gripper_held
+                if idx != self._dragging_row:
+                    if idx < 6:
+                        if idx in held_goals:
+                            goal_val = float(np.rad2deg(held_goals[idx]))
+                            slider.set(goal_val)
+                            text.set(f"{goal_val:+.1f}°")
+                        elif health.online:
+                            val = float(np.rad2deg(health.q_rad))
+                            slider.set(val)
+                            text.set(f"{val:+.1f}°")
+                        else:
+                            text.set("—")
+                    else:
+                        if is_enabled and tel.gripper_goal_m is not None:
+                            goal_mm = float(tel.gripper_goal_m * 1000.0)
+                            slider.set(goal_mm)
+                            text.set(f"{goal_mm:.1f}")
+                        elif health.online:
+                            val_mm = float(health.q_rad * 1000.0)
+                            slider.set(val_mm)
+                            text.set(f"{val_mm:.1f}")
+                        else:
+                            text.set("—")
+
+                ready, _, reason = self.active_session.axis_jog_state(idx, jog_controller)
+                btn_text = "Disable" if is_enabled else "Enable"
+                btn_style = "Enabled.TButton" if is_enabled else "MotorOff.TButton"
+                btn_state = "normal" if (is_enabled or (jog_selected and ready)) else "disabled"
+                btn_cfg = (btn_text, btn_style, btn_state)
+                if self._motor_btn_cache[idx] != btn_cfg:
+                    self._motor_btn_cache[idx] = btn_cfg
+                    self.motor_buttons[idx].configure(text=btn_text, style=btn_style, state=btn_state)
+
+                desired_jog = "normal" if (jog_selected and is_enabled and ready) else "disabled"
+                if self._row_jog_states[idx] != desired_jog:
+                    self._row_jog_states[idx] = desired_jog
+                    for button in self.row_jog_buttons[idx]:
+                        button.configure(state=desired_jog)
+
+                desired_scale = "normal" if (jog_selected and is_enabled and ready) else "disabled"
+                if idx != self._dragging_row and self._row_scale_states[idx] != desired_scale:
+                    self._row_scale_states[idx] = desired_scale
+                    self.scales[idx].configure(state=desired_scale)
+
+                fault_reason = tel.axis_fault_reasons[idx] if idx < len(tel.axis_fault_reasons) else ""
+                if self.readonly_monitor:
+                    status_txt = f"Chỉ đọc · Đo {np.rad2deg(health.q_rad):+.1f}°" if (idx < 6 and health.online) else (
+                        f"Chỉ đọc · {health.q_rad * 1000.0:.1f} mm" if health.online else "OFFLINE"
+                    )
+                    status_fg = "#475569"
+                elif is_enabled:
+                    over_nom = " · VƯỢT NOMINAL" if abs(health.torque_nm) > ALL_NOMINAL_TORQUE_NM[idx] else ""
+                    if fault_reason:
+                        if idx < 6:
+                            status_txt = (
+                                f"ENABLED (GIỮ AN TOÀN) · Đo {np.rad2deg(health.q_rad):+.1f}° "
+                                f"· ⚠ {fault_reason}"
+                            )
+                        else:
+                            status_txt = (
+                                f"ENABLED (GIỮ AN TOÀN) · Đo {health.q_rad * 1000.0:.1f} mm "
+                                f"· ⚠ {fault_reason}"
+                            )
+                        status_fg = "#b91c1c"
+                    else:
+                        if idx < 6:
+                            goal_d = float(np.rad2deg(held_goals.get(idx, health.q_rad)))
+                            status_txt = (
+                                f"ENABLED · Đo {np.rad2deg(health.q_rad):+.1f}° "
+                                f"→ Đích {goal_d:+.1f}° · {health.torque_nm:+.2f}/{arm_caps[idx]:g} N·m · {health.temp_c:.0f}°C{over_nom}"
+                            )
+                        else:
+                            goal_m = tel.gripper_goal_m if tel.gripper_goal_m is not None else health.q_rad
+                            status_txt = (
+                                f"ENABLED · Đo {health.q_rad * 1000.0:.1f} → Đích {goal_m * 1000.0:.1f} mm "
+                                f"· {health.torque_nm:+.2f}/{grip_cap:g} N·m{over_nom}"
+                            )
+                        status_fg = "#9a3412" if over_nom else "#15803d"
+                elif fault_reason:
+                    status_txt = f"TỰ NGẮT: {fault_reason}"
+                    status_fg = "#b91c1c"
+                elif ready:
+                    if idx < 6:
+                        status_txt = f"DISABLED · Đo {np.rad2deg(health.q_rad):+.1f}° (bấm Enable để giữ & chạy)"
+                    else:
+                        status_txt = f"DISABLED · Đo {health.q_rad * 1000.0:.1f} mm (bấm Enable để chạy kẹp)"
+                    status_fg = "#475569"
+                else:
+                    status_txt = reason
+                    status_fg = "#9a3412"
+
+                row_cfg = (status_txt, status_fg)
+                if self._row_status_cache[idx] != row_cfg:
+                    self._row_status_cache[idx] = row_cfg
+                    self.row_status[idx].configure(text=status_txt, foreground=status_fg)
 
         selected = self.tabs.select()
         if selected == str(self.plots) and changed:
@@ -702,6 +1337,15 @@ class Desktop:
         self.start("real-tasks", cmd, f"Đang chạy kịch bản [{scenarios}] ({controllers})")
 
     def open_ros(self) -> None:
+        if isinstance(self.active_session, HardwareSession) and self.active_session.mode == SessionMode.REAL_HARDWARE:
+            tel = self.active_session.telemetry()
+            if tel.held_axes or tel.gripper_held:
+                messagebox.showwarning(
+                    "Động cơ robot thật đang ENABLED",
+                    "Hãy Disable tất cả động cơ robot thật trước khi mở MoveIt mô phỏng.",
+                    parent=self.window,
+                )
+                return
         if not isinstance(self.active_session, MuJoCoSimSession):
             self.switch_mode(SessionMode.MUJOCO_SIM)
         if not shutil.which("docker"):
@@ -712,12 +1356,16 @@ class Desktop:
             self.start("docker-build", ["docker", "build", "--quiet", "-t", ROS_IMAGE, "ros2"],
                        "Đang chuẩn bị ROS 2 Jazzy trong Docker")
             return
+        if self.active_session.telemetry().controller_mode != "hac_de":
+            self.active_session.set_controller("hac_de")
+            self.top_bar.ctrl_var.set(CONTROLLER_TO_LABEL["hac_de"])
         self.ros_session = DesktopSession(
             dict(self.active_session.sim.snapshot(), sample_phase=self.active_session.steps_since_sample)
         )
         self.plots.source.set(LIVE)
         self.remote_controls(True)
-        self.start("ros", ros_command(session=self.ros_session), "MuJoCo, MoveIt và RViz đang đồng bộ")
+        self.start("ros", ros_command(session=self.ros_session, controller="hac_de"),
+                   "MuJoCo (HAC DE), MoveIt và RViz đang đồng bộ")
         if self.job is None:
             self.close_ros_session()
 
@@ -786,7 +1434,23 @@ class Desktop:
         field.insert("end", self.log_path.read_text(encoding="utf-8", errors="replace")[-24000:])
         field.configure(state="disabled")
 
-    def close(self) -> None:
+    def close(self, force: bool = False) -> None:
+        if (
+            not force
+            and isinstance(self.active_session, HardwareSession)
+            and self.active_session.mode == SessionMode.REAL_HARDWARE
+        ):
+            tel = self.active_session.telemetry()
+            if tel.held_axes or tel.gripper_held:
+                confirmed = messagebox.askyesno(
+                    "Cảnh báo động cơ đang ENABLED",
+                    "Có động cơ robot thật đang giữ lực (ENABLED).\n"
+                    "Đóng cửa sổ sẽ gửi lệnh STOP và ngắt lực tất cả động cơ.\n\n"
+                    "Hãy đỡ tay máy trước khi xác nhận. Bạn có chắc muốn thoát?",
+                    parent=self.window,
+                )
+                if not confirmed:
+                    return
         self.closing = True
         self.stop_recording()
         try:
@@ -800,8 +1464,14 @@ class Desktop:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--monitor-real", action="store_true", help="mirror live CAN encoder positions without motion")
+    modes.add_argument("--real-jog", action="store_true", help="open the supported bench joint jog controls")
+    args = parser.parse_args()
     window = tk.Tk()
-    Desktop(window)
+    mode = SessionMode.REAL_HARDWARE if args.monitor_real or args.real_jog else SessionMode.MUJOCO_SIM
+    Desktop(window, initial_mode=mode, monitor_real=args.monitor_real, real_jog=args.real_jog)
     window.mainloop()
 
 

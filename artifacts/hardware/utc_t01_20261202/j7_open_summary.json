@@ -1,0 +1,21 @@
+{
+  "motor_id": 7,
+  "closed_angle_rad": 0.0003451585944276303,
+  "target_delta_rad": 0.09,
+  "opening_feedback_samples": 32,
+  "peak_abs_velocity_during_opening_rad_s": 0.6128175783932193,
+  "peak_abs_torque_during_opening_nm": 0.25485618371862273,
+  "settled_motor_position_samples_rad": [
+    0.04022865369915962,
+    0.040266990661621094,
+    0.04019029065966606
+  ],
+  "settled_delta_rad": 0.03988349510473199,
+  "settled_delta_deg": 2.2851559417318223,
+  "only_j7_commanded": true,
+  "final_mode_confirmed": "RESET",
+  "restored_can_timeout_raw": 0,
+  "restored_torque_limit_nm": 1.0,
+  "faults_seen": [],
+  "trial_status": "stopped_on_velocity_limit"
+}

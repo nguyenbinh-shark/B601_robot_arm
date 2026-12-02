@@ -1,0 +1,45 @@
+{
+  "motor_id": 7,
+  "only_j7_commanded": true,
+  "run_confirmed": true,
+  "stop_confirmed": true,
+  "opening_samples": 140,
+  "peak_reported_motor_speed_rad_s": 0.20091554131380462,
+  "peak_reported_motor_torque_nm": 0.37363241016250726,
+  "last_running_delta_rad": 0.32022366636274846,
+  "settled_encoder_delta_rad": 0.31860780715942383,
+  "settled_encoder_delta_deg": 18.254882670153,
+  "settled_positions_rad": [
+    0.33728405833244324,
+    0.3372073173522949,
+    0.33716899156570435
+  ],
+  "restored_settings": {
+    "0x7005": 0,
+    "0x700b": 1.0,
+    "0x7017": 1.0,
+    "0x7018": 0.6700000166893005,
+    "0x7028": 0
+  },
+  "settings_readback_matches": true,
+  "dormant_target_after_stop_rad": 0.3372073173522949,
+  "dormant_target_tracks_encoder": true,
+  "can_after": {
+    "rx": {
+      "bytes": 2432,
+      "packets": 304,
+      "errors": 0,
+      "dropped": 26,
+      "over_errors": 0,
+      "multicast": 0
+    },
+    "tx": {
+      "bytes": 2432,
+      "packets": 304,
+      "errors": 0,
+      "dropped": 0,
+      "carrier_errors": 0,
+      "collisions": 0
+    }
+  }
+}
